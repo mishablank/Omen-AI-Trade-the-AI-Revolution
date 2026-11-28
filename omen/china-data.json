@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T12:51:52Z",
+ "updated": "2026-11-28T20:40:57Z",
  "snapshot_date": "2026-11-28",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -620,21 +620,21 @@
   "source": "search",
   "asof": "2026-11-28",
   "vel": {
-   "MiniMax-AI/MiniMax-H3": 17.2,
-   "MiniMax-AI/skills": -1.0,
-   "MoonshotAI/Kimi-K3": 5.1,
-   "MoonshotAI/kimi-cli": -2.0,
-   "QwenLM/Qwen3.8": 3.0,
-   "QwenLM/qwen-code": 26.3,
+   "MiniMax-AI/MiniMax-H3": 25.3,
+   "MiniMax-AI/skills": -1.1,
+   "MoonshotAI/Kimi-K3": 4.2,
+   "MoonshotAI/kimi-cli": -2.1,
+   "QwenLM/Qwen3.8": 3.2,
+   "QwenLM/qwen-code": 21.0,
    "XiaomiMiMo/MiMo": 0.0,
-   "XiaomiMiMo/MiMo-Code": 1.0,
-   "deepseek-ai/DeepInfer": 14.2,
-   "deepseek-ai/deepseek-harness": 441.8,
-   "zai-org/GLM-OCR": 2.0,
-   "zai-org/ZCode": 16.2
+   "XiaomiMiMo/MiMo-Code": -2.1,
+   "deepseek-ai/DeepInfer": 20.0,
+   "deepseek-ai/deepseek-harness": 370.4,
+   "zai-org/GLM-OCR": 0.0,
+   "zai-org/ZCode": 12.6
   }
  },
- "github_stars_per_day": 523.8,
+ "github_stars_per_day": 451.4,
  "hf": {
   "cnOrgs": [
    {
@@ -701,10 +701,10 @@
  },
  "openrouter_week": {
   "week": "2026-11-23",
-  "cn_share": 0.6611,
-  "us_share": 0.1976,
-  "spi": 3.346,
-  "total_tokens": 203410151610987
+  "cn_share": 0.6642,
+  "us_share": 0.1961,
+  "spi": 3.387,
+  "total_tokens": 216334259473737
  },
  "vercel_gateway": {
   "asof": "2026-11-28",
@@ -1047,8 +1047,8 @@
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 346228999,
-  "us": 511171900,
+  "cn": 346443000,
+  "us": 511285400,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1056,7 +1056,7 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 47400000
+    "pulls": 47500000
    },
    {
     "name": "qwen3",
@@ -1090,7 +1090,9 @@
    }
   ],
   "n_models": 272,
-  "asof": "2026-11-28"
+  "asof": "2026-11-28",
+  "cn_per_day": 997574,
+  "us_per_day": 352593
  },
  "kalshi": {
   "asof": "2026-11-28",
@@ -1121,7 +1123,7 @@
    },
    {
     "label": "Best AI at end of 2026: Gemini",
-    "p": 0.776,
+    "p": 0.779,
     "ticker": "KXLLM1-26DEC31-GOOG",
     "series": "kxllm1"
    }
