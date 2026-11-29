@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-28T20:40:57Z",
- "snapshot_date": "2026-11-28",
+ "updated": "2026-11-29T01:47:01Z",
+ "snapshot_date": "2026-11-29",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
   "cn_score": 51,
@@ -94,9 +94,16 @@
  },
  "apps": {
   "score": 0,
-  "asof": "2026-11-28",
+  "asof": "2026-11-29",
   "source": "app-charts",
-  "best": [],
+  "best": [
+   {
+    "label": "Qwen",
+    "rank": 188,
+    "store": "android",
+    "country": "br"
+   }
+  ],
   "markets": [
    "us",
    "gb",
@@ -109,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100; basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #188 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -495,7 +502,7 @@
   "source": "lmarena-dataset"
  },
  "arena_boards": {
-  "asof": "2026-11-28",
+  "asof": "2026-11-29",
   "boards": {
    "webdev": {
     "metric": "elo",
@@ -618,7 +625,7 @@
    "zai-org/ZCode"
   ],
   "source": "search",
-  "asof": "2026-11-28",
+  "asof": "2026-11-29",
   "vel": {
    "MiniMax-AI/MiniMax-H3": 25.3,
    "MiniMax-AI/skills": -1.1,
@@ -701,10 +708,10 @@
  },
  "openrouter_week": {
   "week": "2026-11-23",
-  "cn_share": 0.6642,
-  "us_share": 0.1961,
-  "spi": 3.387,
-  "total_tokens": 216334259473737
+  "cn_share": 0.666,
+  "us_share": 0.1952,
+  "spi": 3.412,
+  "total_tokens": 224043486255155
  },
  "vercel_gateway": {
   "asof": "2026-11-28",
@@ -1047,8 +1054,8 @@
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 346443000,
-  "us": 511285400,
+  "cn": 346647900,
+  "us": 511296100,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1060,11 +1067,11 @@
    },
    {
     "name": "qwen3",
-    "pulls": 45000000
+    "pulls": 45100000
    },
    {
     "name": "qwen3.5",
-    "pulls": 27700000
+    "pulls": 27800000
    },
    {
     "name": "qwen2.5-coder",
@@ -1090,12 +1097,10 @@
    }
   ],
   "n_models": 272,
-  "asof": "2026-11-28",
-  "cn_per_day": 997574,
-  "us_per_day": 352593
+  "asof": "2026-11-29"
  },
  "kalshi": {
-  "asof": "2026-11-28",
+  "asof": "2026-11-29",
   "markets": [
    {
     "label": "Will a Chinese AI model be #1 this year?",
@@ -1133,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2385
+    "n": 2387
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1166,40 +1171,40 @@
     "n": 127
    }
   ],
-  "cn_total": 2769,
+  "cn_total": 2771,
   "us_total": 2589,
-  "asof": "2026-11-28"
+  "asof": "2026-11-29"
  },
  "sdk": {
   "cn": [
    {
     "pkg": "dashscope",
-    "wk": 322787
+    "wk": 328516
    },
    {
     "pkg": "zhipuai",
-    "wk": 28342
+    "wk": 28586
    },
    {
     "pkg": "zai-sdk",
-    "wk": 40885
+    "wk": 42137
    }
   ],
   "us": [
    {
     "pkg": "openai",
-    "wk": 90374634
+    "wk": 89508390
    },
    {
     "pkg": "anthropic",
-    "wk": 48613298
+    "wk": 48215781
    },
    {
     "pkg": "google-genai",
-    "wk": 37568091
+    "wk": 37251449
    }
   ],
-  "asof": "2026-11-28"
+  "asof": "2026-11-29"
  },
  "epoch_compute": {
   "us_share": 79.5,
