@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T20:22:57Z",
+ "updated": "2026-11-29T21:05:29Z",
  "tsmc": {
   "asof": "2026-10",
   "rev_ntd_b": 586.9,
@@ -238,7 +238,7 @@
   },
   "pypi": {
    "claude-agent-sdk": 9449119,
-   "openai-agents": null
+   "openai-agents": 4727908
   },
   "npm_total_wk": 38714864,
   "series": [
