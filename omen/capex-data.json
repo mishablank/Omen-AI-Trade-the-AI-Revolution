@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T08:45:18Z",
+ "updated": "2026-12-02T11:42:37Z",
  "tsmc": {
   "asof": "2026-10",
   "rev_ntd_b": 586.9,
@@ -14,7 +14,7 @@
    "from": "2026-09-04",
    "to": "2026-12-02",
    "debt": 30,
-   "s1_ai": 299,
+   "s1_ai": 300,
    "formd_ai": 3
   },
   "prev": {
@@ -233,14 +233,14 @@
   "asof": "2026-12-02",
   "npm": {
    "@anthropic-ai/claude-code": 11788682,
-   "@openai/codex": 26790892,
+   "@openai/codex": 26619620,
    "@google/gemini-cli": 516442
   },
   "pypi": {
    "claude-agent-sdk": 9294928,
    "openai-agents": 4368406
   },
-  "npm_total_wk": 39096016,
+  "npm_total_wk": 38924744,
   "series": [
    [
     "2026-11-07",
@@ -344,7 +344,7 @@
    ],
    [
     "2026-12-02",
-    39096016
+    38924744
    ]
   ]
  },
