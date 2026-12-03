@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T11:14:00Z",
+ "updated": "2026-12-03T15:43:41Z",
  "snapshot_date": "2026-12-03",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -99,7 +99,7 @@
   "best": [
    {
     "label": "Qwen",
-    "rank": 142,
+    "rank": 143,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #142 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #143 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -340,40 +340,40 @@
  },
  "openrouter_week": {
   "week": "2026-11-30",
-  "cn_share": 0.6361,
-  "us_share": 0.2265,
-  "spi": 2.808,
-  "total_tokens": 131893542022627
+  "cn_share": 0.6341,
+  "us_share": 0.2286,
+  "spi": 2.774,
+  "total_tokens": 140377640099428
  },
  "vercel_gateway": {
   "asof": "2026-12-03",
-  "cn_share": 40.65,
-  "us_share": 40.62,
-  "spi": 1.001,
+  "cn_share": 39.01,
+  "us_share": 42.48,
+  "spi": 0.918,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 28.76
+    "share": 26.87
    },
    {
     "lab": "zai",
-    "share": 7.84
+    "share": 8.45
    },
    {
     "lab": "moonshotai",
-    "share": 2.07
+    "share": 1.88
    },
    {
     "lab": "minimax",
-    "share": 0.92
+    "share": 0.75
    },
    {
     "lab": "xiaomi",
-    "share": 0.5
+    "share": 0.51
    },
    {
     "lab": "alibaba",
-    "share": 0.49
+    "share": 0.48
    }
   ],
   "series": [
@@ -679,15 +679,15 @@
    },
    {
     "d": "2026-12-03",
-    "cn": 40.65,
-    "us": 40.62
+    "cn": 39.01,
+    "us": 42.48
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 349934649,
-  "us": 513161400,
+  "cn": 350242330,
+  "us": 513167600,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -695,7 +695,7 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 48300000
+    "pulls": 48400000
    },
    {
     "name": "qwen3",
@@ -707,7 +707,7 @@
    },
    {
     "name": "qwen2.5-coder",
-    "pulls": 24600000
+    "pulls": 24700000
    },
    {
     "name": "qwen3-coder",
@@ -729,9 +729,7 @@
    }
   ],
   "n_models": 274,
-  "asof": "2026-12-03",
-  "cn_per_day": 769384,
-  "us_per_day": 402500
+  "asof": "2026-12-03"
  },
  "kalshi": {
   "asof": "2026-12-03",
@@ -762,7 +760,7 @@
    },
    {
     "label": "Best AI at end of 2026: Gemini",
-    "p": 0.862,
+    "p": 0.877,
     "ticker": "KXLLM1-26DEC31-GOOG",
     "series": "kxllm1"
    }
@@ -772,7 +770,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2445
+    "n": 2458
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -798,15 +796,15 @@
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 583
+    "n": 584
    },
    {
     "base": "microsoft/phi-4",
     "n": 127
    }
   ],
-  "cn_total": 2829,
-  "us_total": 2603,
+  "cn_total": 2842,
+  "us_total": 2604,
   "asof": "2026-12-03"
  },
  "sdk": {
@@ -814,6 +812,10 @@
    {
     "pkg": "dashscope",
     "wk": 346913
+   },
+   {
+    "pkg": "zhipuai",
+    "wk": 29041
    },
    {
     "pkg": "zai-sdk",
