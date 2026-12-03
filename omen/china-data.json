@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-02T11:39:59Z",
- "snapshot_date": "2026-12-02",
+ "updated": "2026-12-03T11:14:00Z",
+ "snapshot_date": "2026-12-03",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
   "cn_score": 51,
@@ -94,12 +94,12 @@
  },
  "apps": {
   "score": 0,
-  "asof": "2026-12-02",
+  "asof": "2026-12-03",
   "source": "app-charts",
   "best": [
    {
     "label": "Qwen",
-    "rank": 160,
+    "rank": 142,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #160 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #142 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -127,382 +127,8 @@
   "source": "Stanford AI Index 2026, Economy chapter",
   "caveat": "Excludes China's government guidance funds: ~$184B invested in AI firms 2000-2023 (Stanford SCCEI), none of it counted as private."
  },
- "lmarena": {
-  "best_model": "Kimi K3 (Max)",
-  "best_org": "moonshot",
-  "best_rank": 22,
-  "best_score": 1488,
-  "us_leader": "Gemini 4 Carbon (High)",
-  "us_leader_score": 1527,
-  "top10": 0,
-  "top20": 0,
-  "models": [
-   {
-    "model": "Gemini 4 Carbon (High)",
-    "org": "google",
-    "elo": 1527,
-    "cn": false
-   },
-   {
-    "model": "Gemini 4 Argon (High)",
-    "org": "google",
-    "elo": 1520,
-    "cn": false
-   },
-   {
-    "model": "Gemini 4 Neon (High)",
-    "org": "google",
-    "elo": 1512,
-    "cn": false
-   },
-   {
-    "model": "Muse Wonder (Max)",
-    "org": "meta",
-    "elo": 1512,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 5.5 (High)",
-    "org": "anthropic",
-    "elo": 1507,
-    "cn": false
-   },
-   {
-    "model": "Claude Fable 5 (High)",
-    "org": "anthropic",
-    "elo": 1504,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 4.6 (High)",
-    "org": "anthropic",
-    "elo": 1503,
-    "cn": false
-   },
-   {
-    "model": "Claude Fable 5.2 (Max)",
-    "org": "anthropic",
-    "elo": 1502,
-    "cn": false
-   },
-   {
-    "model": "Claude Fable 5.1 (Max)",
-    "org": "anthropic",
-    "elo": 1502,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 4.7 (High)",
-    "org": "anthropic",
-    "elo": 1501,
-    "cn": false
-   },
-   {
-    "model": "Gemini 3.8 Flash (High)",
-    "org": "google",
-    "elo": 1498,
-    "cn": false
-   },
-   {
-    "model": "Muse Spark 1.3 (Max)",
-    "org": "meta",
-    "elo": 1498,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 4.6",
-    "org": "anthropic",
-    "elo": 1496,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 4.7",
-    "org": "anthropic",
-    "elo": 1494,
-    "cn": false
-   },
-   {
-    "model": "Muse Spark 1.2 (xHigh)",
-    "org": "meta",
-    "elo": 1493,
-    "cn": false
-   },
-   {
-    "model": "Muse Spark 1.1",
-    "org": "meta",
-    "elo": 1491,
-    "cn": false
-   },
-   {
-    "model": "Gemini 4 Hydrogen (High)",
-    "org": "google",
-    "elo": 1490,
-    "cn": false
-   },
-   {
-    "model": "Gemini 3.7 Flash (High)",
-    "org": "google",
-    "elo": 1490,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 5 (High)",
-    "org": "anthropic",
-    "elo": 1490,
-    "cn": false
-   },
-   {
-    "model": "Muse Spark",
-    "org": "meta",
-    "elo": 1489,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 5 (Max)",
-    "org": "anthropic",
-    "elo": 1489,
-    "cn": false
-   },
-   {
-    "model": "Kimi K3 (Max)",
-    "org": "moonshot",
-    "elo": 1488,
-    "cn": true
-   },
-   {
-    "model": "Gemini 3.1 Pro Preview",
-    "org": "google",
-    "elo": 1487,
-    "cn": false
-   },
-   {
-    "model": "Gemini 3 Pro",
-    "org": "google",
-    "elo": 1486,
-    "cn": false
-   },
-   {
-    "model": "GPT-5.6 Sol (xHigh)",
-    "org": "openai",
-    "elo": 1485,
-    "cn": false
-   },
-   {
-    "model": "Qwen3.8-Max",
-    "org": "alibaba",
-    "elo": 1484,
-    "cn": true
-   },
-   {
-    "model": "Kimi K3.1 Pro (Max)",
-    "org": "moonshot",
-    "elo": 1483,
-    "cn": true
-   },
-   {
-    "model": "Gemini 3.6 Flash (High)",
-    "org": "google",
-    "elo": 1482,
-    "cn": false
-   },
-   {
-    "model": "GPT-6.1 Sol (Max)",
-    "org": "openai",
-    "elo": 1482,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 4.8 (High)",
-    "org": "anthropic",
-    "elo": 1482,
-    "cn": false
-   },
-   {
-    "model": "MiMo-V2.6-Pro",
-    "org": "xiaomi",
-    "elo": 1481,
-    "cn": true
-   },
-   {
-    "model": "GPT-5.5 (High)",
-    "org": "openai",
-    "elo": 1481,
-    "cn": false
-   },
-   {
-    "model": "GLM-5.3 (Max)",
-    "org": "zai",
-    "elo": 1481,
-    "cn": true
-   },
-   {
-    "model": "Gemini 3.5 Flash (High)",
-    "org": "google",
-    "elo": 1478,
-    "cn": false
-   },
-   {
-    "model": "GPT-5.5",
-    "org": "openai",
-    "elo": 1476,
-    "cn": false
-   },
-   {
-    "model": "Gemini 3.5 Flash (Medium)",
-    "org": "google",
-    "elo": 1476,
-    "cn": false
-   },
-   {
-    "model": "GLM-5.3-Flash",
-    "org": "zai",
-    "elo": 1476,
-    "cn": true
-   },
-   {
-    "model": "GPT-6 Astra (Max)",
-    "org": "openai",
-    "elo": 1475,
-    "cn": false
-   },
-   {
-    "model": "GPT-5.2 Chat (20260210)",
-    "org": "openai",
-    "elo": 1475,
-    "cn": false
-   },
-   {
-    "model": "GLM-5.2 (Max)",
-    "org": "zai",
-    "elo": 1475,
-    "cn": true
-   },
-   {
-    "model": "GPT-5.4 (High)",
-    "org": "openai",
-    "elo": 1475,
-    "cn": false
-   },
-   {
-    "model": "Grok 4.20 Beta 1",
-    "org": "xai",
-    "elo": 1475,
-    "cn": false
-   },
-   {
-    "model": "DeepSeek-V4.1-Flash-20260910 (Max)",
-    "org": "deepseek",
-    "elo": 1474,
-    "cn": true
-   },
-   {
-    "model": "Claude Opus 4.8",
-    "org": "anthropic",
-    "elo": 1474,
-    "cn": false
-   },
-   {
-    "model": "GPT-6.1 Terra (Max)",
-    "org": "openai",
-    "elo": 1474,
-    "cn": false
-   },
-   {
-    "model": "Qwen3.7-Max-Preview",
-    "org": "alibaba",
-    "elo": 1474,
-    "cn": true
-   },
-   {
-    "model": "Claude Opus 4.5 (High, 32K, 20251101)",
-    "org": "anthropic",
-    "elo": 1473,
-    "cn": false
-   },
-   {
-    "model": "GPT-5.5 Instant",
-    "org": "openai",
-    "elo": 1473,
-    "cn": false
-   },
-   {
-    "model": "Claude Sonnet 5.5 (xHigh)",
-    "org": "anthropic",
-    "elo": 1473,
-    "cn": false
-   },
-   {
-    "model": "Gemini 3 Flash",
-    "org": "google",
-    "elo": 1473,
-    "cn": false
-   },
-   {
-    "model": "Grok 4.20 Beta (Reasoning, 0309)",
-    "org": "xai",
-    "elo": 1472,
-    "cn": false
-   },
-   {
-    "model": "Claude Sonnet 4.6",
-    "org": "anthropic",
-    "elo": 1472,
-    "cn": false
-   },
-   {
-    "model": "Grok 4.20 Multi-Agent Beta (0309)",
-    "org": "xai",
-    "elo": 1471,
-    "cn": false
-   },
-   {
-    "model": "Claude Opus 4.5 (20251101)",
-    "org": "anthropic",
-    "elo": 1469,
-    "cn": false
-   },
-   {
-    "model": "GPT-5.6 Terra (xHigh)",
-    "org": "openai",
-    "elo": 1468,
-    "cn": false
-   },
-   {
-    "model": "ERNIE 5.1",
-    "org": "baidu",
-    "elo": 1467,
-    "cn": true
-   },
-   {
-    "model": "GPT-6.2 Astra (Max)",
-    "org": "openai",
-    "elo": 1467,
-    "cn": false
-   },
-   {
-    "model": "MiMo-V2.5-Pro",
-    "org": "xiaomi",
-    "elo": 1466,
-    "cn": true
-   },
-   {
-    "model": "Grok 4.5",
-    "org": "xai",
-    "elo": 1466,
-    "cn": false
-   },
-   {
-    "model": "Grok 4.1 (Thinking)",
-    "org": "xai",
-    "elo": 1465,
-    "cn": false
-   }
-  ],
-  "asof": "2026-11-22",
-  "source": "lmarena-dataset"
- },
  "arena_boards": {
-  "asof": "2026-12-02",
+  "asof": "2026-12-03",
   "boards": {
    "webdev": {
     "metric": "elo",
@@ -519,7 +145,8 @@
     "top10": 1,
     "n": 100,
     "asof": "2026-11-23",
-    "source": "lmarena-dataset"
+    "source": "lmarena-dataset",
+    "carried": true
    },
    "agent": {
     "metric": "score",
@@ -537,7 +164,8 @@
     "n": 69,
     "pct_of_other": 27,
     "asof": "2026-11-22",
-    "source": "lmarena-dataset"
+    "source": "lmarena-dataset",
+    "carried": true
    },
    "text_to_video": {
     "metric": "elo",
@@ -554,7 +182,8 @@
     "top10": 4,
     "n": 51,
     "asof": "2026-11-30",
-    "source": "lmarena-dataset"
+    "source": "lmarena-dataset",
+    "carried": true
    },
    "image_to_video": {
     "metric": "elo",
@@ -571,7 +200,8 @@
     "top10": 6,
     "n": 51,
     "asof": "2026-11-30",
-    "source": "lmarena-dataset"
+    "source": "lmarena-dataset",
+    "carried": true
    },
    "text_to_image": {
     "metric": "elo",
@@ -588,7 +218,8 @@
     "top10": 0,
     "n": 88,
     "asof": "2026-11-29",
-    "source": "lmarena-dataset"
+    "source": "lmarena-dataset",
+    "carried": true
    },
    "image_edit": {
     "metric": "elo",
@@ -605,7 +236,8 @@
     "top10": 0,
     "n": 65,
     "asof": "2026-11-29",
-    "source": "lmarena-dataset"
+    "source": "lmarena-dataset",
+    "carried": true
    }
   }
  },
@@ -625,131 +257,126 @@
    "zai-org/ZCode"
   ],
   "source": "search",
-  "asof": "2026-12-02",
+  "asof": "2026-12-03",
   "vel": {
-   "MiniMax-AI/MiniMax-H3": 35.5,
-   "MiniMax-AI/skills": 8.3,
-   "MoonshotAI/Kimi-K3": 8.3,
-   "MoonshotAI/kimi-cli": -0.8,
-   "QwenLM/Qwen3.8": 7.4,
-   "QwenLM/qwen-code": 19.0,
-   "XiaomiMiMo/MiMo": 0.8,
-   "XiaomiMiMo/MiMo-Code": 3.3,
-   "deepseek-ai/DeepInfer": 659.5,
-   "deepseek-ai/deepseek-harness": 500.0,
-   "zai-org/GLM-OCR": 3.3,
-   "zai-org/ZCode": 15.7
+   "MiniMax-AI/MiniMax-H3": 26.2,
+   "MiniMax-AI/skills": 0.9,
+   "MoonshotAI/Kimi-K3": -0.9,
+   "MoonshotAI/kimi-cli": -0.9,
+   "QwenLM/Qwen3.8": 6.3,
+   "QwenLM/qwen-code": 17.2,
+   "XiaomiMiMo/MiMo": 0.0,
+   "XiaomiMiMo/MiMo-Code": -0.9,
+   "deepseek-ai/DeepInfer": 308.5,
+   "deepseek-ai/deepseek-harness": 463.2,
+   "zai-org/GLM-OCR": 0.9,
+   "zai-org/ZCode": 24.4
   }
  },
- "github_stars_per_day": 1260.4,
+ "github_stars_per_day": 844.9,
  "hf": {
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 162519581
+    "dl": 162213780
    },
    {
     "org": "deepseek-ai",
-    "dl": 24866612
+    "dl": 25287627
    },
    {
     "org": "zai-org",
-    "dl": 12605047
+    "dl": 12608250
    },
    {
     "org": "MiniMaxAI",
-    "dl": 7792275
+    "dl": 7877855
    },
    {
     "org": "tencent",
-    "dl": 4443261
+    "dl": 4478096
    },
    {
     "org": "moonshotai",
-    "dl": 1793439
+    "dl": 1798980
    },
    {
     "org": "stepfun-ai",
-    "dl": 585987
+    "dl": 597115
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 299835
+    "dl": 297387
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 26654419
+    "dl": 26583170
    },
    {
     "org": "nvidia",
-    "dl": 11640518
+    "dl": 11673595
    },
    {
     "org": "meta-llama",
-    "dl": 10070511
+    "dl": 10109421
    },
    {
     "org": "openai",
-    "dl": 7478856
+    "dl": 7528158
    },
    {
     "org": "microsoft",
-    "dl": 1598690
+    "dl": 1690380
    },
    {
     "org": "allenai",
-    "dl": 1560381
+    "dl": 1544306
    }
   ],
-  "cn": 214906037,
-  "us": 59003375
+  "cn": 215159090,
+  "us": 59129030
  },
  "openrouter_week": {
   "week": "2026-11-30",
-  "cn_share": 0.6544,
-  "us_share": 0.2156,
-  "spi": 3.036,
-  "total_tokens": 94904897121647
+  "cn_share": 0.6361,
+  "us_share": 0.2265,
+  "spi": 2.808,
+  "total_tokens": 131893542022627
  },
  "vercel_gateway": {
-  "asof": "2026-12-02",
-  "cn_share": 35.83,
-  "us_share": 44.35,
-  "spi": 0.808,
+  "asof": "2026-12-03",
+  "cn_share": 40.65,
+  "us_share": 40.62,
+  "spi": 1.001,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 31.78
+    "share": 28.76
    },
    {
     "lab": "zai",
-    "share": 2.63
-   },
-   {
-    "lab": "xiaomi",
-    "share": 0.51
-   },
-   {
-    "lab": "alibaba",
-    "share": 0.38
+    "share": 7.84
    },
    {
     "lab": "moonshotai",
-    "share": 0.26
+    "share": 2.07
    },
    {
     "lab": "minimax",
-    "share": 0.24
+    "share": 0.92
+   },
+   {
+    "lab": "xiaomi",
+    "share": 0.5
+   },
+   {
+    "lab": "alibaba",
+    "share": 0.49
    }
   ],
   "series": [
-   {
-    "d": "2026-10-03",
-    "cn": 59.43,
-    "us": 31.12
-   },
    {
     "d": "2026-10-04",
     "cn": 64.66,
@@ -972,90 +599,95 @@
    },
    {
     "d": "2026-11-17",
-    "cn": 47.01,
-    "us": 29.06
+    "cn": 47.04,
+    "us": 29.07
    },
    {
     "d": "2026-11-18",
-    "cn": 48.86,
-    "us": 28.61
+    "cn": 48.89,
+    "us": 28.62
    },
    {
     "d": "2026-11-19",
-    "cn": 40.79,
-    "us": 33.77
+    "cn": 40.81,
+    "us": 33.79
    },
    {
     "d": "2026-11-20",
-    "cn": 44.07,
-    "us": 28.19
+    "cn": 44.1,
+    "us": 28.21
    },
    {
     "d": "2026-11-21",
-    "cn": 51.41,
-    "us": 23.28
+    "cn": 51.45,
+    "us": 23.3
    },
    {
     "d": "2026-11-22",
-    "cn": 56.36,
-    "us": 24.23
+    "cn": 56.41,
+    "us": 24.25
    },
    {
     "d": "2026-11-23",
-    "cn": 53.84,
-    "us": 31.93
+    "cn": 53.88,
+    "us": 31.96
    },
    {
     "d": "2026-11-24",
-    "cn": 53.93,
-    "us": 32.8
+    "cn": 53.97,
+    "us": 32.82
    },
    {
     "d": "2026-11-25",
-    "cn": 51.3,
-    "us": 34.18
+    "cn": 51.34,
+    "us": 34.21
    },
    {
     "d": "2026-11-26",
-    "cn": 49.07,
-    "us": 35.56
+    "cn": 49.11,
+    "us": 35.6
    },
    {
     "d": "2026-11-27",
-    "cn": 50.78,
-    "us": 34.7
+    "cn": 50.83,
+    "us": 34.73
    },
    {
     "d": "2026-11-28",
-    "cn": 47.54,
-    "us": 34.68
+    "cn": 47.6,
+    "us": 34.73
    },
    {
     "d": "2026-11-29",
-    "cn": 40.37,
-    "us": 39.58
+    "cn": 40.42,
+    "us": 39.64
    },
    {
     "d": "2026-11-30",
-    "cn": 29.32,
-    "us": 54.52
+    "cn": 29.35,
+    "us": 54.58
    },
    {
     "d": "2026-12-01",
-    "cn": 31.67,
-    "us": 49.24
+    "cn": 31.72,
+    "us": 49.32
    },
    {
     "d": "2026-12-02",
-    "cn": 35.83,
-    "us": 44.35
+    "cn": 39.35,
+    "us": 43.82
+   },
+   {
+    "d": "2026-12-03",
+    "cn": 40.65,
+    "us": 40.62
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 349089500,
-  "us": 512722500,
+  "cn": 349934649,
+  "us": 513161400,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1063,15 +695,15 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 48200000
+    "pulls": 48300000
    },
    {
     "name": "qwen3",
-    "pulls": 45400000
+    "pulls": 45500000
    },
    {
     "name": "qwen3.5",
-    "pulls": 28100000
+    "pulls": 28200000
    },
    {
     "name": "qwen2.5-coder",
@@ -1089,22 +721,24 @@
    },
    {
     "name": "llama3.2",
-    "pulls": 88800000
+    "pulls": 88900000
    },
    {
     "name": "gemma3",
     "pulls": 42300000
    }
   ],
-  "n_models": 272,
-  "asof": "2026-12-02"
+  "n_models": 274,
+  "asof": "2026-12-03",
+  "cn_per_day": 769384,
+  "us_per_day": 402500
  },
  "kalshi": {
-  "asof": "2026-12-02",
+  "asof": "2026-12-03",
   "markets": [
    {
     "label": "Will a Chinese AI model be #1 this year?",
-    "p": 0.03,
+    "p": 0.02,
     "ticker": "KXBESTLLMCHINA-27",
     "series": "kxbestllmchina"
    },
@@ -1128,7 +762,7 @@
    },
    {
     "label": "Best AI at end of 2026: Gemini",
-    "p": 0.853,
+    "p": 0.862,
     "ticker": "KXLLM1-26DEC31-GOOG",
     "series": "kxllm1"
    }
@@ -1138,7 +772,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2420
+    "n": 2445
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1156,55 +790,51 @@
   "us": [
    {
     "base": "meta-llama/Llama-3.1-8B",
-    "n": 1459
+    "n": 1461
    },
    {
     "base": "google/gemma-3-12b-it",
-    "n": 430
+    "n": 432
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 582
+    "n": 583
    },
    {
     "base": "microsoft/phi-4",
     "n": 127
    }
   ],
-  "cn_total": 2804,
-  "us_total": 2598,
-  "asof": "2026-12-02"
+  "cn_total": 2829,
+  "us_total": 2603,
+  "asof": "2026-12-03"
  },
  "sdk": {
   "cn": [
    {
     "pkg": "dashscope",
-    "wk": 350113
-   },
-   {
-    "pkg": "zhipuai",
-    "wk": 30900
+    "wk": 346913
    },
    {
     "pkg": "zai-sdk",
-    "wk": 44564
+    "wk": 42788
    }
   ],
   "us": [
    {
     "pkg": "openai",
-    "wk": 89150198
+    "wk": 91177867
    },
    {
     "pkg": "anthropic",
-    "wk": 47581351
+    "wk": 47941062
    },
    {
     "pkg": "google-genai",
-    "wk": 36998133
+    "wk": 37441664
    }
   ],
-  "asof": "2026-12-02"
+  "asof": "2026-12-03"
  },
  "epoch_compute": {
   "us_share": 79.5,
