@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T16:52:28Z",
+ "updated": "2026-12-04T21:27:05Z",
  "tsmc": {
   "asof": "2026-10",
   "rev_ntd_b": 586.9,
@@ -14,7 +14,7 @@
    "from": "2026-09-06",
    "to": "2026-12-04",
    "debt": 30,
-   "s1_ai": 297,
+   "s1_ai": 299,
    "formd_ai": 3
   },
   "prev": {
@@ -237,8 +237,8 @@
    "@google/gemini-cli": 515551
   },
   "pypi": {
-   "claude-agent-sdk": null,
-   "openai-agents": null
+   "claude-agent-sdk": 9772024,
+   "openai-agents": 4750269
   },
   "npm_total_wk": 41407899,
   "series": [
