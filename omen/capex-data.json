@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T00:00:56Z",
+ "updated": "2026-12-09T06:36:58Z",
  "tsmc": {
   "asof": "2026-10",
   "rev_ntd_b": 586.9,
@@ -11,17 +11,17 @@
  "issuance": {
   "days": 90,
   "cur": {
-   "from": "2026-09-10",
-   "to": "2026-12-08",
+   "from": "2026-09-11",
+   "to": "2026-12-09",
    "debt": 30,
-   "s1_ai": 296,
+   "s1_ai": 291,
    "formd_ai": 3
   },
   "prev": {
-   "from": "2026-06-12",
-   "to": "2026-09-09",
+   "from": "2026-06-13",
+   "to": "2026-09-10",
    "debt": 10,
-   "s1_ai": 294,
+   "s1_ai": 288,
    "formd_ai": 6
   }
  },
@@ -38,7 +38,7 @@
   "us_windows": [
    "2025Q4–2026Q3"
   ],
-  "us_asof": "2026-12-08",
+  "us_asof": "2026-12-09",
   "cn_ttm_usd_b": 42.6,
   "cn_ttm_cny_b": 284.4,
   "cn": [
@@ -237,8 +237,8 @@
    "@google/gemini-cli": 560750
   },
   "pypi": {
-   "claude-agent-sdk": 10370698,
-   "openai-agents": 4849861
+   "claude-agent-sdk": 10328359,
+   "openai-agents": 4669242
   },
   "npm_total_wk": 43702722,
   "series": [
