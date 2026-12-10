@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-09T22:16:41Z",
- "snapshot_date": "2026-12-09",
+ "updated": "2026-12-10T04:00:00Z",
+ "snapshot_date": "2026-12-10",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
   "cn_score": 51,
@@ -94,12 +94,12 @@
  },
  "apps": {
   "score": 0,
-  "asof": "2026-12-09",
+  "asof": "2026-12-10",
   "source": "app-charts",
   "best": [
    {
     "label": "Qwen",
-    "rank": 124,
+    "rank": 123,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #124 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #123 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -502,7 +502,7 @@
   "source": "lmarena-dataset"
  },
  "arena_boards": {
-  "asof": "2026-12-09",
+  "asof": "2026-12-10",
   "boards": {
    "webdev": {
     "metric": "elo",
@@ -625,7 +625,7 @@
    "zai-org/ZCode"
   ],
   "source": "search",
-  "asof": "2026-12-09",
+  "asof": "2026-12-10",
   "vel": {
    "MiniMax-AI/MiniMax-H3": 21.2,
    "MiniMax-AI/skills": 11.1,
@@ -708,48 +708,43 @@
  },
  "openrouter_week": {
   "week": "2026-12-07",
-  "cn_share": 0.5625,
-  "us_share": 0.2563,
-  "spi": 2.194,
-  "total_tokens": 104102080500979
+  "cn_share": 0.5586,
+  "us_share": 0.2561,
+  "spi": 2.181,
+  "total_tokens": 112058019474400
  },
  "vercel_gateway": {
-  "asof": "2026-12-09",
-  "cn_share": 39.44,
-  "us_share": 44.01,
-  "spi": 0.896,
+  "asof": "2026-12-10",
+  "cn_share": 41.32,
+  "us_share": 41.17,
+  "spi": 1.004,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 20.67
+    "share": 21.96
    },
    {
     "lab": "zai",
-    "share": 14.56
+    "share": 16.6
    },
    {
     "lab": "moonshotai",
-    "share": 2.93
-   },
-   {
-    "lab": "alibaba",
-    "share": 0.47
+    "share": 1.44
    },
    {
     "lab": "minimax",
-    "share": 0.42
+    "share": 0.58
+   },
+   {
+    "lab": "alibaba",
+    "share": 0.37
    },
    {
     "lab": "xiaomi",
-    "share": 0.35
+    "share": 0.32
    }
   ],
   "series": [
-   {
-    "d": "2026-10-10",
-    "cn": 64.63,
-    "us": 33.1
-   },
    {
     "d": "2026-10-11",
     "cn": 65.94,
@@ -1047,15 +1042,20 @@
    },
    {
     "d": "2026-12-09",
-    "cn": 39.44,
-    "us": 44.01
+    "cn": 39.49,
+    "us": 44.29
+   },
+   {
+    "d": "2026-12-10",
+    "cn": 41.32,
+    "us": 41.17
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 355863100,
-  "us": 515773398,
+  "cn": 355891000,
+  "us": 515883099,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1089,7 +1089,7 @@
    },
    {
     "name": "llama3.2",
-    "pulls": 89300000
+    "pulls": 89400000
    },
    {
     "name": "gemma3",
@@ -1097,12 +1097,10 @@
    }
   ],
   "n_models": 278,
-  "asof": "2026-12-09",
-  "cn_per_day": 508506,
-  "us_per_day": 231415
+  "asof": "2026-12-10"
  },
  "kalshi": {
-  "asof": "2026-12-09",
+  "asof": "2026-12-10",
   "markets": [
    {
     "label": "Will a Chinese AI model be #1 this year?",
@@ -1130,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: Gemini",
-    "p": 0.849,
+    "p": 0.85,
     "ticker": "KXLLM1-26DEC31-GOOG",
     "series": "kxllm1"
    }
@@ -1140,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2473
+    "n": 2474
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1173,40 +1171,40 @@
     "n": 127
    }
   ],
-  "cn_total": 2857,
+  "cn_total": 2858,
   "us_total": 2614,
-  "asof": "2026-12-09"
+  "asof": "2026-12-10"
  },
  "sdk": {
   "cn": [
    {
     "pkg": "dashscope",
-    "wk": 341510
+    "wk": 339152
    },
    {
     "pkg": "zhipuai",
-    "wk": 23903
+    "wk": 23758
    },
    {
     "pkg": "zai-sdk",
-    "wk": 39842
+    "wk": 40401
    }
   ],
   "us": [
    {
     "pkg": "openai",
-    "wk": 102177275
+    "wk": 100948153
    },
    {
     "pkg": "anthropic",
-    "wk": 52927710
+    "wk": 52681906
    },
    {
     "pkg": "google-genai",
-    "wk": 40765216
+    "wk": 40908354
    }
   ],
-  "asof": "2026-12-09"
+  "asof": "2026-12-10"
  },
  "epoch_compute": {
   "us_share": 79.5,
