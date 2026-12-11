@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-11T06:31:23Z",
+ "updated": "2026-12-11T23:15:02Z",
  "tsmc": {
-  "asof": "2026-10",
-  "rev_ntd_b": 586.9,
-  "mom_pct": 14.7,
-  "yoy_pct": 59.7,
-  "ytd_yoy_pct": 43.3,
+  "asof": "2026-11",
+  "rev_ntd_b": 561.9,
+  "mom_pct": -4.3,
+  "yoy_pct": 63.5,
+  "ytd_yoy_pct": 45.3,
   "note": "因先進製程產品需求增加所致。"
  },
  "issuance": {
@@ -232,15 +232,15 @@
  "agents": {
   "asof": "2026-12-11",
   "npm": {
-   "@anthropic-ai/claude-code": 12646490,
-   "@openai/codex": 29333090,
-   "@google/gemini-cli": 603998
+   "@anthropic-ai/claude-code": 12115117,
+   "@openai/codex": 29567741,
+   "@google/gemini-cli": 609815
   },
   "pypi": {
    "claude-agent-sdk": 10262426,
    "openai-agents": 4264125
   },
-  "npm_total_wk": 42583578,
+  "npm_total_wk": 42292673,
   "series": [
    [
     "2026-11-16",
@@ -344,7 +344,7 @@
    ],
    [
     "2026-12-11",
-    42583578
+    42292673
    ]
   ]
  },
