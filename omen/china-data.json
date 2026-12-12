@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T06:25:36Z",
+ "updated": "2026-12-12T14:32:54Z",
  "snapshot_date": "2026-12-12",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -99,7 +99,7 @@
   "best": [
    {
     "label": "Qwen",
-    "rank": 158,
+    "rank": 154,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #158 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #154 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -646,102 +646,102 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 155029970
+    "dl": 153818436
    },
    {
     "org": "deepseek-ai",
-    "dl": 26413623
+    "dl": 26662582
    },
    {
     "org": "zai-org",
-    "dl": 11679267
+    "dl": 11408536
    },
    {
     "org": "MiniMaxAI",
-    "dl": 7825590
+    "dl": 7767907
    },
    {
     "org": "tencent",
-    "dl": 4797105
+    "dl": 4864961
    },
    {
     "org": "moonshotai",
-    "dl": 1689143
+    "dl": 1612107
    },
    {
     "org": "stepfun-ai",
-    "dl": 629944
+    "dl": 633345
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 313220
+    "dl": 314736
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 25901058
+    "dl": 25737198
    },
    {
     "org": "nvidia",
-    "dl": 11377477
+    "dl": 11258477
    },
    {
     "org": "meta-llama",
-    "dl": 10078517
+    "dl": 10029387
    },
    {
     "org": "openai",
-    "dl": 7486192
+    "dl": 7443093
    },
    {
     "org": "microsoft",
-    "dl": 1644230
+    "dl": 1642485
    },
    {
     "org": "allenai",
-    "dl": 1549518
+    "dl": 1570704
    }
   ],
-  "cn": 208377862,
-  "us": 58036992
+  "cn": 207082610,
+  "us": 57681344
  },
  "openrouter_week": {
   "week": "2026-12-07",
-  "cn_share": 0.5523,
-  "us_share": 0.2442,
-  "spi": 2.262,
-  "total_tokens": 195698397742130
+  "cn_share": 0.5544,
+  "us_share": 0.2402,
+  "spi": 2.308,
+  "total_tokens": 207206722152113
  },
  "vercel_gateway": {
   "asof": "2026-12-12",
-  "cn_share": 32.49,
-  "us_share": 46.51,
-  "spi": 0.699,
+  "cn_share": 34.53,
+  "us_share": 44.71,
+  "spi": 0.772,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 18.27
+    "share": 18.0
    },
    {
     "lab": "zai",
-    "share": 9.97
+    "share": 12.4
    },
    {
     "lab": "moonshotai",
-    "share": 3.14
+    "share": 2.95
    },
    {
     "lab": "alibaba",
-    "share": 0.58
+    "share": 0.61
    },
    {
     "lab": "minimax",
-    "share": 0.28
+    "share": 0.27
    },
    {
     "lab": "xiaomi",
-    "share": 0.22
+    "share": 0.26
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-12",
-    "cn": 32.49,
-    "us": 46.51
+    "cn": 34.53,
+    "us": 44.71
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 358305499,
-  "us": 516601699,
+  "cn": 358615799,
+  "us": 517021200,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1063,11 +1063,11 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 50000000
+    "pulls": 50100000
    },
    {
     "name": "qwen3",
-    "pulls": 46700000
+    "pulls": 46800000
    },
    {
     "name": "qwen3.5",
@@ -1093,13 +1093,11 @@
    },
    {
     "name": "gemma3",
-    "pulls": 42500000
+    "pulls": 42600000
    }
   ],
   "n_models": 278,
-  "asof": "2026-12-12",
-  "cn_per_day": 944597,
-  "us_per_day": 253699
+  "asof": "2026-12-12"
  },
  "kalshi": {
   "asof": "2026-12-12",
@@ -1118,19 +1116,19 @@
    },
    {
     "label": "Best AI at end of 2026: Ernie",
-    "p": 0.002,
+    "p": 0.001,
     "ticker": "KXLLM1-26DEC31-BAID",
     "series": "kxllm1"
    },
    {
     "label": "Best AI at end of 2026: Qwen",
-    "p": 0.002,
+    "p": 0.001,
     "ticker": "KXLLM1-26DEC31-ALI",
     "series": "kxllm1"
    },
    {
     "label": "Best AI at end of 2026: Gemini",
-    "p": 0.858,
+    "p": 0.849,
     "ticker": "KXLLM1-26DEC31-GOOG",
     "series": "kxllm1"
    }
@@ -1140,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2487
+    "n": 2488
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1166,15 +1164,15 @@
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 602
+    "n": 605
    },
    {
     "base": "microsoft/phi-4",
     "n": 127
    }
   ],
-  "cn_total": 2871,
-  "us_total": 2622,
+  "cn_total": 2872,
+  "us_total": 2625,
   "asof": "2026-12-12"
  },
  "sdk": {
