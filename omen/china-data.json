@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:59:06Z",
+ "updated": "2026-12-13T09:32:35Z",
  "snapshot_date": "2026-12-13",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -99,7 +99,7 @@
   "best": [
    {
     "label": "Qwen",
-    "rank": 171,
+    "rank": 198,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #171 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #198 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -646,102 +646,102 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 153818436
+    "dl": 153382788
    },
    {
     "org": "deepseek-ai",
-    "dl": 26662582
+    "dl": 26666652
    },
    {
     "org": "zai-org",
-    "dl": 11408536
+    "dl": 11400072
    },
    {
     "org": "MiniMaxAI",
-    "dl": 7767907
+    "dl": 7769045
    },
    {
     "org": "tencent",
-    "dl": 4864961
+    "dl": 4887472
    },
    {
     "org": "moonshotai",
-    "dl": 1612107
+    "dl": 1608450
    },
    {
     "org": "stepfun-ai",
-    "dl": 633345
+    "dl": 627390
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 314736
+    "dl": 315192
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 25737198
+    "dl": 25743005
    },
    {
     "org": "nvidia",
-    "dl": 11258477
+    "dl": 11261608
    },
    {
     "org": "meta-llama",
-    "dl": 10029387
+    "dl": 9896825
    },
    {
     "org": "openai",
-    "dl": 7443093
+    "dl": 7401213
    },
    {
     "org": "microsoft",
-    "dl": 1642485
+    "dl": 1627888
    },
    {
     "org": "allenai",
-    "dl": 1570704
+    "dl": 1583487
    }
   ],
-  "cn": 207082610,
-  "us": 57681344
+  "cn": 206657061,
+  "us": 57514026
  },
  "openrouter_week": {
   "week": "2026-12-07",
-  "cn_share": 0.5546,
-  "us_share": 0.236,
-  "spi": 2.35,
-  "total_tokens": 226359425213916
+  "cn_share": 0.554,
+  "us_share": 0.2349,
+  "spi": 2.359,
+  "total_tokens": 231947296899915
  },
  "vercel_gateway": {
   "asof": "2026-12-13",
-  "cn_share": 36.66,
-  "us_share": 43.54,
-  "spi": 0.842,
+  "cn_share": 37.92,
+  "us_share": 41.88,
+  "spi": 0.905,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 24.46
+    "share": 23.14
    },
    {
     "lab": "zai",
-    "share": 7.62
+    "share": 7.6
    },
    {
     "lab": "moonshotai",
-    "share": 3.39
+    "share": 6.06
    },
    {
     "lab": "alibaba",
-    "share": 0.63
+    "share": 0.55
    },
    {
     "lab": "minimax",
-    "share": 0.29
+    "share": 0.27
    },
    {
     "lab": "xiaomi",
-    "share": 0.24
+    "share": 0.25
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-13",
-    "cn": 36.66,
-    "us": 43.54
+    "cn": 37.92,
+    "us": 41.88
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 359054199,
-  "us": 517254198,
+  "cn": 359160299,
+  "us": 517267799,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1067,7 +1067,7 @@
    },
    {
     "name": "qwen3",
-    "pulls": 46900000
+    "pulls": 47000000
    },
    {
     "name": "qwen3.5",
@@ -1097,9 +1097,7 @@
    }
   ],
   "n_models": 278,
-  "asof": "2026-12-13",
-  "cn_per_day": 797141,
-  "us_per_day": 694716
+  "asof": "2026-12-13"
  },
  "kalshi": {
   "asof": "2026-12-13",
@@ -1130,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: Gemini",
-    "p": 0.865,
+    "p": 0.86,
     "ticker": "KXLLM1-26DEC31-GOOG",
     "series": "kxllm1"
    }
@@ -1166,7 +1164,7 @@
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 609
+    "n": 610
    },
    {
     "base": "microsoft/phi-4",
@@ -1174,7 +1172,7 @@
    }
   ],
   "cn_total": 2875,
-  "us_total": 2629,
+  "us_total": 2630,
   "asof": "2026-12-13"
  },
  "sdk": {
