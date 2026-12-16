@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T06:26:07Z",
+ "updated": "2026-12-16T09:48:31Z",
  "tsmc": {
   "asof": "2026-11",
   "rev_ntd_b": 561.9,
@@ -211,7 +211,7 @@
    "stale": true,
    "src": "https://www.koreatimes.co.kr/economy/20260921/exports-up-78-in-first-20-days-of-sept-on-robust-chip-shipments"
   },
-  "checked": "2026-12-15T10:43:44Z"
+  "checked": "2026-12-16T09:48:41Z"
  },
  "eia": {
   "operating_gw": 1395.2,
@@ -238,8 +238,8 @@
    "@google/gemini-cli": 621409
   },
   "pypi": {
-   "claude-agent-sdk": null,
-   "openai-agents": null
+   "claude-agent-sdk": 10121683,
+   "openai-agents": 4024488
   },
   "npm_total_wk": 45706286,
   "series": [
