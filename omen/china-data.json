@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-16T21:35:12Z",
- "snapshot_date": "2026-12-16",
+ "updated": "2026-12-17T02:10:21Z",
+ "snapshot_date": "2026-12-17",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
   "cn_score": 51,
@@ -70,7 +70,7 @@
   }
  },
  "search_consumer": {
-  "western_share_pct": 2.0,
+  "western_share_pct": 1.9,
   "asof": "2026-12",
   "source": "google-trends",
   "terms_us": [
@@ -90,16 +90,16 @@
    "Seed 1.6",
    "Seed 2.0"
   ],
-  "note": "Google Trends US, 90-day avg: 8 Chinese AI terms = 2.0% of AI-assistant search interest vs ChatGPT+Gemini+Claude+Llama AI+Meta AI."
+  "note": "Google Trends US, 90-day avg: 8 Chinese AI terms = 1.9% of AI-assistant search interest vs ChatGPT+Gemini+Claude+Llama AI+Meta AI."
  },
  "apps": {
   "score": 0,
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "source": "app-charts",
   "best": [
    {
     "label": "Qwen",
-    "rank": 191,
+    "rank": 175,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #191 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #175 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -502,7 +502,7 @@
   "source": "lmarena-dataset"
  },
  "arena_boards": {
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "boards": {
    "webdev": {
     "metric": "elo",
@@ -625,7 +625,7 @@
    "zai-org/ZCode"
   ],
   "source": "search",
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "vel": {
    "MiniMax-AI/MiniMax-H3": 35.4,
    "MiniMax-AI/skills": 4.2,
@@ -708,48 +708,43 @@
  },
  "openrouter_week": {
   "week": "2026-12-14",
-  "cn_share": 0.5923,
-  "us_share": 0.1932,
-  "spi": 3.066,
-  "total_tokens": 129997538808453
+  "cn_share": 0.6018,
+  "us_share": 0.1915,
+  "spi": 3.143,
+  "total_tokens": 141207205108806
  },
  "vercel_gateway": {
-  "asof": "2026-12-16",
-  "cn_share": 39.79,
-  "us_share": 44.52,
-  "spi": 0.894,
+  "asof": "2026-12-17",
+  "cn_share": 49.39,
+  "us_share": 36.42,
+  "spi": 1.356,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 24.09
+    "share": 27.92
    },
    {
     "lab": "zai",
-    "share": 13.47
+    "share": 17.44
    },
    {
     "lab": "moonshotai",
-    "share": 1.16
-   },
-   {
-    "lab": "minimax",
-    "share": 0.41
+    "share": 3.27
    },
    {
     "lab": "alibaba",
-    "share": 0.36
+    "share": 0.3
+   },
+   {
+    "lab": "minimax",
+    "share": 0.28
    },
    {
     "lab": "xiaomi",
-    "share": 0.28
+    "share": 0.15
    }
   ],
   "series": [
-   {
-    "d": "2026-10-17",
-    "cn": 65.19,
-    "us": 28.32
-   },
    {
     "d": "2026-10-18",
     "cn": 67.36,
@@ -1047,15 +1042,20 @@
    },
    {
     "d": "2026-12-16",
-    "cn": 39.79,
-    "us": 44.52
+    "cn": 40.74,
+    "us": 44.0
+   },
+   {
+    "d": "2026-12-17",
+    "cn": 49.39,
+    "us": 36.42
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 362906598,
-  "us": 518671963,
+  "cn": 363013999,
+  "us": 518682406,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1067,7 +1067,7 @@
    },
    {
     "name": "qwen3",
-    "pulls": 47600000
+    "pulls": 47700000
    },
    {
     "name": "qwen3.5",
@@ -1097,10 +1097,10 @@
    }
   ],
   "n_models": 279,
-  "asof": "2026-12-16"
+  "asof": "2026-12-17"
  },
  "kalshi": {
-  "asof": "2026-12-16",
+  "asof": "2026-12-17",
   "markets": [
    {
     "label": "Will a Chinese AI model be #1 this year?",
@@ -1116,7 +1116,7 @@
    },
    {
     "label": "Best AI at end of 2026: Ernie",
-    "p": 0.002,
+    "p": 0.001,
     "ticker": "KXLLM1-26DEC31-BAID",
     "series": "kxllm1"
    },
@@ -1128,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.585,
+    "p": 0.618,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1138,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2504
+    "n": 2505
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1171,40 +1171,40 @@
     "n": 127
    }
   ],
-  "cn_total": 2887,
+  "cn_total": 2888,
   "us_total": 2650,
-  "asof": "2026-12-16"
+  "asof": "2026-12-17"
  },
  "sdk": {
   "cn": [
    {
     "pkg": "dashscope",
-    "wk": 319962
+    "wk": 322966
    },
    {
     "pkg": "zhipuai",
-    "wk": 23739
+    "wk": 24930
    },
    {
     "pkg": "zai-sdk",
-    "wk": 32590
+    "wk": 33855
    }
   ],
   "us": [
    {
     "pkg": "openai",
-    "wk": 97491137
+    "wk": 98229381
    },
    {
     "pkg": "anthropic",
-    "wk": 53370303
+    "wk": 53799685
    },
    {
     "pkg": "google-genai",
-    "wk": 42243385
+    "wk": 42558992
    }
   ],
-  "asof": "2026-12-16"
+  "asof": "2026-12-17"
  },
  "epoch_compute": {
   "us_share": 79.5,
