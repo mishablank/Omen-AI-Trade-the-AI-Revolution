@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17T22:24:04Z",
- "snapshot_date": "2026-12-17",
+ "updated": "2026-12-18T01:20:59Z",
+ "snapshot_date": "2026-12-18",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
   "cn_score": 51,
@@ -94,12 +94,12 @@
  },
  "apps": {
   "score": 0,
-  "asof": "2026-12-17",
+  "asof": "2026-12-18",
   "source": "app-charts",
   "best": [
    {
     "label": "Qwen",
-    "rank": 165,
+    "rank": 153,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #165 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #153 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -502,7 +502,7 @@
   "source": "lmarena-dataset"
  },
  "arena_boards": {
-  "asof": "2026-12-17",
+  "asof": "2026-12-18",
   "boards": {
    "webdev": {
     "metric": "elo",
@@ -625,7 +625,7 @@
    "zai-org/ZCode"
   ],
   "source": "search",
-  "asof": "2026-12-17",
+  "asof": "2026-12-18",
   "vel": {
    "MiniMax-AI/MiniMax-H3": 43.4,
    "MiniMax-AI/skills": -1.0,
@@ -708,48 +708,43 @@
  },
  "openrouter_week": {
   "week": "2026-12-14",
-  "cn_share": 0.6379,
-  "us_share": 0.1801,
-  "spi": 3.542,
-  "total_tokens": 192097742776690
+  "cn_share": 0.6383,
+  "us_share": 0.1804,
+  "spi": 3.538,
+  "total_tokens": 197567088817604
  },
  "vercel_gateway": {
-  "asof": "2026-12-17",
-  "cn_share": 43.9,
-  "us_share": 40.17,
-  "spi": 1.093,
+  "asof": "2026-12-18",
+  "cn_share": 50.1,
+  "us_share": 32.95,
+  "spi": 1.52,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 27.75
+    "share": 31.49
    },
    {
     "lab": "zai",
-    "share": 13.3
+    "share": 15.4
    },
    {
     "lab": "moonshotai",
-    "share": 1.84
+    "share": 2.29
    },
    {
     "lab": "alibaba",
-    "share": 0.42
+    "share": 0.4
    },
    {
     "lab": "minimax",
-    "share": 0.32
+    "share": 0.33
    },
    {
     "lab": "xiaomi",
-    "share": 0.23
+    "share": 0.16
    }
   ],
   "series": [
-   {
-    "d": "2026-10-18",
-    "cn": 67.36,
-    "us": 24.1
-   },
    {
     "d": "2026-10-19",
     "cn": 64.68,
@@ -1047,15 +1042,20 @@
    },
    {
     "d": "2026-12-17",
-    "cn": 43.9,
-    "us": 40.17
+    "cn": 43.8,
+    "us": 40.13
+   },
+   {
+    "d": "2026-12-18",
+    "cn": 50.1,
+    "us": 32.95
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 363945098,
-  "us": 518930018,
+  "cn": 364249199,
+  "us": 518938654,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1063,15 +1063,15 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 51300000
+    "pulls": 51400000
    },
    {
     "name": "qwen3",
-    "pulls": 47800000
+    "pulls": 47900000
    },
    {
     "name": "qwen3.5",
-    "pulls": 30100000
+    "pulls": 30200000
    },
    {
     "name": "qwen2.5-coder",
@@ -1096,11 +1096,11 @@
     "pulls": 42700000
    }
   ],
-  "n_models": 282,
-  "asof": "2026-12-17"
+  "n_models": 283,
+  "asof": "2026-12-18"
  },
  "kalshi": {
-  "asof": "2026-12-17",
+  "asof": "2026-12-18",
   "markets": [
    {
     "label": "Will a Chinese AI model be #1 this year?",
@@ -1128,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.654,
+    "p": 0.652,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1160,11 +1160,11 @@
    },
    {
     "base": "google/gemma-3-12b-it",
-    "n": 434
+    "n": 435
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 630
+    "n": 629
    },
    {
     "base": "microsoft/phi-4",
@@ -1173,7 +1173,7 @@
   ],
   "cn_total": 2890,
   "us_total": 2650,
-  "asof": "2026-12-17"
+  "asof": "2026-12-18"
  },
  "sdk": {
   "cn": [
@@ -1204,7 +1204,7 @@
     "wk": 42558992
    }
   ],
-  "asof": "2026-12-17"
+  "asof": "2026-12-18"
  },
  "epoch_compute": {
   "us_share": 79.5,
