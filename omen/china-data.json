@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T14:55:37Z",
+ "updated": "2026-12-18T18:00:46Z",
  "snapshot_date": "2026-12-18",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -99,7 +99,7 @@
   "best": [
    {
     "label": "Qwen",
-    "rank": 161,
+    "rank": 154,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #161 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #154 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -708,40 +708,40 @@
  },
  "openrouter_week": {
   "week": "2026-12-14",
-  "cn_share": 0.6476,
-  "us_share": 0.1769,
-  "spi": 3.66,
-  "total_tokens": 227300432934258
+  "cn_share": 0.6471,
+  "us_share": 0.1775,
+  "spi": 3.645,
+  "total_tokens": 233160215604950
  },
  "vercel_gateway": {
   "asof": "2026-12-18",
-  "cn_share": 42.43,
-  "us_share": 37.81,
-  "spi": 1.122,
+  "cn_share": 41.58,
+  "us_share": 39.17,
+  "spi": 1.062,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 30.94
+    "share": 29.9
    },
    {
     "lab": "zai",
-    "share": 8.03
+    "share": 8.26
    },
    {
     "lab": "moonshotai",
-    "share": 2.38
+    "share": 2.24
    },
    {
     "lab": "alibaba",
-    "share": 0.49
+    "share": 0.5
+   },
+   {
+    "lab": "minimax",
+    "share": 0.32
    },
    {
     "lab": "xiaomi",
     "share": 0.29
-   },
-   {
-    "lab": "minimax",
-    "share": 0.28
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-18",
-    "cn": 42.43,
-    "us": 37.81
+    "cn": 41.58,
+    "us": 39.17
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 364668200,
-  "us": 519275959,
+  "cn": 364773100,
+  "us": 519584764,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1128,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.666,
+    "p": 0.702,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
