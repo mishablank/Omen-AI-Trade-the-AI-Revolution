@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T17:25:20Z",
+ "updated": "2026-12-19T20:44:22Z",
  "source": "google-play-scraper",
  "store": "android",
  "depth": 200,
@@ -9,7 +9,7 @@
    "label": "Qwen",
    "store": "android",
    "country": "br",
-   "rank": 149,
+   "rank": 122,
    "appId": "com.tongyi.intl",
    "title": "Qwen - Alibaba AI Assistant"
   }
