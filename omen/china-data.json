@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T13:59:59Z",
+ "updated": "2026-12-19T17:25:20Z",
  "snapshot_date": "2026-12-19",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -525,18 +525,18 @@
     "metric": "score",
     "best_model": "MiniMax-M4",
     "best_org": "minimax",
-    "best_rank": 18,
-    "best_score": 0.1075,
+    "best_rank": 19,
+    "best_score": 0.1095,
     "other_model": "Claude Fable 5.2 (Max)",
     "other_org": "anthropic",
     "other_rank": 1,
-    "other_score": 0.3452,
-    "gap": 0.2377,
+    "other_score": 0.3463,
+    "gap": 0.2368,
     "cn_leads": false,
     "top10": 0,
-    "n": 75,
-    "pct_of_other": 31,
-    "asof": "2026-12-17",
+    "n": 78,
+    "pct_of_other": 32,
+    "asof": "2026-12-18",
     "source": "lmarena-dataset"
    },
    "text_to_video": {
@@ -708,40 +708,40 @@
  },
  "openrouter_week": {
   "week": "2026-12-14",
-  "cn_share": 0.6447,
-  "us_share": 0.1799,
-  "spi": 3.584,
-  "total_tokens": 264509194524629
+  "cn_share": 0.6441,
+  "us_share": 0.1802,
+  "spi": 3.575,
+  "total_tokens": 269945437486329
  },
  "vercel_gateway": {
   "asof": "2026-12-19",
-  "cn_share": 43.44,
-  "us_share": 34.8,
-  "spi": 1.248,
+  "cn_share": 41.09,
+  "us_share": 35.42,
+  "spi": 1.16,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 29.95
+    "share": 28.67
    },
    {
     "lab": "zai",
-    "share": 10.85
+    "share": 9.85
    },
    {
     "lab": "moonshotai",
-    "share": 1.52
+    "share": 1.31
    },
    {
     "lab": "alibaba",
-    "share": 0.4
+    "share": 0.52
    },
    {
     "lab": "xiaomi",
-    "share": 0.28
+    "share": 0.31
    },
    {
     "lab": "minimax",
-    "share": 0.26
+    "share": 0.25
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-19",
-    "cn": 43.44,
-    "us": 34.8
+    "cn": 41.09,
+    "us": 35.42
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 365501698,
-  "us": 519936686,
+  "cn": 365607498,
+  "us": 520045318,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1067,7 +1067,7 @@
    },
    {
     "name": "qwen3",
-    "pulls": 48100000
+    "pulls": 48200000
    },
    {
     "name": "qwen3.5",
@@ -1122,13 +1122,13 @@
    },
    {
     "label": "Best AI at end of 2026: Qwen",
-    "p": 0.002,
+    "p": 0.003,
     "ticker": "KXLLM1-26DEC31-ALI",
     "series": "kxllm1"
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.743,
+    "p": 0.741,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1138,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2477
+    "n": 2480
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1171,7 +1171,7 @@
     "n": 127
    }
   ],
-  "cn_total": 2860,
+  "cn_total": 2863,
   "us_total": 2649,
   "asof": "2026-12-19"
  },
