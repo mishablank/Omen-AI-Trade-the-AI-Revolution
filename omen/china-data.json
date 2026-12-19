@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T07:42:11Z",
+ "updated": "2026-12-19T13:59:59Z",
  "snapshot_date": "2026-12-19",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -99,7 +99,7 @@
   "best": [
    {
     "label": "Qwen",
-    "rank": 163,
+    "rank": 149,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #163 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #149 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -646,102 +646,102 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 146557990
+    "dl": 145248683
    },
    {
     "org": "deepseek-ai",
-    "dl": 26144836
+    "dl": 25965792
    },
    {
     "org": "zai-org",
-    "dl": 10047970
+    "dl": 9698949
    },
    {
     "org": "MiniMaxAI",
-    "dl": 8542712
+    "dl": 8440315
    },
    {
     "org": "tencent",
-    "dl": 5329229
+    "dl": 5385766
    },
    {
     "org": "moonshotai",
-    "dl": 1343806
+    "dl": 1334893
    },
    {
     "org": "stepfun-ai",
-    "dl": 614951
+    "dl": 613559
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 321416
+    "dl": 316879
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 24592478
+    "dl": 24514749
    },
    {
     "org": "meta-llama",
-    "dl": 10219847
+    "dl": 10242974
    },
    {
     "org": "nvidia",
-    "dl": 10126632
+    "dl": 9953801
    },
    {
     "org": "openai",
-    "dl": 7177866
+    "dl": 7079075
    },
    {
     "org": "allenai",
-    "dl": 1664468
+    "dl": 1686375
    },
    {
     "org": "microsoft",
-    "dl": 1578496
+    "dl": 1572177
    }
   ],
-  "cn": 198902910,
-  "us": 55359787
+  "cn": 197004836,
+  "us": 55049151
  },
  "openrouter_week": {
   "week": "2026-12-14",
-  "cn_share": 0.6454,
-  "us_share": 0.1794,
-  "spi": 3.598,
-  "total_tokens": 255617231644657
+  "cn_share": 0.6447,
+  "us_share": 0.1799,
+  "spi": 3.584,
+  "total_tokens": 264509194524629
  },
  "vercel_gateway": {
   "asof": "2026-12-19",
-  "cn_share": 46.08,
-  "us_share": 33.81,
-  "spi": 1.363,
+  "cn_share": 43.44,
+  "us_share": 34.8,
+  "spi": 1.248,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 31.07
+    "share": 29.95
    },
    {
     "lab": "zai",
-    "share": 12.18
+    "share": 10.85
    },
    {
     "lab": "moonshotai",
-    "share": 1.82
+    "share": 1.52
    },
    {
     "lab": "alibaba",
-    "share": 0.37
-   },
-   {
-    "lab": "minimax",
-    "share": 0.3
+    "share": 0.4
    },
    {
     "lab": "xiaomi",
-    "share": 0.23
+    "share": 0.28
+   },
+   {
+    "lab": "minimax",
+    "share": 0.26
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-19",
-    "cn": 46.08,
-    "us": 33.81
+    "cn": 43.44,
+    "us": 34.8
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 365191599,
-  "us": 519817711,
+  "cn": 365501698,
+  "us": 519936686,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1063,7 +1063,7 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 51600000
+    "pulls": 51700000
    },
    {
     "name": "qwen3",
@@ -1071,7 +1071,7 @@
    },
    {
     "name": "qwen3.5",
-    "pulls": 30300000
+    "pulls": 30400000
    },
    {
     "name": "qwen2.5-coder",
@@ -1096,10 +1096,8 @@
     "pulls": 42700000
    }
   ],
-  "n_models": 283,
-  "asof": "2026-12-19",
-  "cn_per_day": 844025,
-  "us_per_day": 770699
+  "n_models": 284,
+  "asof": "2026-12-19"
  },
  "kalshi": {
   "asof": "2026-12-19",
@@ -1130,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.746,
+    "p": 0.743,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
