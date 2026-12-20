@@ -350,7 +350,7 @@ def test_kalshi_gpu_says_so_when_no_month_prices(monkeypatch):
     assert h["note"] == "no month in the next 1 has a book tight enough to imply a median"
 
 
-def test_gauge_families_and_regime():
+def test_gauge_families_and_regime(curation_vintage):
     data = {
         "skew": {"NVDA": {"rr": 0.055}, "SOXX": {"rr": 0.095}},
         "vol": {"VIX": {"last": 20.0}, "VIX3M": {"last": 20.0},
@@ -424,6 +424,7 @@ def curation_vintage(monkeypatch):
     POLY_IDS / BEAR_SLEEVES are *today's* vintage from constituents.js and thin out as
     markets resolve; the arithmetic below is pinned to the original twenty so a resolution
     does not rewrite a test about sleeve maths."""
+    monkeypatch.setattr(umd, "BUBBLE_ID", umd.bubble_id_at("2026-07-11"))
     monkeypatch.setattr(umd, "POLY_IDS", umd.poly_ids_at("2026-07-11"))
     monkeypatch.setattr(umd, "BEAR_SLEEVES", umd.bear_sleeves_at("2026-07-11"))
 

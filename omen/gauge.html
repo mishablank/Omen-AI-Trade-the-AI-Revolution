@@ -121,7 +121,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
 
 <div class="ticker">
   <div class="in">
-    <span class="it"><span class="lab">CRASH PRESSURE</span><b id="tk-gauge">23.6/100</b><span id="tk-regime" style="color:var(--bull)">CALM</span></span>
+    <span class="it"><span class="lab">CRASH PRESSURE</span><b id="tk-gauge">…</b><span id="tk-regime" style="color:var(--bull)">…</span></span>
     <span class="it"><span class="lab">SOURCE</span><b style="color:var(--mut)">POLYMARKET · NASDAQ · YAHOO · FRED</b></span>
   </div>
 </div>
@@ -150,32 +150,28 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
     <div class="shead">
       <span class="kick">The gauge</span>
       <h1>How much crash risk<br>is priced in.</h1>
-      <p>Five signal families, each normalized 0–100 against calm→stress reference levels. Three are <b>leading</b> (prediction markets, options skew, credit – priced before the fact) and two are <b>confirming</b> (volatility, equity drawdown – they rise while a crash happens, not before). Only the leading side can warn; a high confirming score means the damage is already on the tape.</p>
+      <p>Up to five signal families, each normalized 0–100 against calm→stress reference levels. Three are <b>leading</b> (prediction markets, options skew, credit – priced before the fact) and two are <b>confirming</b> (volatility, equity drawdown – they rise while a crash happens, not before). Only the leading side can warn; a high confirming score means the damage is already on the tape.</p>
     </div>
 
     <div class="meter">
-      <span class="cap">CRASH-PRESSURE GAUGE &nbsp;·&nbsp; <b id="meterCap">23.6 / 100</b> &nbsp;·&nbsp; FIVE SIGNAL FAMILIES</span>
+      <span class="cap">CRASH-PRESSURE GAUGE &nbsp;·&nbsp; <b id="meterCap">…</b> · <b id="familyCount">Loading</b></span>
       <div class="bandlabels">
         <span>Deep calm</span><span class="active">Calm</span><span>Elevated</span><span>Stressed</span><span>Crisis</span>
       </div>
       <div class="track">
-        <span class="ghostmark" style="left:23%" title="yesterday"></span>
-        <span class="needle" id="needle" style="left:2%"></span>
+        <span class="needle" id="needle" hidden style="left:2%"></span>
       </div>
-      <div class="meterfoot"><span>◀ Calm</span><span>Yesterday ┆ · Today ▎</span><span>Crisis ▶</span></div>
+      <div class="meterfoot"><span>◀ Calm</span><span>Published score</span><span>Crisis ▶</span></div>
 
-      <div class="driver">
-        <div class="q">SOXX 25Δ risk reversal – 9.2 vol pts of downside skew</div>
-        <div class="meta">Highest-pressure family · <b>Options skew 32 / 100</b> · Puts over calls on the semis complex · As of 2026-07-10</div>
-      </div>
+      <div class="driver"><div class="q"></div><div class="meta"></div></div>
     </div>
 
     <div class="grid2">
       <div class="gaugebox">
         <span class="k2">Crash pressure</span>
-        <div class="gaugenum" id="gaugeNum">0<small>/100</small></div>
-        <div class="regime">Regime · Calm</div>
-        <div class="foot">Stressed ≥ 55 · Elevated ≥ 35<br>Snapshot 2026-07-10 20:22 UTC</div>
+        <div class="gaugenum" id="gaugeNum">…<small>/100</small></div>
+        <div class="regime">Loading</div>
+        <div class="foot">Stressed ≥ 55 · Elevated ≥ 35<br></div>
       </div>
       <div id="fams"></div>
     </div>
@@ -203,46 +199,20 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
 <script src="constituents.js"></script>
 <script>
 "use strict";
-/* ================= constituents (constituents.js) + baked price snapshot (2026-07-11) ================= */
-// Bear-side markets only – the gauge reads the crash basket (MKT sleeve) and the
-// bubble-burst market. Membership comes from constituents.js (dated vintages, shared with
-// the fetcher and every page); BAKED_YES is only the pre-fetch render, and a member
-// without a baked price starts closed until Gamma prices it.
 const CONST_DOC=window.OMEN_CONSTITUENTS;
-const BAKED_YES={"691340":0.1595,"676827":0.0615,"676846":0.044,"2787889":0.3,"2787891":0.22,"2787890":0.255,"2698575":0.11,"676842":0.21,"2839991":0.375};
-const MARKETS=OMEN.constituentsAt(CONST_DOC,null,"bear").map(c=>({id:c.id,side:"bear",theme:c.theme,yes:BAKED_YES[c.id]??0,closed:!(c.id in BAKED_YES)}));
-const BUBBLE_ID=OMEN.bubbleIdAt(CONST_DOC)||"691340";
-let GAUGE = 23.6;
 // g: "lead" = priced before the fact (can warn) · "conf" = moves with/after prices (confirms)
 let FAMILIES = [
- {key:"pred",   g:"lead", label:"Prediction markets", v:25.2, note:"Bubble burst 16% · NVDA deep tail 4% · H100 <$2 5.9%"},
- {key:"opt",    g:"lead", label:"Options skew", v:32.4, note:"NVDA 25Δ RR 2.6 pt · SOXX 25Δ RR 9.2 pt"},
- {key:"credit", g:"lead", label:"Credit", v:11.3, note:"HYG −1.8% off high · HY/IG ratio at its high"},
- {key:"vol",    g:"conf", label:"Volatility complex", v:24.3, note:"VXN 24.9 · SKEW 144.7 · VIX/VIX3M 0.81 · VVIX 87.3"},
- {key:"equity", g:"conf", label:"Equity drawdown", v:24.5, note:"NVDA −10.5% · SOXX −11.2% off highs"},
+ {key:"pred",   g:"lead", label:"Prediction markets", v:null, note:""},
+ {key:"opt",    g:"lead", label:"Options skew", v:null, note:""},
+ {key:"credit", g:"lead", label:"Credit", v:null, note:""},
+ {key:"vol",    g:"conf", label:"Volatility complex", v:null, note:""},
+ {key:"equity", g:"conf", label:"Equity drawdown", v:null, note:""},
 ];
-const EQ = {
- NVDA:{px:210.96,dd:-10.5,s:[180.05,183.04,183.34,177.82,182.65,184.77,186.03,183.14,180.25,183.22,181.93,180.4,178.56,172.7,175.64,175.2,178.68,171.24,167.52,165.17,174.4,175.75,177.39,177.64,178.1,182.08,183.91,188.63,189.31,196.51,198.87,198.35,201.68,202.06,199.88,202.5,199.64,208.27,216.61,213.17,209.25,199.57,198.45,198.48,196.5,207.83,211.5,215.2,219.44,220.78,225.83,235.74,225.32,222.32,220.61,223.47,219.51,215.33,214.86,212.6,214.25,211.14,224.36,222.82,214.75,218.66,205.1,208.64,208.19,200.42,204.87,205.19,212.45,207.41,204.65,210.69,208.65,200.04,199.0,195.74,192.53,194.97,200.09,197.58,194.83,195.55,196.93,204.12,202.78,210.96]},
- SOXX:{px:581.34,dd:-11.2,s:[334.78,341.54,337.76,323.51,336.37,338.81,342.09,330.19,331.32,337.83,340.25,338.29,340.2,332.51,336.59,341.02,345.25,328.85,323.48,309.79,328.66,338.54,339.61,344.1,347.76,370.4,378.63,386.6,393.34,401.24,401.86,405.95,415.71,417.55,420.7,431.77,441.0,461.6,455.41,438.71,449.99,461.44,465.75,462.06,482.73,506.87,492.36,520.3,532.76,515.99,528.29,530.03,508.52,495.87,496.74,520.31,524.71,537.33,570.09,563.98,569.47,569.08,571.93,605.02,615.68,602.72,539.77,571.45,562.14,541.51,586.93,596.25,628.45,591.24,599.73,639.45,655.01,603.39,601.5,625.2,589.94,614.35,640.76,599.7,566.32,581.51,551.69,562.03,581.7,581.34]},
- CRWV:{px:88.88,dd:-35.6,s:[73.78,79.5,74.82,72.99,74.41,74.92,81.96,79.86,81.11,85.86,82.12,82.82,80.66,81.47,81.96,83.02,87.58,80.45,74.81,69.15,77.47,78.44,82.24,80.94,85.24,88.9,92.0,102.0,110.27,117.2,118.69,119.56,116.85,117.43,115.16,122.54,117.42,110.14,112.06,105.53,114.19,111.6,119.01,125.43,127.89,137.98,128.84,114.15,114.7,107.75,111.31,114.21,107.3,103.77,99.81,101.28,107.58,105.49,105.89,104.27,106.86,109.53,124.82,119.27,110.93,108.03,100.39,102.37,98.45,95.61,95.74,100.55,106.71,117.03,115.21,117.95,111.29,105.72,100.88,98.76,96.58,95.51,99.54,85.68,81.75,86.46,83.53,90.0,89.7,88.88]},
- ORCL:{px:140.64,dd:-43.3,s:[149.01,152.37,154.79,152.96,151.56,149.4,163.12,159.16,155.11,155.97,154.69,152.9,155.52,149.68,154.34,147.09,146.02,142.81,139.66,138.8,147.11,145.23,146.38,145.54,143.17,143.66,137.86,138.09,155.62,163.0,169.81,178.34,175.06,177.58,181.17,187.5,176.28,173.28,172.96,165.96,163.83,161.39,171.83,180.29,185.35,194.03,194.59,195.95,193.84,186.83,189.76,195.61,192.95,186.61,181.46,188.16,189.77,192.08,193.06,190.96,203.7,225.78,248.15,244.58,230.33,236.34,213.68,211.82,205.81,201.26,184.1,184.13,192.64,188.33,183.53,184.29,175.07,165.16,157.53,152.46,148.53,147.76,146.55,142.5,140.27,143.76,141.6,140.49,144.22,140.64]},
-};
-const GAMMA="https://gamma-api.polymarket.com";
+const EQ={};
 const {$,esc,safeUrl}=OMEN;
 
 /* ================= regime rules (same as the landing verdict) ================= */
 const REGIME_META=OMEN.REGIME_META;
-function crashLevel(){
-  const ms=MARKETS.filter(m=>m.theme==="mkt"&&!m.closed);
-  return ms.length?ms.reduce((a,m)=>a+m.yes,0)/ms.length*100:0;
-}
-function bubblePct(){
-  const bm=MARKETS.find(m=>m.id===BUBBLE_ID);
-  return (bm&&!bm.closed?bm.yes:0)*100;
-}
-const regimeOf=OMEN.regimeOf;
-
-/* ================= families ================= */
 const GROUPS={lead:"LEADING · PRICED BEFORE THE FACT", conf:"CONFIRMING · MOVES WITH PRICES"};
 function renderFams(animate){
   let h="", g0=null;
@@ -260,23 +230,6 @@ function renderFams(animate){
   }
   $("fams").innerHTML=h;
 }
-function animateGauge(){
-  const el=$("gaugeNum");
-  const io=new IntersectionObserver(es=>{
-    if(!es.some(e=>e.isIntersecting)) return;
-    io.disconnect();
-    const t0=performance.now();
-    (function tick(t){
-      const k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3);
-      el.innerHTML=(GAUGE*e).toFixed(1)+"<small>/100</small>";
-      if(k<1) requestAnimationFrame(tick);
-    })(t0);
-    document.querySelectorAll(".fam .bar i").forEach(b=>b.style.width=b.dataset.w+"%");
-  },{threshold:.3});
-  io.observe(el);
-}
-
-/* ================= equity strip ================= */
 const sparkSvg=OMEN.sparkSvg;
 function renderEquity(){
   const host=$("eqgrid"); host.innerHTML="";
@@ -317,11 +270,13 @@ function famNotes(mkt, bubble){
 function applyServerData(mkt){
   const sg=mkt&&mkt.server_gauge;
   if(!sg||sg.score==null) return;
-  const bubble=bubblePct()||((sg.bubble||0)*100);
-  const crash=crashLevel();
-  const regime=regimeOf(sg.score,crash,bubble);
+  const bubble=sg.bubble==null?null:100*sg.bubble;
+  const crash=sg.crash_level;
+  const regime=sg.regime;
   const R=REGIME_META[regime];
-  GAUGE=sg.score;
+  const available=Object.values(sg.fam).filter(x=>x!=null).length;
+  $("familyCount").textContent=available+" of 5 inputs available"+(sg.fam.pred==null?" · bubble market missing":"");
+  $("needle").hidden=false;
   $("gaugeNum").innerHTML=sg.score.toFixed(1)+"<small>/100</small>";
   $("meterCap").textContent=sg.score.toFixed(1)+" / 100";
   $("needle").style.left=Math.max(1,Math.min(99,sg.score))+"%";
@@ -335,7 +290,7 @@ function applyServerData(mkt){
   if(foot) foot.innerHTML=`STRESSED &ge; 55 · ELEVATED &ge; 35<br>LEADING ${sg.lead??"–"} · CONFIRMING ${sg.conf??"–"}<br>SNAPSHOT ${esc(sg.at||mkt.updated||"")}`;
   // families with live values + notes
   const notes=famNotes(mkt, bubble);
-  for(const f of FAMILIES){ if(sg.fam&&sg.fam[f.key]!=null) f.v=sg.fam[f.key]; if(notes[f.key]) f.note=notes[f.key]; }
+  for(const f of FAMILIES){ f.v=sg.fam[f.key]??null; f.note=f.v==null?"Unavailable":notes[f.key]||""; }
   renderFams(false);
   // driver box: name the condition that set the regime, else the hottest family
   const q=document.querySelector(".driver .q"), meta=document.querySelector(".driver .meta");
@@ -355,40 +310,20 @@ function applyServerData(mkt){
   }
   // equity strip from fresh closes
   if(mkt.equity){
-    for(const sym of Object.keys(EQ)){
+    for(const sym of ["NVDA","SOXX","CRWV","ORCL"]){
       const s=mkt.equity[sym]; if(!s||s.length<10) continue;
       EQ[sym]={px:s[s.length-1].c, dd:dd(s), s:s.slice(-90).map(p=>p.c)};
     }
     renderEquity();
   }
 }
-async function goLive(){
-  try{
-    const qs=MARKETS.map(m=>"id="+m.id).join("&");
-    const [res,mktRes]=await Promise.all([
-      fetch(`${GAMMA}/markets?${qs}&limit=${MARKETS.length}`),
-      fetch("market-data.json",{cache:"no-store"}).catch(()=>null),
-    ]);
-    var mktData=null;
-    if(mktRes&&mktRes.ok){ try{ mktData=await mktRes.json(); }catch(e){} }
-    if(res.ok){
-      const arr=await res.json(); const byId={};
-      for(const m of arr) byId[String(m.id)]=m;
-      for(const m of MARKETS){
-        const g=byId[m.id];
-        if(!g){ m.closed=true; continue; }   // delisted: out of the basket, not in it at a baked price
-        m.closed=OMEN.isClosed(g);
-        if(!m.closed) m.yes=OMEN.outcomeYes(g);
-      }
-    }
-    try{ applyServerData(mktData); }catch(e){ /* baked gauge stays */ }
-  }catch(e){ /* baked snapshot stays */ }
-}
-
 $("refRanges").innerHTML="– "+OMEN.gaugeRefsProse("server");
-renderFams(true); renderEquity(); animateGauge();
-requestAnimationFrame(()=>{ $("needle").style.left=GAUGE+"%"; });
-goLive();
+fetch("market-data.json").then(r=>r.json()).then(md=>{
+  const roster=OMEN.constituentsAt(CONST_DOC,md.updated.slice(0,10),"bear");
+  $("familyCount").title=roster.length+" configured Bear questions";
+  applyServerData(md);
+  if(Date.now()-Date.parse(md.updated)>2700000) $("familyCount").textContent+=" · delayed";
+}).catch(()=>{$("familyCount").textContent="Reading unavailable";});
 </script>
 <script src="omen-nav.js" defer></script>
 </body>

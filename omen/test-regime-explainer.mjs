@@ -40,15 +40,12 @@ function build({ gauge, z, level, stack, snaps = {} }) {
     stack,
   };
   const localStorage = { getItem: () => JSON.stringify(snaps) };
-  // mkt is null: no fetcher payload, so headlineGauge() falls back to the client score —
-  // which is exactly `sig.gauge`, i.e. the scenario's `gauge` input drives the rules
-  // directly, same as before headlineGauge existed. The server-first path has its own
-  // cases in test-gauge-parity.mjs.
+  // Use a dated publication for the rule inputs.
   const factory = new Function(
     "sig", "indexNowFixed", "migrateSnaps", "SNAP_KEY", "localStorage", "OMEN", "mkt",
     BLOCK + "\nreturn { computeRegime, regimeExplainer, gaugeBand, regimeRules };"
   );
-  return factory(sig, () => level, (s) => s, "snap-key", localStorage, OMEN, null);
+  return factory(sig, () => level, (s) => s, "snap-key", localStorage, OMEN, {server_gauge:sig.gauge,updated:new Date().toISOString()});
 }
 
 /* ---------- assertions ---------- */

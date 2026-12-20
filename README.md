@@ -28,23 +28,21 @@ No database. No framework. No build step. No server-side rendering. Static HTML,
 
 ## 🎯 The verdict rule
 
-The landing page exists to produce exactly one of five states. It is deterministic, published, and unit-tested cell by cell. No discretion. No vibes.
-
-**Direction** (the Bull side's share of the Bull/Bear pair, read from 20 live Polymarket AI markets) **× Stress** (the regime, from the gauge):
+The collector publishes a versioned call. All pages and alert messages use the same reading. Direction requires at least three priced Bull and three priced Bear markets. With less coverage the site displays “Too few active markets to judge direction.” Stress stays visible.
 
 |                          | 🟢 **Calm**  | 🟡 **Elevated**      | 🔴 **Stressed** |
 | ------------------------ | ------------ | -------------------- | --------------- |
-| **Bullish** — share ≥ 55% | Risk-on      | Constructive · hedged | Caution         |
-| **Mixed** — 45–55%        | No edge      | No edge              | Caution         |
-| **Bearish** — share < 45% | Risk-off     | Risk-off             | Risk-off        |
+| **Bullish** · share ≥ 55% | Risk-on      | Constructive · hedged | Caution         |
+| **Mixed** · 45% < share < 55%        | No edge      | No edge              | Caution         |
+| **Bearish** · share ≤ 45% | Risk-off     | Risk-off             | Risk-off        |
 
 Read the bottom row carefully: **stress cannot soften a bearish read.** If the market has already picked the bear side, a quiet gauge doesn't get to talk it back down.
 
-> Source of truth: [`omen/omen-common.js`](omen/omen-common.js) (thresholds) and [`omen/index.html`](omen/index.html) (matrix). Tested in [`omen/test-verdict.mjs`](omen/test-verdict.mjs) — all nine cells, both band edges.
+The [published rule](omen/reading.py) and [browser helpers](omen/omen-common.js) are covered by [publication tests](omen/test_reading.py) and [verdict tests](omen/test-verdict.mjs).
 
 ## 📊 The crash-pressure gauge
 
-Five equally-weighted families, each normalized 0–100 against a fixed calm→stress range, then averaged.
+Up to five families receive equal weight. Each is normalized from 0 to 100 against a fixed range. With four available, each contributes 25%.
 
 | | Family | What it reads |
 | --- | --- | --- |
@@ -56,7 +54,7 @@ Five equally-weighted families, each normalized 0–100 against a fixed calm→s
 
 **Only the leading side can warn.** That split is the entire point: a gauge that goes red because equities already fell is a thermometer, not a warning.
 
-**One headline, stated once.** The gauge number everywhere – the landing dial, the monitor's chip, the escalation alert – is the *server-side* gauge above, computed once per run and embedded in `market-data.json`, so it is the same number on every page. The monitor's chip applies the landing page's regime rules plus two earlier warnings (a crash-basket z-score, and any single tracked signal at 15% or more), so it can read one step hotter than the landing page but never cooler. The monitor's gauge card additionally shows an **exploratory six-family read**: the prediction leg widened to the NVDA-tail and H100 components, plus a macro family (recession, Fed cuts, China top-3) and a weighting toggle. It is titled as exploratory, states the headline number first, and does not drive the regime. The chip falls back to it only when the fetcher payload is missing or more than 12h old – above the longest gap between scheduled refresh runs – and the card says so when it does.
+The homepage, Trades, monitor and escalation alert share a single published rule. The broader comparison appears in the monitor’s Prediction markets view. A delayed reading keeps its date and an explicit warning.
 
 ### Regime bands
 
@@ -89,7 +87,7 @@ All free. All keyless unless marked.
 
 | Panel | Source |
 | --- | --- |
-| Prediction markets, order book | Polymarket Gamma + CLOB |
+| Prediction markets and quoted spreads | Polymarket Gamma, daily history from OMEN |
 | Equity / vol / credit proxies | Yahoo Finance chart API |
 | 25Δ risk reversal, IV term structure | Nasdaq option chains (OPRA composite); IV + delta computed locally |
 | LEAPS 1y tail — put-spread digital (Breeden–Litzenberger) | Nasdaq option chains (same windows) |
@@ -121,7 +119,8 @@ omen-ai/
 ├── docs/updates/ ................. dated change notes
 │
 ├── .github/workflows/
-│   ├── refresh.yml ............... the ~30-minute data pipeline
+│   ├── core.yml .................. publication and public verification
+│   ├── refresh.yml ............... research and recovery copies
 │   ├── test.yml .................. CI gate on push + pull request
 │   └── deploy.yml ................ production deploy, main only, behind test.yml
 │
@@ -147,7 +146,10 @@ omen-ai/
     ├── omen-nav.js ................ the shared nav
     │
     │  ── fetchers (stdlib only) ──
-    ├── update-market-data.py ...... the main one; gauge, regime, alerts
+    ├── pipeline.py ................ publication, bootstrap and verification
+    ├── reading.py ................. verdicts, input quality, history and outcomes
+    ├── feeds.py ................... detail feeds and candidate report
+    ├── update-market-data.py ...... collection, gauge, regime and alerts
     ├── update-china-data.py ....... China substitution monitor
     ├── update-capex-data.py ....... AI capex live tape
     ├── app-charts-serpapi.mjs ..... keyed Play-charts fallback (SERPAPI_KEY, no deps)
@@ -167,7 +169,7 @@ omen-ai/
     ├── test_gauge_parity.py ....... server gauge vs the shared fixture
     ├── test_gauge_refs.py ......... the Python range mirror vs OMEN.GAUGE_REFS
     ├── test_docs_truth.py ......... this tree, and no unverifiable doc claims
-    ├── test_constituents.py ....... the one list, its vintages vs history, the watchdog
+    ├── test_constituents.py  test_reading.py ....... the one list, its vintages vs history, the watchdog
     ├── test_deploy_guard.py, test_seed_market_data.py
     ├── test_documented_secrets.py, test_mobile_nav.py
     ├── test_regime_explainer.py ... runs every Node suite under pytest
@@ -183,7 +185,9 @@ omen-ai/
     ├── test-trades.mjs ............ the ten stance rules, every cell, the signal reader
     │
     │  ── data (committed; see below) ──
-    ├── market-data.json ........... full state — R2 seed, ~weekly
+    ├── summary.json ............... compact homepage and active R2 slot
+    ├── history.json ............... UTC closes and warning record
+    ├── market-data.json ........... full state and R2 recovery seed
     ├── snapshots.csv .............. append-only history, every run
     ├── fixtures/gauge-parity.json . the one fixture both gauge suites read
     └── alert-state.json ........... alert dedup
@@ -191,29 +195,24 @@ omen-ai/
 
 ## ⚡ Run it locally
 
-Python 3.12 stdlib and a browser. That's the entire dependency list.
+Use Python 3.12 or later. The checked-in files support an offline preview. Run the commands from the repository root.
 
 ```bash
-python3 omen/update-market-data.py --snapshot     # fetch + append one history row
-cd omen && python3 -m http.server 8844            # fetch() won't read siblings over file://
-open http://localhost:8844/index.html
+python3 omen/pipeline.py bootstrap
+python3 -m http.server 8844 --bind 127.0.0.1 --directory omen
 ```
 
-Want it to keep refreshing while you work?
+Open [the homepage](http://127.0.0.1:8844/) or [the monitor](http://127.0.0.1:8844/polymarket-ai-index.html). The Worker handles clean URLs for deep links. Use Wrangler to test those routes. To collect new data in a separate terminal, run the following commands as needed.
 
 ```bash
-python3 omen/update-market-data.py --watch 600 --snapshot
+python3 omen/pipeline.py core
+python3 omen/update-china-data.py
+python3 omen/update-capex-data.py
+python3 omen/pipeline.py research
+python3 omen/pipeline.py core
 ```
 
-Open the files straight off disk and the pages fall back to `market-data.js` — the same payload delivered as a `<script src>`, because browsers block `fetch()` under `file://` but not script tags.
-
-The other fetchers:
-
-```bash
-python3 omen/update-china-data.py    # china-data.json
-python3 omen/update-capex-data.py    # capex-data.json
-cd omen && npm ci && node update-app-charts.mjs
-```
+Local runs write local files. The optional research pass can take several minutes. The legacy market script remains available for raw collector diagnostics. Use the pipeline to create the matching homepage summary, history and dated edition.
 
 ## ✅ Tests
 
@@ -237,56 +236,39 @@ Two things are pinned by contract rather than by assertion, because they are the
 
 ## 🚀 How it stays fresh
 
-The most valuable output here is *accumulated history*, and that shouldn't live on a laptop.
+**Activation.** Deploy the Worker and both workflows from main. Set the Worker secret `OMEN_DISPATCH_TOKEN` to a fine-grained GitHub token restricted to this repository with Actions write permission for `workflow_dispatch`. The token stays in the Worker. Set the separate Worker secret `NTFY_TOPIC` to receive missed-heartbeat pushes. Without that topic a stale heartbeat raises a scheduled Worker error. No repository secrets are embedded in the site.
 
-```mermaid
-flowchart LR
-    A["⏱️ GitHub Action<br/>every ~30 min"] -->|fresh JSON/CSV| B["🪣 R2: omen-data"]
-    A -->|commit history| C["📦 git repo"]
-    C -->|assets at deploy| D["☁️ Cloudflare Worker"]
-    B -->|live read| D
-    D --> E["🖥️ browser"]
-```
+1. `wrangler.jsonc` schedules a dispatch every 15 minutes. The Worker passes the UTC scheduled time to [core.yml](.github/workflows/core.yml). Actions still supplies the runner, so dispatch cannot guarantee an immediate start. An hourly Actions schedule provides recovery without the Worker token. Both paths serialize through one concurrency group on main.
+2. The Python collector starts independent symbol requests in a bounded pool, limits each host and shares a retry budget. Every quote, stress reading, alert and historical close uses the same collection. A failed market request or fewer than two stress inputs aborts publication. A valid but thin pair still publishes stress with direction withheld.
+3. The writer verifies the previous summary and reads its active R2 slot. It stages market data, CSV and history under the other slot. It saves the dated edition, checks for stale writes and switches the public summary last. Failed writes leave the previous slot readable. A second step checks the public URL against R2 and records a timestamp in `receipts/<id>.json`. A verification failure reports an error without silently overwriting a newer reading.
+4. A separate Cron check runs seven minutes after each quarter hour. It checks the R2 publication timestamp even when no job starts and reports gaps over 45 minutes. The homepage shows the median and 95th percentile of successful collection intervals across a rolling 28 days. Targets are under 30 and 45 minutes respectively. Compare scheduled, started, collected, published and public verification times separately.
+5. [refresh.yml](.github/workflows/refresh.yml) runs at 02:27, 10:27 and 18:27 UTC. It saves a recovery copy, refreshes Android and China before CapEx so both share the Artificial Analysis response, then updates company data and research feeds. The core job reads the last completed research file. It never waits for scraping or filing collection to finish. Action artifacts retain failed core attempts for 14 days. The daily Git backup is a fallback for the last verified set.
+6. Test the first publication with a manual core dispatch on main. Compare `/summary.json`, `/market-data.json` and `/history.json` timestamps, confirm `x-omen-source: r2`, and open the dated edition. Run the research workflow once to populate `/feeds.json`. On a fresh deployment a missing detail feed should leave the headline available.
 
-`worker.js` runs **first** for `/market-data.json`, `/snapshots.csv`, `/capex-data.json`, `/china-data.json` and `/china-metrics.csv` (declared under `assets.run_worker_first` in [`wrangler.jsonc`](wrangler.jsonc)) and streams them from R2 — so the dashboard is current with **no redeploy**. On an R2 miss it falls back to the bundled copy, so the site never hard-breaks during bootstrap.
+### Interpreting a reading
 
-It also routes the monitor's five views: `/polymarket-ai-index/<view>` serves the same document for every allowlisted view and lets the page read `location.pathname`. One fetch, instant view switching, real shareable URLs.
+- The rule uses the unrounded raw Bull and Bear means. A valid two-sided book contributes its midpoint. Otherwise a valid last observation can be used. Exclude crossed books, spreads over 15 cents, reported liquidity below $1,000, stale provider dates and expired contracts. Never fill an unavailable quote with zero.
+- The handover starts on 24 December 2026. For eight UTC dates the main calculation includes the overlapping vintages. The summary also evaluates outgoing and incoming baskets separately. Three qualifying markets per side are required. Single-state moratorium contracts retain their own labels. Correlated questions and themes get separate sensitivity checks without changing the published weights.
+- The daily candidate report groups by normalized question, settlement text and horizon. It requires two-sided quotes, at least $1,000 reported liquidity and at most a five-cent spread. A person reviews the rules before changing [constituents.js](omen/constituents.js). The proposed June 2027 bubble contract was closed when checked. Keep the bubble input missing until a live contract and a suitable reference range are reviewed.
+- Prices, groups, missing inputs, source periods and carry status are included in the edition. Session-based sources expire after four calendar days at most. FRED observations have a seven-day ceiling. Weekly CFTC data gets twelve days and quarterly accounts get 160. See [reading.py](omen/reading.py) for the collection-age limits. A close over a weekend and a failed fetch are separate states.
+- SEC Form 4 documents are cached by accession in the private R2 key `private/filings.json`. The 90-day window includes all returned accessions. Failed documents remain retryable. Amendments replace a unique matching original by owner, filing date and reporting period when transaction amounts are available. Unresolved amendments remain separate. Company-wide investment and operating cash flow use matched reporting firms for year-over-year comparisons.
 
-The pipeline runs every 30 minutes during US market hours and hourly the rest of the time:
+### Editions and follow-up
 
-```
-fetch ──> snapshot ──> alert ──> upload to R2 ──> commit
-```
+The last observation before midnight UTC closes the day. A later formula or membership change leaves earlier daily calls intact. Reconstruction from legacy snapshots uses raw levels and the recorded stress and crash series. These dates cannot establish the exact call a user saw. Blank dates stay blank. The linked comparison uses the common-member moves between vintages.
 
-**Alerts work with the browser closed.** `--alert` computes the gauge server-side and pushes only when the regime *escalates* — deduped in `alert-state.json`, so you get one ping per escalation, not one per run.
+The outcome test starts at the first stressed reading of a consecutive run of warning days. It checks the minimum of the next 20 SPY session closes relative to the last available close, with a 5% decline threshold. For intraday US readings before 16:00 New York time it uses the prior session. An observation window with insufficient history stays unscored. Baseline windows use distinct eligible starting sessions. Consecutive baseline hits form one decline episode. A miss has no successful warning in the preceding 20 starting sessions including that start. Intervals use the Wilson approximation. Overlapping windows limit statistical interpretation.
 
-<details>
-<summary><b>What gets committed each run, and why it differs per file</b></summary>
+Topic preferences stay in browser storage. Daily and weekly digests are elapsed-time comparisons, delivered on the next fresh visible reading with notification permission. Significant-change alerts use cumulative moves. A notification opens its saved edition. Operator regime alerts use the configured Telegram or ntfy destination independently of the reader’s browser.
 
-- **Every run** — `*-snapshots.csv` (append-only history that exists nowhere else), `alert-state.json` (dedup state; ephemeral CI would re-alert without it), `china-data.json` / `china-history.json` / `app-charts.json` (bundled-asset-only, so the committed copy *is* the copy the site serves), `capex-data.json` (in R2, but kilobytes, kept as a warm fallback).
-- **~Weekly** — `market-data.json`. It's 171 KB rewritten in full every 30 minutes and served live from R2 anyway; committing it per run was 86% of all data churn and had pushed bot commits to 74% of repo history. It stays tracked because the Worker's R2-miss fallback needs a bundled copy at deploy time, so the Action re-seeds it only once the committed copy is over 7 days old.
-- **Never** — `market-data.js`, the hand-refreshed `file://` bundle.
 
-</details>
+## 🔑 Configuration
 
-<details>
-<summary><b>One-time deploy setup</b></summary>
-
-```bash
-npx wrangler r2 bucket create omen-data
-npx wrangler deploy
-npx wrangler r2 object put omen-data/market-data.json \
-  --file omen/market-data.json --content-type application/json --remote
-```
-
-</details>
-
-## 🔑 Configuration (all optional)
-
-Every secret is optional. Without it the relevant panel degrades to a dated snapshot or hides itself — **nothing breaks.**
+Local previews use the bundled data. Remote publishing requires Cloudflare account and bucket credentials. Additional keys enable the following services.
 
 | Secret | Unlocks |
 | --- | --- |
+| `OMEN_DISPATCH_TOKEN` | Worker dispatch to the GitHub core workflow |
 | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | R2 upload (an R2-Edit token) |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | Regime-escalation alerts |
 | `NTFY_TOPIC` | …or ntfy.sh instead |
@@ -302,10 +284,10 @@ Secrets are scoped to the individual workflow steps that need them — the step 
 Each of these is here because the alternative already cost something.
 
 - **One price read per run.** The gauge in `market-data.json`, the row appended to `snapshots.csv`, and the regime an alert fires on all come from a *single* Polymarket fetch. Three separate fetches meant three tapes and three answers that could disagree.
-- **Nothing hard-fails.** Every panel carries the previous run's value forward when its source fails, because the gauge reads those keys directly — a dropped key doesn't blank one panel, it removes a whole *family* from the mean and can flip the regime. Requests retry with exponential backoff (honouring `Retry-After`, failing fast on 4xx) under a whole-process sleep budget, so a broad outage can't stretch a 30-minute job.
+- **Keep the last verified publication.** Individual inputs have expiry limits. Fatal core collection errors leave the previous publication intact.
 - **Escaping is not URL safety.** `esc()` makes a string safe *inside* an attribute; it does nothing about the scheme, and an escaped `javascript:…` is still a live URL. Every `href` built from remote data goes through `OMEN.safeUrl`, which allowlists http/https.
 - **The pages share code.** `omen-common.js` and `omen.css` exist because one page's `esc()` had quietly lost its null guard and threw where every other page degraded cleanly.
-- **Sleeves are reads, not sub-indexes.** Bear is the flat equal-weight mean of all 9 constituents — not the mean of its two unequal sleeves.
+- **Bear weights.** Each live Bear contract has equal weight. Financial distress and policy restrictions have separate diagnostic averages.
 - **The gauge reads MKT, not the Bear composite.** Regime bands are calibrated to priced *crash* risk. Reading the composite would let regulatory odds trip a crash regime.
 
 ## 🕳️ Known gaps
@@ -315,7 +297,7 @@ Tracked with acceptance criteria in [BACKLOG.md](BACKLOG.md). Stated here becaus
 - China monitor "community mentions" (w=10) is hardcoded `null` — Reddit and X have no public, key-free, CORS-accessible API for it.
 - Android chart presence rides a reverse-engineered scrape that breaks every year or two; a SerpApi fallback is specced.
 - Some fundamentals fields are hand-updated, and the capex aggregate sums whichever hyperscalers reported in a given quarter — so a 4-filer quarter can sit next to a 5-filer quarter.
-- The Bull/Bear pair is a basket of year-dated Polymarket markets, and 16 of the 17 live ones resolve on 2027-01-01. Membership is versioned in `omen/constituents.js` (dated vintages, one file for the fetcher and every page); the fetcher's `coverage` block counts live markets per side and the expiry cliff, warns on the run summary and the alert channel when half a side is inside 30 days of it, and a side with fewer than three live markets switches the verdict to "No edge · basket rolling". The 2027 successors are written down as `proposed` and still need curating — see BACKLOG.md.
+- The replacement bubble role remains open. Inspect the daily report before changing membership. Future liquidity and the 28-day publication cadence need live observation.
 
 ## 📚 More
 

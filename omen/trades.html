@@ -588,7 +588,7 @@ const T={
   CASH:{calm:10,elevated:30,stressed:50}, // cash sleeve, % of book, by regime
   SHORT_RR_WATCH:8,                       // NVDA 25Δ risk reversal, points, that makes the Caution cell a WATCH
 };
-const VLABEL={riskon:"Risk-on",constructive:"Constructive · hedged",mixed:"No edge",caution:"Caution",riskoff:"Risk-off"};
+const VLABEL={insufficient:"Too few active markets to judge direction.",riskon:"Risk-on",constructive:"Constructive · hedged",mixed:"No edge",caution:"Caution",riskoff:"Risk-off"};
 const RWORD={calm:"Calm",elevated:"Elevated",stressed:"Stressed"};
 
 /* ================= trades: signal reader ================= */
@@ -597,7 +597,7 @@ const RWORD={calm:"Calm",elevated:"Elevated",stressed:"Stressed"};
 // with "no reading" rather than guessing.
 function readSignals(md,cd,constDoc){
   const S={at:md.updated||null};
-  const g=md.server_gauge||{};
+  const g=md.reading?.gauge||md.server_gauge||{};
   S.gauge=g.score??null; S.regime=g.regime||null; S.fam=g.fam||{}; S.lead=g.lead??null; S.conf=g.conf??null;
   S.bubble=g.bubble!=null?g.bubble*100:null;
   const price=(md.poly&&md.poly.price)||{};
@@ -607,10 +607,18 @@ function readSignals(md,cd,constDoc){
   const b=mean("bull"),x=mean("bear");
   S.bullIdx=b; S.bearIdx=x;
   S.bullShare=(b!=null&&x!=null&&b+x>0)?b/(b+x):null;
-  const roll=md.coverage&&md.coverage.sides?Object.values(md.coverage.sides).some(s=>s.rolling):false;
+  const roll=md.coverage&&md.coverage.sides?["bull","bear"].some(side=>md.coverage.sides[side]?.rolling):false;
   S.rolling=roll;
   S.dir=S.bullShare!=null?OMEN.dirOf(S.bullShare):null;
   S.verdict=(S.bullShare!=null&&S.regime)?OMEN.verdictOf(S.bullShare,S.regime,roll):null;
+  if(roll){ S.verdict="insufficient"; S.bullShare=null; S.dir=null; }
+  if(md.reading){
+    S.at=md.reading.at;
+    S.bullShare=md.reading.share;
+    S.verdict=md.reading.verdict;
+    S.rolling=S.verdict==="insufficient";
+    S.dir=S.bullShare==null?null:OMEN.dirOf(S.bullShare);
+  }
   const cov=(md.coverage&&md.coverage.markets)||[];
   const daysLeft=id=>{const c=cov.find(m=>m.id===id);return c&&c.days_left!=null?c.days_left:null;};
   S.bullLegs=live.filter(m=>m.side==="bull"&&price[m.id]!=null).map(m=>({id:m.id,label:m.label,slug:m.slug,yes:price[m.id]*100,days:daysLeft(m.id)}));
@@ -902,10 +910,8 @@ const io=new IntersectionObserver(es=>{ for(const e of es){ if(!e.isIntersecting
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 
 async function load(){
-  let md=null,cd=null;
-  try{ const r=await fetch("market-data.json",{cache:"no-store"}); if(r.ok) md=await r.json(); }catch(e){}
-  if(!md&&typeof MARKET_DATA!=="undefined") md=MARKET_DATA;   // the file:// bundle, if a page loads it
-  try{ const r=await fetch("capex-data.json",{cache:"no-store"}); if(r.ok) cd=await r.json(); }catch(e){}
+  const get=async file=>{try{const r=await fetch(file); return r.ok?await r.json():null;}catch{return null;}};
+  const [md,cd]=await Promise.all([get("market-data.json"),get("capex-data.json")]);
   if(!md){
     $("todayVerdict").textContent="no data";
     $("asOf").textContent="data file unreachable – serve the folder over http";
@@ -913,8 +919,14 @@ async function load(){
     document.querySelectorAll("[data-rule]").forEach((el,i)=>{ el.innerHTML=`<span class="lab">The rule</span>${TRADES[i].rule({tbill:TBILL.apy})}`; });
     return;
   }
+  if(!md.reading){
+    const brief=await get("summary.json");
+    if(brief?.at===md.updated) md.reading=brief;
+  }
   const S=readSignals(md,cd,window.OMEN_CONSTITUENTS);
   renderToday(S);
+  if(S.verdict==="insufficient") $("todayLine").textContent="Stress "+S.gauge+"/100. Directional signals are on hold.";
+  if(Date.now()-Date.parse(S.at)>2700000) $("asOf").textContent+=" · delayed";
 }
 load();
 </script>

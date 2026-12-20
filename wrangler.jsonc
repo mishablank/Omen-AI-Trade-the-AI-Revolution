@@ -6,6 +6,7 @@
   "name": "omen-ai",
   "compatibility_date": "2026-07-11",
   "main": "worker.js",
+  "triggers": { "crons": ["*/15 * * * *", "7,22,37,52 * * * *"] },
   // wrangler runs this before every upload. Its only job is to veto a Cloudflare
   // Workers Builds deploy of a branch other than main — the integration builds every
   // branch push straight into production, which is not how this repo deploys (see
@@ -21,6 +22,7 @@
     // run the Worker (not the bundled asset) first for these paths, so it can
     // serve the live R2 copy and fall back to the bundled file only on a miss
     "run_worker_first": [
+      "/summary.json", "/history.json", "/editions/*", "/feeds.json",
       "/market-data.json",
       "/snapshots.csv",
       "/capex-data.json",

@@ -149,7 +149,7 @@ def test_module_level_basket_is_todays_vintage():
 @pytest.mark.parametrize("page", PAGES)
 def test_pages_build_their_list_from_the_shared_file(page):
     html = (HERE / page).read_text(encoding="utf-8")
-    assert '<script src="constituents.js"></script>' in html, f"{page} does not load constituents.js"
+    assert '<script src="constituents.js"></script>' in html.replace('src="/', 'src="'), f"{page} does not load constituents.js"
     assert "OMEN.constituentsAt(" in html, f"{page} does not build its list from it"
     # the old shape: an array of object literals with an id and a side
     literals = re.findall(r'\{\s*id:\s*"\d{5,8}"\s*,\s*side:', html)
@@ -164,7 +164,7 @@ def test_pages_build_their_list_from_the_shared_file(page):
 def test_the_fetcher_has_no_literal_basket():
     src = (HERE / "update-market-data.py").read_text(encoding="utf-8")
     assert not re.search(r'POLY_IDS\s*=\s*\{\s*\n?\s*"bull":\s*\[', src)
-    assert 'BUBBLE_ID = bubble_id_at() or "691340"' in src
+    assert 'BUBBLE_ID = bubble_id_at() or' not in src
 
 
 # ---- the coverage watchdog ----

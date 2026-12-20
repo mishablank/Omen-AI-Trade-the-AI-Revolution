@@ -697,8 +697,8 @@ function sideOf(a){ return CN_AUTHORS.has(a) ? "cn" : US_AUTHORS.has(a) ? "us" :
 async function loadOpenRouter(){
   try{
     const [wk, ms] = await Promise.all([
-      jget("https://openrouter.ai/api/frontend/v1/rankings/models?view=week"),
-      jget("https://openrouter.ai/api/frontend/v1/rankings/market-share")
+      OMEN.feed("week"),
+      OMEN.feed("share")
     ]);
     // per-model week
     const models = wk.data.map(m => ({ slug:m.model_permaslug, variant:m.variant_permaslug||m.model_permaslug, tok:(m.total_prompt_tokens||0)+(m.total_completion_tokens||0) }))
@@ -736,7 +736,7 @@ function resolveFamilies(models, fams){
 }
 async function loadPrices(){
   try{
-    const d = await jget("https://openrouter.ai/api/v1/models");
+    const d = await OMEN.feed("prices");
     const cn = resolveFamilies(d.data, PRICE_FAMILIES_CN);
     const us = resolveFamilies(d.data, PRICE_FAMILIES_US);
     S.prices = { cn:cn.got, us:us.got, missing:[...cn.missing, ...us.missing] };
@@ -750,30 +750,14 @@ async function loadHF(){
   if(snap.hf && snap.hf.cn && snap.hf.us && snap.hf.cnOrgs){
     S.hf = snap.hf; dot("hf","ok","via daily snapshot"); return;
   }
-  try{
-    const fetchOrg = async org => {
-      try{ const d = await jget("https://huggingface.co/api/models?author="+org+"&sort=downloads&direction=-1&limit=50");
-           return d.map(m => ({ id:m.id, dl:m.downloads||0 })); }
-      catch(e){ return null; }   // tolerate a single org failing
-    };
-    const cnLists = await Promise.all(HF_CN_ORGS.map(fetchOrg));
-    const usLists = await Promise.all(HF_US_ORGS.map(fetchOrg));
-    if(cnLists.every(x=>!x) || usLists.every(x=>!x)) throw new Error("HF unreachable");
-    const cnOrgs = HF_CN_ORGS.map((org,i)=>({ org, dl:(cnLists[i]||[]).reduce((s,m)=>s+m.dl,0), top:(cnLists[i]||[])[0] })).filter(o=>o.dl>0);
-    const usOrgs = HF_US_ORGS.map((org,i)=>({ org, dl:(usLists[i]||[]).filter(m=>HF_US_FAMILY.test(m.id)).reduce((s,m)=>s+m.dl,0) })).filter(o=>o.dl>0);
-    const cn = cnOrgs.reduce((s,o)=>s+o.dl,0), us = usOrgs.reduce((s,o)=>s+o.dl,0);
-    if(!cn || !us) throw new Error("HF empty");
-    S.hf = { cnOrgs: cnOrgs.sort((a,b)=>b.dl-a.dl), usOrgs: usOrgs.sort((a,b)=>b.dl-a.dl), cn, us };
-    const partial = cnLists.some(x=>!x) || usLists.some(x=>!x);
-    dot("hf","ok", partial ? "live, partial" : "live, 30-day rolling");
-  }catch(e){ dot("hf","err","unavailable"); }
+  dot("hf","err","unavailable");
 }
 /* ---------------- GitHub ---------------- */
 async function loadGH(){
   try{
     const basket = snap.github?.repos?.length ? snap.github.repos : GH_SEED;
     const rows = (await Promise.all(basket.map(async r => {
-      try{ const d = await jget("https://api.github.com/repos/"+r); return { repo:r, stars:d.stargazers_count, forks:d.forks_count }; }
+      try{ const d = await OMEN.feed(r); return { repo:r, stars:d.stargazers_count, forks:d.forks_count }; }
       catch(e){ return null; }
     }))).filter(Boolean);
     if(!rows.length) throw new Error("all failed");
@@ -818,7 +802,7 @@ async function loadPM(){
   const out = new Map();
   let ok = false;
   try{
-    const d = await jget(GAMMA + "/markets?" + PM_SEED.map(m=>"id="+m.id).join("&"));
+    const d = await OMEN.feed("seed");
     const byId = new Map(d.map(m=>[String(m.id),m]));
     for(const spec of PM_SEED){
       const m = byId.get(spec.id);
@@ -831,7 +815,7 @@ async function loadPM(){
   }catch(e){}
   for(const spec of PM_DISCOVER){
     try{
-      const d = await jget(`${GAMMA}/public-search?q=${encodeURIComponent(spec.q)}&limit_per_type=10&events_status=active`);
+      const d = {events:await OMEN.feed(spec.q)};
       const cands = [];
       for(const ev of (d.events||[]))
         for(const m of (ev.markets||[])){
@@ -845,7 +829,7 @@ async function loadPM(){
   }
   S.pm = [...out.values()].slice(0, PM_MAX_ROWS);
   dot("pm", ok ? "ok" : "err",
-      !ok ? "unavailable" : S.pm.some(r=>r.found) ? "live, incl. discovered" : "live");
+      !ok ? "unavailable" : S.pm.some(r=>r.found) ? "published, incl. discovered" : "published");
 }
 /* ---------------- Equity (same-origin, generated server-side) ---------------- */
 async function loadCapexAsym(){
@@ -1211,9 +1195,7 @@ function renderPM(){
   tb.innerHTML = rows.length ? rows.join("") : '<tr><td colspan="4" class="sub">Prediction markets unavailable right now.</td></tr>';
   loadPMSparks();
 }
-/* Lifetime odds history per Polymarket row, from the public CLOB endpoint (the
- * same one the site's Codex evaluation established as free: interval=max). Kalshi
- * has no CORS API, so those rows stay spark-less. Failures degrade to a dash. */
+/* Daily observed odds available from the OMEN archive. */
 const PM_HIST = new Map();   // market id -> downsampled [{t,p}]; fetched once, redrawn every render
 function drawPMSpark(m, pts){
   const el = $("pmspark-"+m.id);
@@ -1224,15 +1206,15 @@ function drawPMSpark(m, pts){
   el.innerHTML = `<line x1="2" y1="${Y(0.5)}" x2="78" y2="${Y(0.5)}" stroke="var(--line)"/>`
     + `<path d="${pts.map((p,i)=>`${i?"L":"M"}${X(p.t).toFixed(1)},${Y(p.p).toFixed(1)}`).join("")}" fill="none" stroke="var(--mut)" stroke-width="1.4"/>`
     + `<circle cx="${X(t1)}" cy="${Y(pts.at(-1).p)}" r="2" fill="var(--acc)"/>`
-    + `<title>${esc(m.label)} – lifetime odds, gridline at 50%</title>`;
+    + `<title>${esc(m.label)} – saved daily odds, gridline at 50%</title>`;
 }
 async function loadPMSparks(){
+  const saved=await OMEN.dailyPrices().catch(()=>({}));
   for(const m of (S.pm||[])){
-    if(!m.tok) continue;
     if(PM_HIST.has(m.id)){ drawPMSpark(m, PM_HIST.get(m.id)); continue; }
     PM_HIST.set(m.id, null);   // claim before await so the refresh interval can't double-fetch
     try{
-      const h = (await jget("https://clob.polymarket.com/prices-history?market="+encodeURIComponent(m.tok)+"&interval=max&fidelity=720")).history||[];
+      const h=saved[m.id]||[];
       const step = Math.max(1, Math.floor(h.length/90));
       const pts = h.filter((_,i)=>i%step===0 || i===h.length-1);
       PM_HIST.set(m.id, pts);

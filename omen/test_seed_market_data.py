@@ -122,14 +122,12 @@ def test_commit_step_still_runs_when_only_the_r2_upload_failed():
     assert "always()" not in cond
 
 
-def test_commit_step_reseeds_market_data_daily_while_r2_is_down():
-    """With R2 down the next run seeds from git, so the weekly re-seed would rebuild the
-    rolling histories on a week-old baseline. The step must shorten the window when the
-    upload failed."""
+def test_recovery_keeps_a_consistent_set_daily():
     commit = _refresh_steps()["Commit refreshed data"]
-    assert "R2_PUT: ${{ steps.r2put.outcome }}" in commit
-    assert '[ "$R2_PUT" = "failure" ]' in commit
-    assert "SEED_MAX_AGE=$((20 * 60 * 60))" in commit
+    assert "omen/market-data.json omen/history.json omen/summary.json" in commit
+    assert 'a["at"][:10]!=b["at"][:10]' in commit
+    core = (Path(__file__).resolve().parents[1] / ".github/workflows/core.yml").read_text()
+    assert "if: failure()" in core and "actions/upload-artifact" in core
 
 
 def test_commit_step_runs_after_the_upload():

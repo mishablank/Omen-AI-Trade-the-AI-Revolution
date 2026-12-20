@@ -593,6 +593,17 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;background:var(--bg2
 </section>
 
 <!-- ============ vii. free cash flow erosion ============ -->
+<section id="funding">
+  <div class="wrap">
+    <div class="shead">
+      <span class="kick">Investment and cash flow</span>
+      <h2>Can the builders pay for the boom?</h2>
+      <p class="exp" id="fundingAnswer">Waiting for comparable filings.</p>
+      <div id="fundingSources"></div>
+      <p class="exp">These are company-wide figures. They do not isolate AI investment or its return. Fiscal quarters end on different dates. We group them by the calendar quarter in which each period ends.</p>
+    </div>
+  </div>
+</section>
 <section id="fcf">
   <div class="wrap">
     <div class="shead rv">
@@ -854,9 +865,7 @@ async function liveTokens(){
   catch(e){}
   if(snap&&snap.cn_share!=null) put("tdCn",(snap.cn_share*100).toFixed(1)+"% (snapshot)");
   try{
-    const r=await fetch("https://openrouter.ai/api/frontend/v1/rankings/market-share");
-    if(!r.ok) throw new Error(r.status);
-    const ms=await r.json();
+    const ms=await OMEN.feed("share");
     const series=(ms.data||[]).map(w=>{let t=0;for(const v of Object.values(w.ys||{}))t+=v;return {x:w.x,tot:t};});
     const td=OMEN.tokenDemand(series);
     if(!td) throw new Error("series too short");
@@ -882,9 +891,7 @@ async function liveMargin(dph){
   const lo=OMEN.serveFloorPerM(dph,2), mid=OMEN.serveFloorPerM(dph,1), hi=OMEN.serveFloorPerM(dph,0.5);
   put("imFloor","$"+lo.toFixed(2)+"–$"+hi.toFixed(2)+"/M");
   try{
-    const r=await fetch("https://openrouter.ai/api/v1/models");
-    if(!r.ok) return;
-    const models=(await r.json()).data;
+    const models=(await OMEN.feed("prices")).data;
     const us=OMEN.newestPriced(models,/^anthropic\/claude-opus/);
     const cn=OMEN.newestPriced(models,/^deepseek\/.*-pro/)||OMEN.newestPriced(models,/^deepseek\//);
     for(const [side,m] of [["Us",us],["Cn",cn]]){
@@ -930,6 +937,32 @@ async function liveFundamentals(){
   try{ const r=await fetch("market-data.json",{cache:"no-store"}); if(!r.ok) return; d=await r.json(); }
   catch(e){ return; }
 
+  const f=d.fundamentals;
+  if(f?.quarters?.length){
+    const q=f.quarters.at(-1),cash=f.ocf_b.at(-1),cost=f.capex_b.at(-1);
+    const names=f.members?.[q]||(f.n_firms.at(-1)===f.names.length?f.names:[]);
+    const prior=String(Number(q.slice(0,4))-1)+q.slice(4),i=f.quarters.indexOf(prior);
+    const old=f.members?.[prior]||(f.n_firms[i]===f.names.length?f.names:[]);
+    const compare=i>=0 && names.length && names.slice().sort().join()===old.slice().sort().join() && f.ocf_b[i]>0;
+    const missing=f.missing?.[q]||[];
+    $("fundingAnswer").textContent=q+" · "+names.join(", ")+" · "+f.n_firms.at(-1)+" firms spent $"+cost.toFixed(2)+" billion. "+
+      (cash>0?"They generated $"+cash.toFixed(2)+" billion from operations. That is $"+(cost/cash).toFixed(2)+" spent per dollar generated"+(compare?", compared with $"+(f.capex_b[i]/f.ocf_b[i]).toFixed(2)+" a year earlier.":"."):"No comparable cash-flow total.")+
+      (missing.length?" Missing filings for "+missing.join(", ")+".":"");
+    const rows=Object.entries(f.contributions?.[q]||{}).sort((a,b)=>b[1].cost-a[1].cost);
+    $("fundingSources").textContent=rows.length?"":"Individual filing links are unavailable in this older snapshot.";
+    for(const [ticker,item] of rows){
+      const line=document.createElement("p");
+      line.textContent=ticker+" · $"+item.cost+"B invested · "+(item.cash==null?"cash flow missing":"$"+item.cash+"B cash generated")+" ";
+      for(const [key,source] of Object.entries(item.sources)){
+        if(!source?.url?.startsWith("https://www.sec.gov/Archives/")) continue;
+        const a=document.createElement("a");
+        a.href=source.url;
+        a.textContent=key.toUpperCase()+" · "+source.end+" ↗ ";
+        line.append(a);
+      }
+      $("fundingSources").append(line);
+    }
+  }
   const pf=(d.fundamentals||{}).per_filer;
   if(pf&&pf.per){
     const syms=Object.keys(pf.per);

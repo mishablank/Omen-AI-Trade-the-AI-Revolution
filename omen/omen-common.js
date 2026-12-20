@@ -49,9 +49,12 @@
   // market after it — hence the guard.
   function outcomeYes(g) {
     const bid = parseFloat(g.bestBid), ask = parseFloat(g.bestAsk);
-    if (isFinite(bid) && isFinite(ask) && ask > 0) return (bid + ask) / 2;
-    const last = parseFloat(jsonList(g.outcomePrices)[0] ?? "0");
-    return isFinite(last) ? last : 0;
+    if (Number.isFinite(bid) && Number.isFinite(ask) && (bid>ask || ask-bid>0.15)) return null;
+    if (bid > 0 && ask < 1 && bid <= ask && ask - bid <= 0.15) return (bid + ask) / 2;
+    const value=jsonList(g.outcomePrices)[0];
+    if(value==null || String(value).trim()==="") return null;
+    const last = Number(value);
+    return last >= 0 && last <= 1 ? last : null;
   }
 
   // Parse one of Gamma's JSON-in-a-string list fields (outcomePrices, clobTokenIds).
@@ -112,13 +115,9 @@
   function dirOf(bullShare) {
     return bullShare >= DIRECTION.BULL ? "bull" : bullShare > DIRECTION.BEAR ? "mixed" : "bear";
   }
-  // bullShare in [0,1] · regime "calm"|"elevated"|"stressed" · rolling: a side of the pair
-  // has fewer live markets than constituents.js's roll_floor, so its level is one or two
-  // markets' noise rather than an index – direction is switched off and the cell is
-  // "No edge" until the next vintage is priced (rollState decides; this only honours it).
-  // Stress cannot soften a bearish read: the bear row is Risk-off in every column.
+  // Insufficient coverage is distinct from a balanced market.
   function verdictOf(bullShare, regime, rolling) {
-    if (rolling) return "mixed";
+    if (rolling || bullShare == null) return "insufficient";
     const dir = dirOf(bullShare);
     if (dir === "bear") return "riskoff";
     if (regime === "stressed") return "caution";
@@ -480,7 +479,37 @@
     return { id: m.id, outP: +m.pricing.completion * 1e6, inP: +m.pricing.prompt * 1e6 };
   }
 
+  let feedCache, refreshed=0;
+  async function feed(key) {
+    if(!feedCache || Date.now()-refreshed>900000){
+      refreshed=Date.now();
+      feedCache=fetch("/feeds.json").then(response=>{
+        if(!response.ok) throw new Error("Research feed unavailable");
+        return response.json();
+      });
+    }
+    const data=await feedCache;
+    if(data[key]==null) throw new Error("Missing research feed "+key);
+    if(key!=="report" && !(Date.now()-Date.parse(data.success[key])<36*3600000)) throw new Error("Research feed expired");
+    return data[key];
+  }
+  async function dailyPrices(){
+    const r=await fetch("/history.json");
+    if(!r.ok) throw new Error("History unavailable");
+    const prices={};
+    for(const [day,row] of Object.entries((await r.json()).days)){
+      for(const [id,p] of Object.entries(row.prices||{})){
+        if(p!=null) (prices[id]??=[]).push({t:Date.parse(day)/1000,p});
+      }
+    }
+    return prices;
+  }
+  function label(key){
+    return ({riskoff:"Risk-off",riskon:"Risk-on",mixed:"No edge",constructive:"Constructive · hedged",caution:"Caution",
+      insufficient:"Too few active markets to judge direction."})[key]||"Unavailable";
+  }
   root.OMEN = {
+    feed, dailyPrices, label,
     $, esc, safeUrl,
     outcomeYes, jsonList, isClosed, bookSpread,
     REGIME, regimeOf, REGIME_META,

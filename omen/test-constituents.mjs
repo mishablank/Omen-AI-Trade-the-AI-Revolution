@@ -117,12 +117,12 @@ console.log("constituents — vintages / roll state / coverage / chained snapsho
   const a = SRC.indexOf("/* ================= verdict"), b = SRC.indexOf("/* ================= render", a);
   if (a < 0 || b < 0) throw new Error("verdict markers moved in index.html");
   const { verdictOf } = new Function("OMEN", SRC.slice(a, b) + "\nreturn {verdictOf};")(OMEN);
-  eq("verdict/rolling is No edge whatever the share", verdictOf(0.9, "calm", true), "mixed");
-  eq("verdict/rolling is No edge even when bearish", verdictOf(0.1, "stressed", true), "mixed");
+  eq("verdict/rolling is insufficient whatever the share", verdictOf(0.9, "calm", true), "insufficient");
+  eq("verdict/rolling is insufficient even when bearish", verdictOf(0.1, "stressed", true), "insufficient");
   eq("verdict/not rolling: the matrix", verdictOf(0.9, "calm", false), "riskon");
   eq("verdict/two-argument calls unchanged", verdictOf(0.1, "calm"), "riskoff");
   ok("verdict/the page loads constituents.js before its own script",
-    SRC.indexOf('<script src="constituents.js">') < SRC.indexOf("const MARKETS="));
+    SRC.indexOf('<script src="constituents.js">') < SRC.indexOf("OMEN.constituentsAt("));
   console.log("  verdictOf(rolling)");
 }
 

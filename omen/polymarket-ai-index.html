@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Crash Monitor</title>
-<link rel="stylesheet" href="omen.css">
+<link rel="stylesheet" href="/omen.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   /* the view switcher hides with [hidden]; author display rules (.grid2, .tiles, .seg …)
@@ -216,8 +216,8 @@
   <a href="/polymarket-ai-index/prediction-markets" data-nav="prediction-markets">Prediction markets</a>
   <a href="/polymarket-ai-index/methodology" data-nav="methodology">Methodology</a>
   <span class="corner">
-    <a class="backlink" href="index.html">&larr; OMEN</a>
-    <a class="backlink" href="china-ai-monitor.html">China Watch &rarr;</a>
+    <a class="backlink" href="/index.html">&larr; OMEN</a>
+    <a class="backlink" href="/china-ai-monitor.html">China Watch &rarr;</a>
   </span>
 </nav>
 
@@ -234,9 +234,9 @@
   <!-- §5.3: the weighting/basis/range controls only drive the gauge, tiles, history and
        constituent tables, so they ride with those views instead of looking global. Alerts
        and the freshness strip stay global. -->
-  <div class="seg" id="weightSeg" title="Constituent weighting" data-view="today prediction-markets"><button data-v="equal" class="active">Equal weight</button><button data-v="volume">Volume weight</button><button data-v="thesis">Thesis weight</button></div>
-  <div class="seg" id="basisSeg" title="Probability basis" data-view="today prediction-markets"><button data-v="raw" class="active">Raw odds</button><button data-v="hazard">Deadline-adjusted</button></div>
-  <div class="seg" id="rangeSeg" data-view="today prediction-markets"><button data-v="7">7d</button><button data-v="30" class="active">30d</button><button data-v="90">90d</button></div>
+  <div class="seg" id="weightSeg" title="Constituent weighting" data-view="prediction-markets"><button data-v="equal" class="active">Equal weight</button><button data-v="volume">Volume weight</button><button data-v="thesis">Thesis weight</button></div>
+  <div class="seg" id="basisSeg" title="Probability basis" data-view="prediction-markets"><button data-v="raw" class="active">Raw odds</button><button data-v="hazard">Deadline-adjusted</button></div>
+  <div class="seg" id="rangeSeg" data-view="prediction-markets"><button data-v="7">7d</button><button data-v="30" class="active">30d</button><button data-v="90">90d</button></div>
   <div class="grow">
     <button class="btn" id="alertBtn" title="Browser notification when the regime escalates">Enable alerts</button>
     <span class="status" id="status">Loading&hellip;</span>
@@ -245,7 +245,7 @@
 
 <div class="fresh" id="freshStrip"></div>
 
-<div class="card" id="p-gauge" data-view="today" style="margin-top:14px">
+<div class="card" id="p-gauge" data-view="prediction-markets" style="margin-top:14px">
   <h2>Exploratory gauge <span class="sub" style="font-weight:400">&ndash; six signal families, blended 0&ndash;100; the headline is the five-family gauge in the regime chip</span>
     <a href="/polymarket-ai-index/prediction-markets" data-nav="prediction-markets" class="sub" style="font-weight:600;color:var(--accT);margin-left:auto">History &rarr;</a></h2>
   <div class="vline" id="gaugeVerdict"></div>
@@ -271,7 +271,7 @@
   </details>
 </div>
 
-<div class="tiles" id="indexTiles" data-view="today" style="margin-top:16px">
+<div class="tiles" id="indexTiles" data-view="prediction-markets" style="margin-top:16px">
   <div class="tile"><div class="label"><span class="key" style="background:var(--bull)"></span>AI-Bull Index</div><div class="value" id="bullVal">&ndash;</div><div class="delta" id="bullDelta"></div><svg class="spark" id="bullSpark"></svg></div>
   <div class="tile"><div class="label"><span class="key" style="background:var(--bear)"></span>AI-Bear Index</div><div class="value" id="bearVal">&ndash;</div><div class="delta" id="bearDelta"></div><svg class="spark" id="bearSpark"></svg></div>
   <div class="tile"><div class="label"><span class="key" style="background:var(--acc)"></span>AI-China Index</div><div class="value" id="chinaVal">&ndash;</div><div class="delta" id="chinaDelta"></div><svg class="spark" id="chinaSpark"></svg></div>
@@ -280,7 +280,7 @@
 </div>
 
 <div class="card" id="whatChanged" data-view="today">
-  <h2>What changed in the last 24 hours</h2>
+  <h2>Since the previous UTC close</h2>
   <div id="changedList"></div>
 </div>
 
@@ -572,6 +572,7 @@
 </div>
 
 <div class="card" id="p-constituents" data-view="prediction-markets">
+  <div class="note"><span id="discovery"></span> <a href="/feeds.json">Full candidate report</a></div>
   <h2>Constituents <span class="sub" id="coverage" style="font-weight:400"></span></h2>
   <div class="cap">Price = order-book midpoint. Click a column header to sort. &#9888; spread &gt; 6&cent; (thin). &#9889; 24h volume &ge; 2&times; weekly run-rate. &dagger; structural question &ndash; deadline-adjustment not applied (only one-time-event markets are annualized).</div>
   <div id="coverageNote" class="note"></div>
@@ -600,8 +601,8 @@
   <details id="methodDetails" open><summary><strong>Methodology &amp; sources</strong></summary><div id="foot"></div></details>
 </footer>
 
-<script src="omen-common.js"></script>
-<script src="constituents.js"></script>
+<script src="/omen-common.js"></script>
+<script src="/constituents.js"></script>
 <script>
 "use strict";
 
@@ -615,7 +616,7 @@
 // today's membership across all four sides; a resolved market still drops out of every
 // composite the moment Gamma marks it closed, exactly as before.
 const CONST_DOC = window.OMEN_CONSTITUENTS;
-const CONSTITUENTS = OMEN.constituentsAt(CONST_DOC);
+let CONSTITUENTS = OMEN.constituentsAt(CONST_DOC);
 
 /* Chart event annotations — add entries as news lands: { d:"YYYY-MM-DD", label:"..." } */
 const EVENTS = [
@@ -634,7 +635,7 @@ const THEME_TIP = {
   mkt:"the unwind itself – bubble-burst odds and distress-sale odds for the leading labs",
   gov:"the clampdown – model-access removals, federal reviews, safety bills, moratoria",
 };
-const BUBBLE_ID = OMEN.bubbleIdAt(CONST_DOC) || "691340";
+let BUBBLE_ID=OMEN.bubbleIdAt(CONST_DOC);
 const FUNDING_IDS = ["656312","2413330"];
 // Bubble-sentiment markets: existing bull constituents whose extreme probability = euphoria
 const BUBBLE_SENTIMENT_IDS = ["656313","653788","2413330"];
@@ -646,7 +647,7 @@ const CLAIM_ROBOTAXI_ID = "2745579";   // Will Tesla launch robotaxis in Califor
 const CLAIM_IDS = [CLAIM_OPTIMUS_ID, CLAIM_ROBOTAXI_ID];
 const CLAIM_AGI_ID = "653788";         // existing bull constituent: OpenAI announces AGI before 2027
 const CLAIM_ARENA_ID = "1087074";      // existing bull constituent: any model hits 1550 Arena
-const GAMMA = "https://gamma-api.polymarket.com", CLOB = "https://clob.polymarket.com";
+
 
 let weighting="equal", basis="raw", rangeDays=30;
 let markets = new Map(), histories = new Map(), historiesFine = new Map();
@@ -677,54 +678,36 @@ function parseMarket(m){
     endDate:m.endDate?Date.parse(m.endDate):null, yesToken:tokens[0]||null, closed:!!m.closed||m.active===false,
     url:m.events&&m.events[0]?`https://polymarket.com/event/${m.events[0].slug}`:`https://polymarket.com/market/${m.slug}` };
 }
-async function fetchMarkets(){
-  // claim markets ride the same request; coverage below still counts only CONSTITUENTS
-  const ids=CONSTITUENTS.map(c=>c.id).concat(CLAIM_IDS);
-  const qs=ids.map(i=>"id="+i).join("&");
-  const res=await fetch(`${GAMMA}/markets?${qs}&limit=${ids.length+10}`);
-  if(!res.ok) throw new Error("Gamma API "+res.status);
-  for(const m of await res.json()) markets.set(String(m.id), parseMarket(m));
-  coverage.excluded=[]; coverage.loaded=0;
+function loadQuotes(){
+  const day=mkt.updated.slice(0,10);
+  CONSTITUENTS=OMEN.constituentsAt(CONST_DOC,day);
+  BUBBLE_ID=OMEN.bubbleIdAt(CONST_DOC,day);
+  markets.clear();
+  coverage.total=CONSTITUENTS.length;
+  coverage.excluded=[];
+  const prices=mkt.poly.all||mkt.poly.price;
   for(const c of CONSTITUENTS){
-    const m=markets.get(c.id);
-    if(!m||m.closed) coverage.excluded.push({c, reason: m?"resolved/closed":"not returned"});
-    else coverage.loaded++;
+    const q=mkt.poly.quotes?.[c.id]||{};
+    const yes=prices[c.id];
+    if(yes==null){ coverage.excluded.push({c,reason:mkt.poly.excluded?.[c.id]||"unavailable"}); continue; }
+    markets.set(c.id,{...q,id:c.id,question:c.label,yes,closed:false,
+      volume:q.volume??0,vol24:q.vol24??0,vol1wk:q.vol1wk??0,
+      spread:q.ask!=null&&q.bid!=null?q.ask-q.bid:null,endDate:q.end?Date.parse(q.end):null,
+      url:"https://polymarket.com/event/"+(q.slug||c.slug)});
   }
-  lastPolyRefresh=Date.now();
+  coverage.loaded=coverage.total-coverage.excluded.length;
+  lastPolyRefresh=Date.parse(mkt.updated);
 }
-async function fetchHistories(fine){
-  const store=fine?historiesFine:histories, interval=fine?"1w":"max", fidelity=fine?60:720;
-  coverage.failedHist=[];
-  await Promise.all(CONSTITUENTS.map(async c=>{
-    const m=markets.get(c.id); if(!m||!m.yesToken) return;
-    try{
-      const res=await fetch(`${CLOB}/prices-history?market=${m.yesToken}&interval=${interval}&fidelity=${fidelity}`);
-      if(!res.ok){ coverage.failedHist.push(c.id); return; }
-      const j=await res.json();
-      if(j.history&&j.history.length) store.set(c.id,j.history); else coverage.failedHist.push(c.id);
-    }catch(e){ coverage.failedHist.push(c.id); }
-  }));
+async function fetchHistories(){
+  const rows=await OMEN.dailyPrices().catch(()=>({}));
+  histories=new Map(Object.entries(rows));
+  historiesFine=histories;
+  coverage.failedHist=CONSTITUENTS.filter(c=>!histories.has(c.id)).map(c=>c.id);
 }
-async function fetchBook(){
-  try{
-    const m=markets.get(BUBBLE_ID);
-    if(!m||!m.yesToken||m.closed){ book=null; return; }
-    const res=await fetch(`${CLOB}/book?token_id=${m.yesToken}`);
-    if(!res.ok){ book=null; return; }
-    const j=await res.json(), mid=m.yes;
-    const near=side=>(side||[]).filter(o=>Math.abs(parseFloat(o.price)-mid)<=0.05)
-      .reduce((s,o)=>s+parseFloat(o.price)*parseFloat(o.size),0);
-    book={ bid:near(j.bids), ask:near(j.asks), at:Date.now() };
-  }catch(e){ book=null; }
-}
-async function discoverEvent(query, titleRe, exclRe){
-  const res=await fetch(`${GAMMA}/public-search?q=${encodeURIComponent(query)}&limit_per_type=10&events_status=active`);
-  if(!res.ok) return null;
-  const d=await res.json();
-  const cands=(d.events||[]).filter(e=>titleRe.test(e.title)&&!(exclRe&&exclRe.test(e.title)));
-  if(!cands.length) return null;
-  cands.sort((a,b)=>Date.parse(a.endDate||8e15)-Date.parse(b.endDate||8e15));
-  const r=await fetch(`${GAMMA}/events/${cands[0].id}`); return r.ok?r.json():null;
+async function discoverEvent(query,titleRe,exclRe){
+  const list=await OMEN.feed(query).catch(()=>[]);
+  return list.filter(e=>titleRe.test(e.title)&&!(exclRe&&exclRe.test(e.title)))
+    .sort((a,b)=>Date.parse(a.endDate)-Date.parse(b.endDate))[0]||null;
 }
 async function fetchNvda(){
   const ev=await discoverEvent("What will NVIDIA (NVDA) hit", /NVIDIA \(NVDA\) hit in \w+ \d{4}/i, /week of/i);
@@ -1040,18 +1023,12 @@ async function fetchSnapshots(){
   try{ const r=await fetch(DATA_BASE+"snapshots.csv",{cache:"no-store"}); if(r.ok){ snapshotsCsv=await r.text(); return; } }catch(e){}
   await loadLocalBundle(); if(typeof window.__SNAPSHOTS_CSV__==="string") snapshotsCsv=window.__SNAPSHOTS_CSV__;
 }
-// best-effort successor discovery for excluded core constituents
-async function findSuccessors(){
-  coverage.suggestions=[];
-  for(const {c} of coverage.excluded){
-    try{
-      const res=await fetch(`${GAMMA}/public-search?q=${encodeURIComponent(c.label.split(" by ")[0].split(" (")[0])}&limit_per_type=5&events_status=active`);
-      if(!res.ok) continue;
-      const d=await res.json();
-      const first=(d.events||[])[0];
-      if(first) coverage.suggestions.push({label:c.label, title:first.title, id:first.id, slug:first.slug});
-    }catch(e){}
-  }
+async function loadResearch(){
+  const seed=await OMEN.feed("seed").catch(()=>[]);
+  for(const row of seed) if(CLAIM_IDS.includes(String(row.id))) markets.set(String(row.id),parseMarket(row));
+  const report=await OMEN.feed("report").catch(()=>({}));
+  coverage.suggestions=(report.items||[]).slice(0,6);
+  $("discovery").textContent=report.at?"Candidates reviewed by liquidity and spread on "+report.at.slice(0,10)+". "+(report.missing.length?report.missing.length+" searches unavailable. ":"")+"Approval requires a settlement check.":"Candidate report unavailable.";
 }
 
 /* ================= Backlog: pure helpers ================= */
@@ -1282,29 +1259,11 @@ function computeGauge(){
 const GAUGE_BANDS=[{max:35,name:"Calm"},{max:55,name:"Elevated"},{max:Infinity,name:"Stressed"}];
 const gaugeBand = g => g==null ? null : GAUGE_BANDS.find(b=>g<b.max).name;
 
-// The monitor's chip, the landing page, the gauge page and the escalation alert must all
-// state ONE headline gauge: the fetcher's embedded server_gauge (five families, prediction
-// leg = bubble market only), computed once per run alongside the snapshot row and the
-// alert. Until 2026-08 the chip here read the page's own six-family gauge instead, so the
-// monitor could sit Elevated while the landing page and the alert said Calm — the exact
-// disagreement the embedded gauge exists to prevent. The client gauge (macro family,
-// three-component pred, weighting toggle) stays on the gauge card as the exploratory
-// read; the card states the difference. Fall back to the client score only when the
-// fetcher payload is missing or older than HEADLINE_MAX_AGE_MS: a regime read off a week-old
-// bundled seed would be worse than the live client one.
-//
-// That window used to be FRESH_MS (2h, the staleness pill's line). The refresh cron does not
-// run every 30 minutes in practice: over 40 scheduled runs to 2026-10-29 the gap between runs
-// had a median of 4.3h and a max of 7.7h, and 84% of gaps exceeded 2h. So most of the time
-// the chip silently fell back to this page's six-family score and disagreed with the landing
-// page (30 vs 35.6 on 2026-10-22). The headline now holds the server gauge for 12h; the pill
-// still says "stale" at 2h, which is a statement about freshness, not about which number is
-// the headline.
+// Keep the last published gauge visible alongside its age.
 function headlineGauge(){
-  const sg=mkt?.server_gauge;
+  const sg=mkt?.reading?.gauge||mkt?.server_gauge;
   const age=mkt?.updated?Date.now()-Date.parse(mkt.updated):null;
-  const fresh=sg&&sg.score!=null&&age!=null&&age<HEADLINE_MAX_AGE_MS;
-  return fresh ? {score:sg.score, source:"server", age} : {score:sig.gauge?.score ?? null, source:"client", age};
+  return sg?.score!=null && Number.isFinite(age)?{score:sg.score,source:"server",age}:{score:null,source:"unavailable",age};
 }
 // The rule inputs, read once. The level and z are deliberately the MKT sleeve, not the Bear
 // composite: these bands are calibrated to priced crash risk, and MKT is the old crash basket
@@ -1552,19 +1511,8 @@ function renderGauge(){
          : g.lead-g.conf>=10 ? " The leading side is running ahead of the confirming side &ndash; this is being priced before it shows up in prices."
          : " Leading and confirming sides agree.";
   }
-  const hg0=headlineGauge();
-  const headTxt = hg0.source==="server"&&hg0.score!=null
-    ? `Headline <strong>${hg0.score.toFixed(1)}/100 (${gaugeBand(hg0.score)})</strong> &ndash; five families, the number on the landing page and in the regime chip. This exploratory read: `
-    : `Headline unavailable (fetcher payload missing or over 12h old) &ndash; the regime chip is using this exploratory read: `;
-  $("gaugeVerdict").innerHTML=`${headTxt}<strong>${g.score.toFixed(0)}/100 (${band})</strong>${top?`, with <strong>${top.label.toLowerCase()}</strong> the highest-pressure family at ${top.v.toFixed(0)}`:""}.${lead}`;
-  // The card and the chip are two different instruments, and the note must say which is
-  // which: the chip (and the landing page, and the alert) reads the fetcher's five-family
-  // server gauge; this card is the page's exploratory six-family read and may differ.
-  const hg=headlineGauge();
-  const headlineNote = hg.source==="server"
-    ? `The regime chip does <em>not</em> read this card: it uses the fetcher&rsquo;s five-family server gauge (prediction leg = bubble market only), currently <strong>${hg.score.toFixed(0)}/100</strong> &ndash; the same number the landing page shows and the escalation alert fires on. The chip applies the landing page&rsquo;s rules plus two earlier warnings (a crash z-score, and any single tracked signal at 15% or more), so it can read one step hotter than the landing page but never cooler. This card&rsquo;s six-family read (adds the macro family, plus the NVDA-tail and H100 components in the prediction leg) is the exploratory view and can sit above or below it.`
-    : `The regime chip normally reads the fetcher&rsquo;s five-family server gauge, but the fetcher payload is missing or more than 12h old, so it is currently falling back to this card&rsquo;s six-family score.`;
-  $("gaugeNote").innerHTML=`Highest-pressure family right now: <strong>${top?top.label+" ("+top.v.toFixed(0)+")":"–"}</strong>. Bands on the meter and chart match the regime thresholds (35 / 55). Each family is normalized 0&ndash;100 against calm/stress reference levels (see methodology); this card&rsquo;s score is the equal-weighted mean of all six families (or the thesis weighting when toggled). ${headlineNote} The <strong>leading</strong> sub-score (prediction markets, options skew, credit, macro) is the early-warning read; the <strong>confirming</strong> sub-score (vol complex, equity drawdown) rises <em>while</em> a crash happens, not before &ndash; a high confirming score with a low leading score means the damage is already on the tape. The history line is reconstructed from stored daily series &ndash; its prediction-market family uses the bubble market only, so it can sit slightly below the live number.`;
+  $("gaugeVerdict").textContent="Published stress "+brief.gauge.score+"/100 from "+(5-brief.missing.length)+" inputs. The exploratory model below reads "+g.score.toFixed(0)+"/100 ("+band+").";
+  $("gaugeNote").innerHTML="The comparison includes macro measures and broader prediction markets. It cannot set the headline or trigger an alert. "+(top?"Its highest reading is "+esc(top.label)+". ":"")+lead;
   renderGaugeChart();
 }
 function renderGaugeChart(){
@@ -1614,21 +1562,23 @@ function renderTiles(){
     spark("netSpark", net.slice(-30), "var(--aqua)");
   }
 }
+let brief=null;
 function renderRegime(){
-  const reg=computeRegime(), {r,why}=reg, ex=regimeExplainer(reg), el=$("regime");
-  // hollow while a rule has tripped but the blended gauge is still calm
-  el.className="chip "+r+(r!=="calm"&&!ex.broad?" hollow":"");
-  el.innerHTML=`<i></i>${r.toUpperCase()}`;
-  $("regimeSay").textContent=ex.say;
-  $("regimeTrigger").textContent=ex.trig;
-  $("regimeContext").innerHTML=esc(ex.ctx)+(ex.since?` <span class="vsince">${esc(ex.since)}</span>`:"");
-  el.title=why.join("\n");
+  if(!brief) return;
+  const g=brief.gauge,r=g.regime,el=$("regime");
+  el.className="chip "+r;
+  el.textContent=r.toUpperCase();
+  $("regimeSay").textContent=OMEN.label(brief.verdict)+" · "+g.score+"/100 stress";
+  $("regimeTrigger").textContent=(brief.share==null?"":(100*brief.share).toFixed(1)+"% Bull share · ")+(5-brief.missing.length)+" of 5 inputs available";
+  $("regimeContext").textContent=brief.flips[0]?"Without “"+brief.flips[0].question+"” the call becomes "+OMEN.label(brief.flips[0].verdict)+".":brief.missing.includes("pred")?"Bubble market unavailable.":"Published rule "+brief.version;
   const rank={calm:0,elevated:1,stressed:2};
-  if(alertsOn && lastRegime!=null && rank[r]>rank[lastRegime] && "Notification" in window && Notification.permission==="granted"){
-    new Notification("AI Crash Monitor: regime escalated to "+r.toUpperCase(), { body:(why[0]||"")+` · gauge ${reg.inp.gauge?.toFixed(0)??"?"}/100.` });
+  if(alertsOn && lastRegime!=null && rank[r]>rank[lastRegime] && Date.now()-Date.parse(brief.at)<2700000 && Notification.permission==="granted"){
+    const n=new Notification("AI market stress rose to "+r,{body:$("regimeSay").textContent});
+    const id=brief.id;
+    n.onclick=()=>location.assign("/?edition="+id);
   }
   lastRegime=r;
-  applyRegimeTitle();   // view-aware: keeps the regime emoji on every route
+  applyRegimeTitle();
 }
 function renderStack(){
   $("stack").innerHTML=sig.stack.map(s=>{ let dot="var(--good)";
@@ -1766,6 +1716,9 @@ function renderInsiders(){
     return `<div class="hbar"><span class="k">${k} <span class="sub">(${I[k].n_filings} filings)</span></span><span class="track"><i style="width:${w.toFixed(0)}%;background:${v<0?"var(--crash)":"var(--good)"}"></i></span><span class="v">${fmtUsd(v)}</span></div>`;
   }).join("");
   $("insiderNote").innerHTML="Persistent one-sided selling is normal for these names (comp plans); what matters is <em>acceleration</em> vs. their own baseline and any disappearance of buys. Counts only the most recent filings per name, so treat as a sample, not a census.";
+  const missing=syms.reduce((n,k)=>n+(I[k].missing?.length||0),0);
+  const unresolved=syms.reduce((n,k)=>n+(I[k].unresolved_amendments?.length||0),0);
+  $("insiderNote").append(" "+(I[syms[0]].since?"Window from "+I[syms[0]].since+" · "+missing+" documents missing · "+unresolved+" unresolved amendments · "+(mkt.missing_filings?.length||0)+" firms missing.":"Legacy sample. Filing coverage unknown."));
   // the level is not the signal – one-sided selling is the baseline here, so the verdict says so
   const dir=totNet<0?"selling":"buying";
   $("insiderVerdict").innerHTML=`Net <strong>${dir} ${fmtUsd(Math.abs(totNet))}</strong> across ${syms.length} names over 90d &ndash; ${totNet<0?"normal for these names; watch for acceleration, not the level.":"a net buy, which is unusual for this group."}`;
@@ -2432,12 +2385,12 @@ function setPanelStatus(cardId, status, label){
   b.textContent=label;
 }
 // The fetcher's own freshness, banded exactly where the header pill stops calling it good
-// (2h — the Action runs every ~30min, so past 2h it has missed cycles). Sharing the constant
+// (45 minutes, or three missed scheduled runs). Sharing the constant
 // is the point: a panel and the pill can never disagree about what "stale" means.
-const FRESH_MS = 2*3600000;
+const FRESH_MS = 45*60000;
 // how long the fetcher's server gauge stays the headline (see headlineGauge): above the
 // longest observed gap between scheduled refresh runs, well under a missed day
-const HEADLINE_MAX_AGE_MS = 12*3600000;
+
 function fetcherStale(){
   if(!mkt?.updated) return null;
   const age=Date.now()-Date.parse(mkt.updated);
@@ -2737,6 +2690,7 @@ function navigate(v, push=true, anchor=null){
   const path = (v==="today" ? BASE : `${BASE}/${v}`) + (anchor?`#${anchor}`:"");
   if(push) history.pushState({v,anchor}, "", path);
   applyView(v);
+  loadView();
   // a cross-link has to land on its target, not the top of the destination view
   const t = anchor && $(anchor);
   if(t) t.scrollIntoView({block:"start"}); else window.scrollTo(0,0);
@@ -2749,6 +2703,7 @@ document.addEventListener("click", e => {
 });
 window.addEventListener("popstate", () => {
   applyView(viewFromPath());
+  loadView();
   const id = location.hash.slice(1), t = id && $(id);
   if(t) t.scrollIntoView({block:"start"});
 });
@@ -2756,64 +2711,73 @@ window.addEventListener("popstate", () => {
 /* "What changed": the biggest movers across every tracked market, computed rather than
    picked. Ranked by |24h move|, with the existing unusual-volume detection as the tiebreak
    signal — a big move on heavy volume is the one worth reading. */
-function renderWhatChanged(){
-  const spike = new Map(sig.spikes.map(s => [s.c.id, s.ratio]));
-  const movers = CONSTITUENTS.map(c => {
-    const m = markets.get(c.id);
-    if(!m || m.closed || m.d1 == null) return null;
-    return { label:c.label, d1:m.d1*100, vol:spike.get(c.id)||null };
-  }).filter(Boolean).sort((a,b) => Math.abs(b.d1) - Math.abs(a.d1)).slice(0,3);
-  const el = $("changedList");
-  if(!movers.length || Math.abs(movers[0].d1) < 0.5){
-    el.innerHTML = '<div class="note">Nothing moved materially in the last 24 hours.</div>';
-    return;
-  }
-  el.innerHTML = movers.map(m =>
-    `<div class="chg"><span class="m ${m.d1>0?"up":"down"}">${m.d1>0?"+":"−"}${Math.abs(m.d1).toFixed(1)} pts</span>`
-    + `<span class="n">${esc(m.label)}</span>`
-    + `<span class="w">${m.vol?`⚡ ${m.vol.toFixed(1)}× volume`:""}</span></div>`).join("");
-}
-/* Nav cards: each deep-dive page fronted by its single most important live number. */
-function renderNavCards(){
-  const g = sig.gauge?.fam || {};
-  const capex = (()=>{ const F=mkt?.fundamentals; if(!F?.quarters?.length) return null;
-    const n=F.quarters.length, o=F.ocf_b[n-1]; return o?F.capex_b[n-1]/o*100:null; })();
-  const bubble = markets.get(BUBBLE_ID);
-  const fresh = mkt?.updated ? ageTxt(Date.now()-Date.parse(mkt.updated))+" old" : "no data";
-  const cards = [
-    { v:"markets",            t:"Market signals",     val: g.opt?.v!=null ? g.opt.v.toFixed(0) : "–", l:"options skew" },
-    { v:"gpu",                t:"GPU & fundamentals", val: capex!=null ? capex.toFixed(0)+"%" : "–", l:"capex / operating cash flow" },
-    { v:"prediction-markets", t:"Prediction markets", val: bubble&&!bubble.closed ? (bubble.yes*100).toFixed(1)+"%" : "–", l:"AI bubble burst in 2026" },
-    { v:"methodology",        t:"Methodology & data", val: fresh, l:"fetcher freshness" },
+function renderToday(){
+  $("changedList").textContent=brief.delta==null?"No comparable component history yet.":(brief.delta>0?"+":"")+brief.delta+" stress points across "+brief.common+" common inputs.";
+  const cards=[
+    ["markets","Market signals","Options stress",brief.gauge.fam.opt],
+    ["gpu","GPU & fundamentals","Spending per $1 generated",brief.funding?.ratio],
+    ["prediction-markets","Prediction markets","Active questions",brief.counts.bull+brief.counts.bear],
+    ["methodology","Methodology & data","Rule version",brief.version]
   ];
-  $("navCards").innerHTML = cards.map(c =>
-    `<a class="navcard" href="${BASE}/${c.v}" data-nav="${c.v}"><div class="t">${esc(c.t)} &rarr;</div>`
-    + `<div class="v">${c.val}</div><div class="l">${esc(c.l)}</div></a>`).join("");
+  $("navCards").innerHTML=cards.map(([v,t,l,val])=>'<a class="navcard" href="'+BASE+'/'+v+'" data-nav="'+v+'"><div class="t">'+t+' →</div><div class="v">'+esc(String(val??"–"))+'</div><div class="l">'+l+'</div></a>').join("");
 }
 
 /* ================= Orchestration ================= */
 function renderAll(){
+  if(view==="today"){ if(brief) renderToday(); return; }
+  if(!mkt) return;
   computeSignals();
-  renderGauge(); renderTiles(); renderRegime(); renderStack(); renderMomentum();
-  renderVol(); renderCredit(); renderBreadth(); renderInsiders();
-  renderCrown(); renderNvda(); renderH100(); renderB200(); renderKalshiGpu(); renderValuations(); renderLabEcon(); renderLeaps(); renderFundamentals(); renderMacro(); renderDepreciation(); renderBacklog(); renderCot(); renderShortInterest(); renderAiCredit(); renderPower(); renderCrossVenue(); renderClaims();
-  renderMainChart(); renderEquity(); renderLeadLag();
-  for(const s of SIDES) renderTable(s);
-  renderWhatChanged(); renderNavCards();
-  renderCoverage(); renderFresh(); renderStatuses(); takeSnapshot();
+  if(view==="markets"){
+    renderVol(); renderCredit(); renderBreadth(); renderInsiders(); renderEquity(); renderLeadLag();
+    renderCrown(); renderNvda(); renderLeaps(); renderCot(); renderShortInterest();
+  }else if(view==="gpu"){
+    renderH100(); renderB200(); renderKalshiGpu(); renderLabEcon(); renderFundamentals();
+    renderMacro(); renderDepreciation(); renderBacklog(); renderAiCredit(); renderPower();
+  }else if(view==="prediction-markets"){
+    renderGauge(); renderTiles(); renderStack(); renderMomentum();
+    renderValuations(); renderCrossVenue(); renderClaims(); renderMainChart();
+    for(const s of SIDES) renderTable(s);
+    renderCoverage();
+  }else if(view==="methodology") takeSnapshot();
+  renderStatuses();
 }
-async function refreshPrices(){
-  try{ await fetchMarkets(); await fetchBook(); renderAll();
-    $("status").textContent="Updated "+new Date().toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}); $("err").style.display="none";
-  }catch(e){ $("err").textContent="Fetch failed: "+e.message+" (retrying next cycle)"; $("err").style.display="block"; }
+const loaded=new Map();
+function once(key,fn){
+  if(!loaded.has(key)) loaded.set(key,fn().catch(e=>{loaded.delete(key);throw e;}));
+  return loaded.get(key);
 }
-// heavy path: histories + fetcher data + cached studies; every 10 minutes, not every tick
-async function refreshHeavy(){
-  await Promise.all([fetchHistories(false), fetchMkt(), fetchSnapshots()]);
-  if(rangeDays<=7) await fetchHistories(true);
-  computeLeadLagCache();
-  gaugeHistCache=computeGaugeHistory(90);
-  renderAll();
+let epoch=0;
+async function loadView(refresh=false){
+  if(document.hidden) return;
+  const id=++epoch,v=view;
+  try{
+    if(!brief||refresh){
+      const resp=await fetch("/summary.json");
+      if(!resp.ok) throw Error("Summary unavailable");
+      const next=await resp.json();
+      if(id!==epoch) return;
+      if(brief?.at!==next.at) loaded.clear();
+      brief=next;
+    }
+    renderRegime();
+    performance.mark("omen-verdict");
+    $("status").textContent=brief.at+(Date.now()-Date.parse(brief.at)>2700000?" · delayed":"");
+    $("freshStrip").textContent=brief.closed?"Markets closed · latest available closes":"Source dates through "+brief.at.slice(0,10);
+    $("err").style.display="none";
+    if(v==="today"){ renderToday(); return; }
+    await once("quotes",async()=>{await fetchMkt();if(!mkt||mkt.updated!==brief.at) throw Error("Detail data out of sync. Retrying shortly.");loadQuotes();});
+    if(id!==epoch) return;
+    const jobs=[];
+    if(v!=="gpu") jobs.push(once("snapshots",fetchSnapshots));
+    if(v==="markets"||v==="prediction-markets") jobs.push(once("history",fetchHistories));
+    const panels={markets:[fetchCrown,fetchNvda],gpu:[fetchH100,fetchB200],"prediction-markets":[loadResearch,fetchValuations,fetchGdp]};
+    await Promise.all([...jobs,...(panels[v]||[]).map(fn=>once(fn.name,fn))]);
+    if(id!==epoch) return;
+    if(v==="markets") computeLeadLagCache();
+    if(v==="prediction-markets") gaugeHistCache=computeGaugeHistory(90);
+    renderAll();
+    if(!refresh) scrollToHash();
+  }catch(e){ if(id===epoch){ $("err").textContent=e.message; $("err").style.display="block"; } }
 }
 
 function segHandler(id,fn){ $(id).addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
@@ -2821,8 +2785,7 @@ function segHandler(id,fn){ $(id).addEventListener("click",async e=>{ const b=e.
 segHandler("weightSeg",v=>{ weighting=v; renderAll(); });
 segHandler("basisSeg",v=>{ basis=v; renderAll(); });
 segHandler("rangeSeg",async v=>{ rangeDays=parseInt(v,10);
-  if(rangeDays<=7&&!historiesFine.size){ $("status").textContent="Loading fine history…"; await fetchHistories(true); }
-  renderAll(); $("status").textContent="Updated "+new Date().toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}); });
+  renderAll(); });
 
 $("alertBtn").onclick=async()=>{ if(!("Notification" in window)){ alert("This browser has no Notification API."); return; }
   const perm=await Notification.requestPermission(); alertsOn=perm==="granted";
@@ -2830,7 +2793,7 @@ $("alertBtn").onclick=async()=>{ if(!("Notification" in window)){ alert("This br
   if(alertsOn) new Notification("AI Crash Monitor","Alerts enabled. You'll be notified when the crash regime escalates."); };
 
 $("foot").innerHTML=`<p style="margin-top:8px"><strong>Composite.</strong> 100×Σ(wᵢ·pᵢ)/Σwᵢ over constituents live at each timestamp; the history panels are <strong>chain-linked</strong> (only common-member moves shift the line, so markets entering/leaving cause no step) and back-adjusted to read in probability units. Closed/resolved markets are dropped from the live index (see coverage). <strong>Deadline-adjusted</strong> basis annualizes only one-time-event markets (pᵢ→1−(1−p)^(365/days)); structural questions (†) are left raw.</p>
-<p style="margin-top:8px"><strong>Crash-Pressure Gauge – two instruments, one headline.</strong> The <em>headline</em> gauge – the number behind the regime chip here, the landing page&rsquo;s dial and the escalation alert – is the fetcher&rsquo;s server-side gauge, embedded in market-data.json and computed once per run so those three can never disagree. It is <strong>five equally-weighted families</strong>, each normalized 0–100 vs calm→stress refs: ${OMEN.gaugeRefsProse("server")}. If the fetcher payload is missing or more than 2h stale, the chip falls back to the card&rsquo;s score and says so. The <em>gauge card</em> on this page is a richer <strong>exploratory</strong> read that can sit above or below the headline: it adds three further components on top &ndash; ${OMEN.gaugeRefsProse("extra")} &ndash;, with an optional thesis weighting (pred 25 / opt 15 / vol 10 / credit 10 / equity 10 / macro 30). Every range in those two lists is rendered from <code>OMEN.GAUGE_REFS</code>, the single table the gauge is actually scored against, so the published thresholds cannot drift away from the arithmetic. The gauge history chart is reconstructed from stored daily series; its prediction-market family is bubble-market-only, so it slightly understates days when the NVDA-tail or H100 signals were hot. Regime: stressed at gauge≥55 / crash≥40 / crash≥25 with z≥2; elevated at gauge≥35 / crash≥25 / z≥1.5 / stack≥15%. A single early-warning market (China competition, one bubble print, one euphoria read) caps at Elevated — it can no longer trip Stressed on its own. The chip states which condition fired. “Crash” here means the crash-market basket – Bear’s MKT sleeve, unchanged in membership by the Bear merge – and not the Bear composite: these bands price crash risk, so regulatory odds must not trip them.</p>
+<p style="margin-top:8px"><strong>Published stress and exploratory comparison.</strong> The headline and alerts use the same versioned reading. Only the financial distress basket can override the stress band at 40. The broader six-input comparison is available under Prediction markets.</p><p>Reference ranges · ${OMEN.gaugeRefsProse("server")} · Exploratory additions · ${OMEN.gaugeRefsProse("extra")}</p>
 <p style="margin-top:8px"><strong>Leading vs confirming.</strong> The families are also split into a <em>leading</em> sub-score (prediction markets, options skew, credit – all priced before the fact; the card&rsquo;s exploratory read includes macro here too) and a <em>confirming</em> sub-score (vol complex, equity drawdown – both move with or after prices). The headline gauge stays the mean of its five families for continuity, but the split is the honest read: only the leading side can warn, and the lead-lag study below shows even that lead is unproven.</p>
 <p style="margin-top:8px"><strong>Bull split.</strong> Bull constituents are tagged TECH (model releases, benchmarks, hardware – technology-progress odds) or CAP (IPOs, valuation flips – capital-markets odds). Technology progress historically survives financial unwinds (railways, dot-com), so the capital-only sub-reading is the cleaner cycle signal; the tech side mostly tells you the release calendar is intact.</p>
 <p style="margin-top:8px"><strong>LEAPS tail.</strong> From the same chains: the expiry nearest 365d (min 250d) and the listed put nearest each drawdown level. P(S<sub>T</sub>&lt;K) is read as a <em>put-spread digital</em> &ndash; e<sup>rT</sup>&middot;[P(K+h)&minus;P(K&minus;h)]/2h over bid&ndash;ask midpoints at r=4%, with h the larger of $5 and 4% of spot. That is the Breeden&ndash;Litzenberger construction and it is model-free. The older N(&minus;d2)-at-one-strike reading is <em>biased high</em>, because it drops the skew term in Q(S<sub>T</sub>&le;K)=N(&minus;d2)+e<sup>rT</sup>&middot;vega&middot;&part;&sigma;/&part;K, which is negative under equity downside skew &ndash; on the 2027-06-17 NVDA $100 put it read 10.1% against ~6% here. h is deliberately wider than one strike: roughly half the $1-wide butterflies on these chains violate convexity and would imply negative densities. Still risk-neutral, so it overstates real-world odds by the variance risk premium &ndash; use it as a deep-market ceiling to sanity-check the thin Polymarket bubble book, not as a forecast.</p>
@@ -2839,7 +2802,7 @@ $("foot").innerHTML=`<p style="margin-top:8px"><strong>Composite.</strong> 100×
 <p style="margin-top:8px"><strong>Fundamentals.</strong> SEC XBRL companyconcept quarterlies for MSFT/GOOGL/AMZN/META/ORCL (cumulative cash-flow lines differenced into single quarters, fiscal periods mapped to calendar quarters by end date; AMZN&rsquo;s post-2017 capex tag handled). Capex/OCF is the metric that actually distinguishes &ldquo;bubble&rdquo; (price vs fundamentals) from &ldquo;popping&rdquo; (price vs price) – everything else on this page is market-priced and can be collectively wrong.</p>
 <p style="margin-top:8px"><strong>Kedrosky panels.</strong> Four non-price or real-economy signals from Paul Kedrosky&rsquo;s bubble thesis. <em>AI capex vs. the economy</em>: combined filer capex (SEC), annualized, over nominal GDP (FRED GDP, SAAR); &ldquo;share of GDP growth&rdquo; is Δ(annualized capex)/Δ(GDP), noisy but the scale argument. <em>GPU depreciation gap</em>: combined D&amp;A addback vs. cash capex; a falling ratio while capex climbs flags cost recognition lagging the spend (the extended-useful-life earnings flatter). <em>Contracted backlog</em>: remaining performance obligation (SEC XBRL instant facts) for the filers that tag it without dimensions (MSFT/GOOGL/ORCL/CRWV; AMZN stopped in 2020, META never has) &ndash; per filer at its own fiscal quarter end, never summed into an aligned series, with growth taken as the median across filers so a single mega-contract cannot read as sector-wide demand. It is the one panel that can falsify the bear case rather than support it. <em>AI &amp; private-credit stress</em>: BIZD (BDC/private-credit proxy) + CCC OAS + drawdown of the levered-AI names (CRWV/ORCL/NBIS/IREN) &ndash; no free issuer-level spread exists for neocloud debt, so equity stands in. <em>Power &amp; electricity</em>: residential electricity CPI (FRED) plus XLU and merchant-power equities (VST/CEG). All are slow-moving or proxied by design; read them as context, not triggers.</p>
 <p style="margin-top:8px"><strong>Lead-lag.</strong> Non-overlapping windows, 2,000-shuffle permutation test, recomputed on history refresh only. The bubble market is reflexive with NVDA/SOXX so the ex-bubble row is the cleaner read – treat all of it as descriptive.</p>
-<p style="margin-top:8px"><strong>Cadence &amp; sources.</strong> Live Polymarket data (Gamma + CLOB, incl. bubble-market order-book depth) refreshes every 60s; histories, market-data.json and cached studies every 10min; NVDA/H100 events re-discovered hourly. market-data.json is produced by <code>update-market-data.py</code> (GitHub Action, ~30min cadence): Yahoo Finance (equity/vol/credit proxies), Nasdaq OPRA-composite option chains (25Δ risk reversals, single-name IV term structure, LEAPS tail &ndash; implied vol and delta are computed here, not vendored), FRED keyless CSV (HY OAS, CCC OAS, NFCI, nominal GDP, electricity CPI), SEC EDGAR Form 4 (open-market S/P only, recent-filings sample), CFTC Commitments of Traders (weekly non-commercial net positioning in E-mini Nasdaq-100 / S&amp;P 500 / VIX), FINRA consolidated short interest via api.nasdaq.com (bi-monthly, levered AI-infra names), SEC XBRL companyconcept (capex/OCF/depreciation fundamentals), vast.ai public asks (realized H100 $/GPU-hr), Kalshi public API (cross-venue themes <em>and</em> the GPU compute markets: H100/H200/B200/A100 monthly-average ladders plus each series&rsquo; settled prints, quotes unauthenticated, settled on the Ornn index), Metaculus (optional token), Manifold public API (play-money). Constituents curated 2026-07-10; not investment advice.</p>
+<p style="margin-top:8px"><strong>Cadence &amp; sources.</strong> OMEN checks for new publications every minute while visible. Charts use saved daily observations. Research feeds update separately.</p>
 <p style="margin-top:8px"><strong>Singularity claims watch.</strong> Five falsifiable claims from Raoul Pal&rsquo;s economic-singularity thesis (&ldquo;AI Revolution: How to Invest&rdquo;, Real Vision, Jul 2026), read against the tape. AGI-by-2027 and Chatbot-Arena odds reuse existing bull constituents; Optimus-release and California-robotaxi odds are pinned Polymarket markets tracked <em>outside</em> the indexes, so they move no composite; the quarterly US-GDP bracket event is re-discovered like the NVDA/H100 events. Core goods CPI (CUSR0000SACL1E), residential electricity CPI, unemployment (UNRATE), prime-age participation (LNS11300060) and realized real GDP growth (A191RL1Q225SBEA) come from FRED via the fetcher. Bands: market odds &ge;50% = the claim is priced, &ge;20% = live; goods CPI &le; &minus;0.5% YoY = deflation validating; unemployment +0.3pt/6mo while prime-age participation holds = displacement signature. The panel feeds no gauge family &ndash; it is context: euphoria broadening toward the narrative, or the labor/backlash channel arming, both of which the crash gauge would only see later.</p>
 <p style="margin-top:8px"><strong>GPU compute, two venues, two indices.</strong> Polymarket and Kalshi both price GPU rents, but they do not settle on the same underlying: Kalshi resolves on the <a href="https://dashboard.ornnai.com/" target="_blank" rel="noopener">Ornn</a> index, while this dashboard&rsquo;s realized tape is vast.ai&rsquo;s public asks &ndash; a decentralized marketplace of interruptible hosts that prints structurally below a curated index. The Ornn reference is read for free from Kalshi&rsquo;s settled GPU contracts, which publish the index value they resolved on: the newest of the last monthly average and the last weekly print, dated to its settlement rather than to now. Kalshi relisted the family in Sep&ndash;Oct 2026 as monthly-<em>average</em> ladders (&ldquo;the average price above $X in November&rdquo;), so the forward figure is a month&rsquo;s average, not a month-end print. Implied medians come from the nearest of the next four listed months whose ladder can carry one, as the 50% crossing of the survival curve P(value &gt; strike), after dropping one-sided books (bid 0 / ask 1) and quotes wider than 15c and forcing survival to be non-increasing in strike; where the crossing falls outside the quoted strikes the panel shows no median rather than an invented one. Kalshi&rsquo;s Dec-31 GPU contracts resolve &ldquo;above $X <em>by</em> Dec 31&rdquo; &ndash; a running maximum, upward-biased vs. a terminal value &ndash; and are excluded on purpose. The monthly ladders run out roughly ten months, but their books beyond the front months are mostly empty, so no long-dated compute curve is claimed here.</p>`;
 
@@ -2849,22 +2812,9 @@ applyView(viewFromPath());   // before any fetch, so the right view paints immed
 function scrollToHash(){ if(!location.hash) return; const t=$(location.hash.slice(1)); if(t) t.scrollIntoView({block:"start"}); }
 scrollToHash();
 
-(async()=>{
-  try{
-    await fetchMarkets();
-    await Promise.all([fetchHistories(false), fetchNvda(), fetchH100(), fetchB200(), fetchValuations(), fetchCrown(), fetchGdp(), fetchMkt(), fetchSnapshots(), fetchBook()]);
-    if(coverage.excluded.length) await findSuccessors();
-    computeLeadLagCache();
-    gaugeHistCache=computeGaugeHistory(90);
-    renderAll();
-    // panels above the anchor grew from placeholder to full content, so realign the deep link
-    scrollToHash();
-    $("status").textContent="Updated "+new Date().toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
-    setInterval(refreshPrices,60_000);
-    setInterval(refreshHeavy,600_000);
-    setInterval(()=>{ fetchNvda(); fetchH100(); fetchB200(); fetchValuations(); fetchCrown(); fetchGdp(); },3_600_000);
-  }catch(e){ $("err").textContent="Initialization failed: "+e.message; $("err").style.display="block"; }
-})();
+loadView();
+setInterval(()=>loadView(true),60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadView(true); });
 </script>
 </body>
 </html>
