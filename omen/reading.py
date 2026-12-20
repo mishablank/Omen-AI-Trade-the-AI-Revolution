@@ -278,11 +278,18 @@ def archive(data: dict, previous: dict, csv_text: str) -> dict:
         days[day]["warning"] = previous.get("days", {}).get(day, {}).get("warning", at)
     elif previous.get("days", {}).get(day, {}).get("warning"):
         days[day]["warning"] = previous["days"][day]["warning"]
+    reconstructed = {
+        row["at"]
+        for row in previous.get("days", {}).values()
+        if row.get("reconstructed") and row.get("at")
+    }
+    ticks = previous.get("cadence", {}).get("ticks", [])
+    live_ticks = [t for t in ticks if t not in reconstructed]
     return {
         "at": at,
         "days": days,
         "closes": closes,
-        "cadence": cadence(previous.get("cadence", {}).get("ticks", []), at),
+        "cadence": cadence(live_ticks, at, published=not r.get("bootstrap")),
         "record": scorecard({k: v for k, v in days.items() if k < day}, closes),
     }
 
@@ -529,7 +536,7 @@ def scorecard(days: dict, closes: dict) -> dict:
     return result
 
 
-def cadence(ticks: list[str], stamp: str) -> dict:
+def cadence(ticks: list[str], stamp: str, *, published: bool = True) -> dict:
     import statistics
 
     now = dt.datetime.fromisoformat(stamp)
@@ -537,7 +544,9 @@ def cadence(ticks: list[str], stamp: str) -> dict:
         t
         for t in ticks
         if now - dt.timedelta(days=28) <= dt.datetime.fromisoformat(t) < now
-    ] + [stamp]
+    ]
+    if published:
+        times.append(stamp)
     gaps = sorted(
         (dt.datetime.fromisoformat(b) - dt.datetime.fromisoformat(a)).total_seconds()
         / 60

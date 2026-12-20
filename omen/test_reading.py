@@ -284,6 +284,40 @@ def test_browser_fetches_only_published_files() -> None:
         assert not found, f.name
 
 
+def test_cadence_excludes_reconstructed_readings_and_keeps_live_ticks() -> None:
+    seed = "2026-12-19T01:07:36Z"
+    first = "2026-12-20T15:25:32Z"
+    second = "2026-12-20T15:29:02Z"
+    r = {
+        "at": seed,
+        "bootstrap": True,
+        "version": "1",
+        "verdict": "riskoff",
+        "share": 0.35,
+        "gauge": {"score": 48.7, "regime": "elevated", "fam": {}},
+    }
+    data = {"reading": r, "poly": {"price": {}}}
+    history = market.reading.archive(data, {}, "")
+    assert history["cadence"]["ticks"] == []
+
+    r.pop("bootstrap")
+    r["at"] = first
+    history = market.reading.archive(data, history, "")
+    assert history["cadence"]["ticks"] == [first]
+
+    # Existing archives can already include the reconstructed timestamp.
+    history["cadence"]["ticks"].insert(0, seed)
+    r["at"] = second
+    history = market.reading.archive(data, history, "")
+    assert history["days"][seed[:10]]["reconstructed"]
+    assert history["cadence"] == {
+        "ticks": [first, second],
+        "count": 2,
+        "median": 3.5,
+        "p95": 3.5,
+    }
+
+
 def test_cadence_counts_gaps_and_rolls_off_old_data() -> None:
     tick = market.reading.cadence(
         [
