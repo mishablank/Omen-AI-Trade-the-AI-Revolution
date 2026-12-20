@@ -237,12 +237,6 @@ console.log("worker — routing, R2-first data, etag/304, fallbacks\n");
   eq("immutable edition",await (await run("/editions/20261219T130000Z.json",env)).text(),"frozen");
 }
 
-if (failures) {
-  console.error(`\n${failures} failure(s)`);
-  process.exit(1);
-}
-console.log("\nall worker tests passed");
-
 {
   const calls = [];
   const old = globalThis.fetch;
@@ -259,5 +253,25 @@ console.log("\nall worker tests passed");
     if(!calls.some(([url])=>url.endsWith("/core.yml/dispatches"))) throw Error("no independent clock");
     await WORKER.scheduled({scheduledTime:Date.parse("2026-12-19T12:07:00Z"),cron:"7,22,37,52 * * * *"},env);
     if(!calls.some(([url])=>url.includes("ntfy.sh/"))) throw Error("no missed-clock alarm");
+    delete env.OMEN_DISPATCH_TOKEN;
+    calls.length=0;
+    const checkAt=clock=>WORKER.scheduled({
+      scheduledTime:Date.parse("2026-12-19T"+clock+":00Z"),cron:"7,22,37,52 * * * *"
+    },env);
+    await checkAt("10:52");
+    await checkAt("11:07");
+    if(calls.length) throw Error("healthy hourly fallback raised an outage");
+    await checkAt("11:37");
+    if(calls.length!==1||!calls[0][1].body.includes("90-minute")) throw Error("missed hourly update did not alert");
+    env.OMEN_DISPATCH_TOKEN="test";
+    calls.length=0;
+    await checkAt("10:52");
+    if(calls.length!==1||!calls[0][1].body.includes("45-minute")) throw Error("quarter-hour clock threshold changed");
   } finally {globalThis.fetch=old}
 }
+
+if (failures) {
+  console.error(`\n${failures} failure(s)`);
+  process.exit(1);
+}
+console.log("\nall worker tests passed");

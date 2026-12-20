@@ -97,8 +97,9 @@ export default {
       const item = await env.DATA.get("summary.json");
       at = item && (await item.json()).at;
     } catch (error) { console.error("Unable to read heartbeat", error); }
-    if (at && Math.abs(event.scheduledTime - Date.parse(at)) <= 45 * 60000) return;
-    const message = "OMEN missed its 45-minute refresh window. Last publication " + (at || "unavailable");
+    const limitMinutes = env.OMEN_DISPATCH_TOKEN ? 45 : 90;
+    if (at && Math.abs(event.scheduledTime - Date.parse(at)) <= limitMinutes * 60000) return;
+    const message = "OMEN missed its " + limitMinutes + "-minute refresh window. Last publication " + (at || "unavailable");
     console.error(message);
     if (env.NTFY_TOPIC) {
       const last = await env.DATA.get("watchdog-alert").catch(()=>null);
