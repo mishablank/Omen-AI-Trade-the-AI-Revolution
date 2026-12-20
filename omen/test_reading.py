@@ -359,7 +359,11 @@ def test_public_verification_rejects_bundled_or_wrong_edition() -> None:
 
     date = "2026-12-22T12:00:00Z"
 
-    def source(url: str, timeout: int) -> io.BytesIO:
+    def source(req: pipeline.urllib.request.Request, timeout: int) -> io.BytesIO:
+        assert req.full_url.startswith("https://aititsup.com/summary.json?check=")
+        assert req.get_header("User-agent").startswith("OMEN-Publication-Check/")
+        assert req.get_header("Accept") == "application/json"
+        assert req.get_header("Authorization") is None
         value = io.BytesIO(json.dumps({"at": date}).encode())
         value.headers = {"x-omen-source": origin}
         return value

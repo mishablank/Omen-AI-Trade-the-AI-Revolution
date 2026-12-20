@@ -114,7 +114,15 @@ def local_panels(data: dict) -> None:
 
 def confirm(stamp: str, request: Callable = urllib.request.urlopen) -> dict:
     url = "https://aititsup.com/summary.json?check=" + reading.edition_id(stamp)
-    with request(url, timeout=15) as response:
+    probe = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "OMEN-Publication-Check/1.0 (+https://aititsup.com/)",
+            "Accept": "application/json",
+            "Cache-Control": "no-cache",
+        },
+    )
+    with request(probe, timeout=15) as response:
         public = json.loads(response.read())
         if response.headers.get("x-omen-source") != "r2" or public.get("at") != stamp:
             raise RuntimeError("Public reading does not match the published slot")
