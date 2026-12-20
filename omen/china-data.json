@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T13:10:09Z",
+ "updated": "2026-12-20T15:23:58Z",
  "snapshot_date": "2026-12-20",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -708,40 +708,40 @@
  },
  "openrouter_week": {
   "week": "2026-12-14",
-  "cn_share": 0.644,
-  "us_share": 0.1788,
-  "spi": 3.601,
-  "total_tokens": 296211333201515
+  "cn_share": 0.6434,
+  "us_share": 0.1786,
+  "spi": 3.603,
+  "total_tokens": 300589836698257
  },
  "vercel_gateway": {
   "asof": "2026-12-20",
-  "cn_share": 43.41,
-  "us_share": 32.93,
-  "spi": 1.318,
+  "cn_share": 42.82,
+  "us_share": 33.54,
+  "spi": 1.277,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 33.25
+    "share": 33.26
    },
    {
     "lab": "zai",
-    "share": 8.01
+    "share": 7.51
    },
    {
     "lab": "moonshotai",
-    "share": 0.92
-   },
-   {
-    "lab": "alibaba",
     "share": 0.81
    },
    {
+    "lab": "alibaba",
+    "share": 0.78
+   },
+   {
     "lab": "xiaomi",
-    "share": 0.26
+    "share": 0.28
    },
    {
     "lab": "minimax",
-    "share": 0.11
+    "share": 0.14
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-20",
-    "cn": 43.41,
-    "us": 32.93
+    "cn": 42.82,
+    "us": 33.54
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 366236099,
-  "us": 520297876,
+  "cn": 366439799,
+  "us": 520304923,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1067,7 +1067,7 @@
    },
    {
     "name": "qwen3",
-    "pulls": 48300000
+    "pulls": 48400000
    },
    {
     "name": "qwen3.5",
@@ -1079,7 +1079,7 @@
    },
    {
     "name": "qwen3-coder",
-    "pulls": 12100000
+    "pulls": 12200000
    }
   ],
   "us_top": [
@@ -1128,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.744,
+    "p": 0.743,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1138,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2482
+    "n": 2483
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1171,7 +1171,7 @@
     "n": 127
    }
   ],
-  "cn_total": 2865,
+  "cn_total": 2866,
   "us_total": 2649,
   "asof": "2026-12-20"
  },
