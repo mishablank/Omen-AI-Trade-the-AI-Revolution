@@ -1,16 +1,8 @@
-name: Refresh market data
+name: Refresh research and back up history
 
 on:
   schedule:
-    # every 30 minutes during and around US market hours (13:00–21:59 UTC ≈ 9am–5pm ET),
-    # then hourly the rest of the time so the dashboard is never badly stale.
-    # The third line exists because the first two together left 13:00–21:59 UTC on
-    # Sat/Sun with no trigger at all: the weekday line is `1-5`, and the hourly line
-    # skips 13–21. Equities don't move then, but the China monitor's router, Ollama and
-    # Kalshi feeds ride the same job and were freezing for ~9h every weekend afternoon.
-    - cron: "*/30 13-21 * * 1-5"
-    - cron: "0 13-21 * * 0,6"
-    - cron: "0 0-12,22-23 * * *"
+    - cron: "27 2,10,18 * * *"
   workflow_dispatch: {}
 
 # let the scheduled job push data commits back to the repo
@@ -23,6 +15,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # `if:` expressions cannot read the `secrets` context, which is why these were once
     # job-level env. But job-level env puts the *values* in scope for every step —
@@ -47,38 +40,13 @@ jobs:
           cache: npm
           cache-dependency-path: omen/package-lock.json
 
-      # Hand the fetcher the *live* baseline, not the git seed.
-      #
-      # update-market-data.py appends its rolling histories (skew, term, tail, gpu) to
-      # whatever omen/market-data.json holds in the checkout. That file is re-committed
-      # only when it is over 7 days old – see "Commit refreshed data" below – so without
-      # this step every run rebuilds those histories on a week-old baseline and writes
-      # back only `baseline + today`, destroying yesterday's point. Found on 2026-08-02:
-      # the live skew history ran 07-18..07-27 then jumped straight to 08-02, five days
-      # gone, with every cron run green. The carry-on-failure fallbacks degrade the same
-      # way – they were resurrecting week-old values instead of the last run's.
-      #
-      # Best-effort by construction: an R2 miss, a network failure or a corrupt body
-      # leaves the committed seed in place, i.e. previous behaviour. seed-market-data.py
-      # holds the adopt/refuse rules (and its unit tests).
-      - name: Seed fetcher baseline from R2
+      - name: Archive published market data
         if: ${{ env.HAS_CLOUDFLARE == 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@4 r2 object get "omen-data/market-data.json" \
-            --file /tmp/market-data.r2.json --remote \
-            || echo "R2 get failed — falling back to the committed seed"
-          python3 omen/seed-market-data.py /tmp/market-data.r2.json omen/market-data.json
-
-      - name: Fetch market data + append snapshot + evaluate alert
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
-        run: python3 omen/update-market-data.py --snapshot --alert
+          python3 omen/pipeline.py backup --remote
 
       - name: Fetch Android app charts (best-effort; feeds the consumer-app family)
         # Play has no key-free charts API, so google-play-scraper writes app-charts.json,
@@ -112,11 +80,11 @@ jobs:
         # Slow-moving fields for china-ai-monitor.html (leaderboard ranks, GitHub star
         # velocity, OpenRouter weekly share, Vercel gateway share, Ollama pulls, Kalshi
         # odds, fine-tune trees, SDK installs, consumer-app chart presence). The page
-        # fetches the fast data live in-browser; this only regenerates china-data.json.
+        # reads this file alongside the separately published research feeds.
         # Both keys are optional: without ARTIFICIAL_ANALYSIS_API_KEY the AA scores stay
-        # a dated snapshot; without CF_RADAR_TOKEN the Radar panel stays hidden. The AA
+        # a dated snapshot. Without CF_RADAR_TOKEN the Radar panel stays hidden. The AA
         # key is injected here and nowhere else: this step spends the run's one AA request
-        # (free tier: 100/day, ~33 runs/day) and aa_data.py caches the response in the
+        # and aa_data.py caches the response in the
         # runner's temp dir for the capex step below.
         #
         # GITHUB_TOKEN is the run's own ephemeral token, not a stored secret. Shared
@@ -141,6 +109,14 @@ jobs:
         # never makes its own request, so it needs no key and must run after that step.
         run: python3 omen/update-capex-data.py
 
+      - name: Update slower sources and accession cache
+        if: ${{ env.HAS_CLOUDFLARE == 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+        run: python3 omen/pipeline.py research --remote
+
       # Push the fresh data straight to R2 so the Worker serves it live, with no redeploy.
       # Skips cleanly if the Cloudflare secrets aren't set (the site then falls back to
       # the bundled copy, i.e. previous behaviour).
@@ -158,8 +134,6 @@ jobs:
             [ -f "omen/$1" ] || { echo "omen/$1 absent — skipping"; return 0; }
             npx --yes wrangler@4 r2 object put "omen-data/$1" --file "omen/$1" --content-type "$2" --remote
           }
-          put market-data.json "application/json"
-          put snapshots.csv    "text/csv"
           put capex-data.json  "application/json"
           put china-data.json  "application/json"
           put china-metrics.csv "text/csv"
@@ -179,60 +153,16 @@ jobs:
       # outage stays visible — it just stops costing history.
       - name: Commit refreshed data
         if: ${{ !cancelled() && (success() || steps.r2put.outcome == 'failure') }}
-        env:
-          R2_PUT: ${{ steps.r2put.outcome }}
         run: |
           git config user.name "ai-crash-monitor bot"
           git config user.email "actions@github.com"
 
-          # market-data.json is deliberately NOT in the per-run loop below. At 171 KB
-          # rewritten in full every 30 minutes it is ~86% of all the data churn here — for
-          # a file the site never reads out of git, since worker.js streams it live from
-          # R2. It must stay *tracked* all the same: the Worker falls back to the bundled
-          # copy on an R2 miss, so a deploy needs a reasonably fresh one. Compromise —
-          # re-commit it only when the committed copy is over 7 days old, which is ~1
-          # commit/week instead of ~48/day.
-          SEED_MAX_AGE=$((7 * 24 * 60 * 60))
-          # ...unless R2 just refused the upload. Then git *is* the only store: the next
-          # run's "Seed fetcher baseline from R2" misses too and falls back to this
-          # committed copy, so a week-old seed would rebuild the rolling skew/term/tail/gpu
-          # histories on a week-old baseline and drop every day in between (the
-          # 2026-08-02 bug the seed step exists to prevent). Those histories hold one point
-          # per day, so a daily re-seed keeps every day while bounding the churn to ~1
-          # commit/day rather than ~48.
-          if [ "$R2_PUT" = "failure" ]; then
-            SEED_MAX_AGE=$((20 * 60 * 60))
-            echo "R2 upload failed this run — re-seeding market-data.json daily until it recovers"
+          # Keep one recovery set of the core in Git per day.
+          if ! git show HEAD:omen/summary.json | python3 -c 'import json,sys; a=json.load(sys.stdin); b=json.load(open("omen/summary.json")); sys.exit(a["at"][:10]!=b["at"][:10])'; then
+            for f in omen/market-data.json omen/history.json omen/summary.json; do
+              [ -f "$f" ] && git add -f "$f"
+            done
           fi
-          seed_ts=""
-          if [ "$(git rev-parse --is-shallow-repository)" = "false" ]; then
-            seed_ts="$(git log -1 --format=%ct -- omen/market-data.json)"
-          else
-            # actions/checkout defaults to fetch-depth: 1, and on a shallow clone
-            # `git log -1 --format=%ct -- <path>` reports the grafted tip for every path in
-            # its tree — it would claim the seed had just been committed and we would never
-            # re-seed. Ask the committed blob directly instead: its own "updated" stamp is
-            # exactly the staleness an R2-miss fallback would serve.
-            seed_iso="$(git show HEAD:omen/market-data.json 2>/dev/null \
-                        | head -c 200 | sed -n 's/.*"updated": *"\([^"]*\)".*/\1/p')"
-            if [ -n "$seed_iso" ]; then
-              seed_ts="$(date -u -d "$seed_iso" +%s 2>/dev/null || true)"
-            fi
-          fi
-          # an empty seed_ts means never committed (fresh fork) or unparseable — seed it
-          if [ ! -f omen/market-data.json ]; then
-            echo "market-data.json absent — nothing to seed"
-          elif [ -z "$seed_ts" ] || [ "$(( $(date +%s) - seed_ts ))" -ge "$SEED_MAX_AGE" ]; then
-            echo "market-data.json seed is stale or never committed — re-seeding this run"
-            git add -f omen/market-data.json
-          else
-            echo "market-data.json seed is $(( ($(date +%s) - seed_ts) / 86400 ))d old — skipping (R2 serves it live)"
-          fi
-
-          # Everything else stays a per-run commit: the append-only *-snapshots.csv history,
-          # the alert dedup state, and the small JSON files that are bundled-asset-only
-          # (china-history, china-snapshots, app-charts) or cheap enough to keep as a warm
-          # fallback for an R2 miss (china-data, capex-data). All 1–10 KB.
           for f in omen/snapshots.csv omen/alert-state.json \
                    omen/china-data.json omen/china-history.json omen/china-snapshots.csv \
                    omen/china-metrics.csv \

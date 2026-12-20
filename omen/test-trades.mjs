@@ -293,9 +293,14 @@ const stance = (key, S) => by[key].stance(S).state;
   const empty = readSignals({}, null, constDoc);
   eq("read/empty payload leaves the verdict null", [empty.verdict, empty.bullShare, empty.regime, empty.dram, empty.korea], [null, null, null, null, null]);
   eq("read/empty payload has no legs", empty.bullLegs.length, 0);
-  // rolling: one side under the floor switches the verdict to No edge
+  const thin = readSignals({...md, coverage:{...md.coverage, sides:{
+    ...md.coverage.sides, china:{rolling:true}, macro:{rolling:false}
+  }}}, cd, constDoc);
+  eq("thin China keeps pair verdict", [thin.rolling,thin.verdict], [false,S.verdict]);
+  const published=readSignals({...md,reading:{at:md.updated,gauge:md.server_gauge,share:.45,verdict:"riskoff"}},cd,constDoc);
+  eq("server verdict takes priority over local arithmetic",[published.bullShare,published.verdict],[.45,"riskoff"]);
   const rolling = readSignals(Object.assign({}, md, { coverage: { sides: { bull: { rolling: true } }, markets: [] } }), cd, constDoc);
-  eq("read/rolling side → No edge", [rolling.rolling, rolling.verdict], [true, "mixed"]);
+  eq("read/rolling side → insufficient", [rolling.rolling, rolling.verdict], [true, "insufficient"]);
   console.log("  readSignals");
 }
 
@@ -304,7 +309,7 @@ const stance = (key, S) => by[key].stance(S).state;
   ok("page/loads the shared module before its own script", SRC.indexOf('<script src="omen-common.js">') < SRC.indexOf("const T={"));
   ok("page/loads constituents.js", SRC.includes('<script src="constituents.js">'));
   ok("page/does not carry a constituent list of its own", !/"side":\s*"bull"/.test(SRC));
-  ok("page/reads the same two data files as the capex page", SRC.includes('fetch("market-data.json"') && SRC.includes('fetch("capex-data.json"'));
+  ok("page/reads the same two data files as the capex page", SRC.includes('get("market-data.json")') && SRC.includes('get("capex-data.json")'));
   ok("page/uses the shared direction bands, not a local copy", !/0\.55|0\.45/.test(slice("/* ================= trades: thresholds", "/* ================= render")));
   ok("page/the advice disclaimer is in the hero, not only the footer", /<div class="notice">.*Not investment advice/s.test(SRC));
   console.log("  page wiring");

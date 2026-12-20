@@ -275,6 +275,10 @@ def test_every_worker_data_path_is_uploaded_to_r2():
     keys = set(re.findall(r'key:\s*"([^"]+)"', block))
     workflow = (root / ".github/workflows/refresh.yml").read_text()
     uploaded = set(re.findall(r'^\s*put\s+(\S+)\s', workflow, re.M))
+    pipeline = (root / "omen/pipeline.py").read_text()
+    assert "pipeline.py research --remote" in workflow
+    assert "pipeline.py core --remote" in (root / ".github/workflows/core.yml").read_text()
+    uploaded.update(re.findall(r'(?:put|bucket)\((?:prefix\+)?"([^"]+)"\s*,', pipeline.replace(" ", "")))
     missing = keys - uploaded
     assert not missing, f"DATA_FILES keys never uploaded to R2 by refresh.yml: {missing}"
 
@@ -324,15 +328,12 @@ def _cron_covered_hours(crons):
     return covered
 
 
-def test_refresh_schedule_has_no_uncovered_hours():
-    """Every hour of every day needs a trigger. The original pair of expressions left
-    Sat/Sun 13:00–21:59 UTC with none, so the China panels froze for ~9h each weekend
-    afternoon while the freshness strip still claimed 'live'."""
+def test_core_fallback_has_no_uncovered_hours():
     import re
     root = Path(__file__).resolve().parents[1]
-    workflow = (root / ".github/workflows/refresh.yml").read_text()
+    workflow = (root / ".github/workflows/core.yml").read_text()
     crons = re.findall(r'^\s*- cron:\s*"([^"]+)"', workflow, re.M)
-    assert crons, "no cron schedule found in refresh.yml"
+    assert crons, "no cron schedule found in core.yml"
     gaps = {(d, h) for d in range(7) for h in range(24)} - _cron_covered_hours(crons)
     assert not gaps, f"hours with no refresh trigger (dow, hour UTC): {sorted(gaps)}"
 

@@ -74,9 +74,8 @@ console.log("pure helpers — mnum / xlink / fetcherStale / viewFromPath / claim
   eq("fetcherStale/no updated field -> null", mk({}).fetcherStale(), null);
 
   const { FRESH_MS } = mk({});
-  eq("fetcherStale/FRESH_MS is the pill's 2h line", FRESH_MS, 2 * 3600000);
-
-  eq("fetcherStale/fresh (1h) -> null", mk({ updated: iso(3600000) }).fetcherStale(), null);
+  eq("fetcherStale/45 minute target", FRESH_MS, 45 * 60000);
+  eq("fetcherStale/fresh (30m) -> null", mk({ updated: iso(30*60000) }).fetcherStale(), null);
   eq("fetcherStale/just inside the line -> null", mk({ updated: iso(FRESH_MS - 60000) }).fetcherStale(), null);
 
   const stale = mk({ updated: iso(12 * 3600000) }).fetcherStale();
@@ -84,7 +83,7 @@ console.log("pure helpers — mnum / xlink / fetcherStale / viewFromPath / claim
   eq("fetcherStale/12h label", stale.label, "data 12h old");
 
   // boundary: exactly at the line is stale (>=), not fresh
-  ok("fetcherStale/exactly at 2h -> stale", mk({ updated: iso(FRESH_MS) }).fetcherStale() !== null);
+  ok("fetcherStale/exactly at 45 minutes -> stale", mk({ updated: iso(FRESH_MS) }).fetcherStale() !== null);
   // days roll up
   eq("fetcherStale/3d label", mk({ updated: iso(3 * 86400000) }).fetcherStale().label, "data 3d old");
   console.log("  fetcherStale");

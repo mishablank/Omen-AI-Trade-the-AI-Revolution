@@ -102,8 +102,8 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
 
 <div class="ticker">
   <div class="in">
-    <span class="it"><span class="lab">BULL</span><b id="tk-bull">$0.698</b><span class="up" id="tkd-bull">+2.2¢</span></span>
-    <span class="it"><span class="lab">BEAR</span><b id="tk-bear">$0.302</b><span class="down" id="tkd-bear">−2.2¢</span></span>
+    <span class="it"><span class="lab">BULL</span><b id="tk-bull">…</b><span class="up" id="tkd-bull">…</span></span>
+    <span class="it"><span class="lab">BEAR</span><b id="tk-bear">…</b><span class="down" id="tkd-bear">…</span></span>
     <span class="it"><span class="lab">SOURCE</span><b style="color:var(--mut)">POLYMARKET GAMMA</b></span>
   </div>
 </div>
@@ -150,14 +150,8 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
 <script src="constituents.js"></script>
 <script>
 "use strict";
-/* ================= constituents (constituents.js) + baked price snapshot (2026-07-11) ================= */
-// Membership from constituents.js (dated vintages, shared with the fetcher and every
-// page); BAKED is only the pre-fetch render. A member without a baked price starts
-// closed and appears once Gamma prices it.
 const CONST_DOC=window.OMEN_CONSTITUENTS;
-const BAKED={"676829":[0.92,0.02],"653788":[0.075,null],"676837":[0.63,null],"1087074":[0.17,null],"656312":[0.185,-0.05],"656313":[0.105,null],"2413330":[0.625,null],"2109881":[0.8,null],"676804":[0.33,0.025],"2487206":[0.815,0.065],"2255930":[0.255,null],"691340":[0.1595,0.007],"676827":[0.0615,null],"676846":[0.044,0.0025],"2787889":[0.3,0.07],"2787891":[0.22,null],"2787890":[0.255,0.04],"2698575":[0.11,-0.01],"676842":[0.21,null],"2839991":[0.375,-0.19]};
-const MARKETS=OMEN.constituentsAt(CONST_DOC).filter(c=>c.side==="bull"||c.side==="bear").map(c=>{ const b=BAKED[c.id];
-  return {id:c.id,side:c.side,theme:c.theme,ht:c.htype,label:c.label,slug:c.slug,yes:b?b[0]:0,d1:b?b[1]:null,closed:!b}; });
+let MARKETS=[];
 const SIDES = {
  bull:{name:"BULL", tick:"OMN-B", rom:"i.", color:"var(--bull)", mark:"#79c99a", thesis:"Up and to the right",
    desc:"BULL is a trade on AI acceleration. TECH rows price technology progress (models, benchmarks, hardware); CAP rows price the capital markets (IPOs, valuations). Only the CAP side reads on the investment cycle – tech progress has survived every historical unwind."},
@@ -168,29 +162,29 @@ const THEMES = {
  tech:{tag:"TECH"}, capital:{tag:"CAP"},
  mkt:{tag:"MKT"}, gov:{tag:"GOV"},
 };
-const GAMMA="https://gamma-api.polymarket.com", CLOB="https://clob.polymarket.com";
 const {$,esc,safeUrl}=OMEN;
 
 /* ================= index math ================= */
 const {indexOf,d1Of,pairShare,pairD1}=OMEN.indexMath(()=>MARKETS);
 function chgHtml(v){
+  if(v==null) return "–";
   const s=v>=0?"+":"−";
-  return `<span class="${v>=0?'up':'down'}">${s}${Math.abs(v).toFixed(1)}¢</span>`;
+  return `<span class="${v>=0?'up':'down'}">${s}${Math.abs(v).toFixed(1)} pp</span>`;
 }
 
 /* ================= render ================= */
 function renderTicker(){
   for(const side of ["bull","bear"]){
-    const px="$"+pairShare(side).toFixed(3);
-    const d=pairD1(side);
+    const px=(100*pairShare(side)).toFixed(1)+"%";
+    const d=MARKETS.some(m=>!m.closed&&m.d1!=null)?pairD1(side):null;
     $("tk-"+side).textContent=px;
-    const tl=$("tkd-"+side); tl.textContent=(d>=0?"+":"−")+Math.abs(d).toFixed(1)+"¢"; tl.className=d>=0?"up":"down";
+    const tl=$("tkd-"+side); tl.textContent=d==null?"–":(d>=0?"+":"−")+Math.abs(d).toFixed(1)+" pp"; tl.className=d>=0?"up":"down";
   }
 }
 function renderCards(){
   const host=$("cards"); host.innerHTML="";
   for(const side of Object.keys(SIDES)){
-    const S=SIDES[side], v=pairShare(side), d=pairD1(side);
+    const S=SIDES[side], v=pairShare(side), d=MARKETS.some(m=>!m.closed&&m.d1!=null)?pairD1(side):null;
     const ms=MARKETS.filter(m=>m.side===side&&!m.closed).sort((a,b)=>b.yes-a.yes);
     const rows=ms.map(m=>`<tr>
       <td title="${esc(m.label)}"><a href="${safeUrl("https://polymarket.com/event/"+m.slug)}" target="_blank" rel="noopener">${esc(m.label)}</a></td>
@@ -203,7 +197,7 @@ function renderCards(){
         <span class="nm" style="color:${S.color}">${S.name}</span>
         <span class="tk">${S.tick} · INDEX</span>
       </div>
-      <div class="bigpx" style="color:${S.color}">${v.toFixed(3)}</div>
+      <div class="bigpx" style="color:${S.color}">${(100*v).toFixed(1)}%</div>
       <span class="lbl">Pair share · bull + bear = 1</span>
       <div class="chg24">${chgHtml(d)} <span class="lbl" style="display:inline;margin-left:6px">24h</span></div>
       <div class="thesis">“${S.thesis}”</div>
@@ -230,46 +224,29 @@ function sparkFail(){
   }
 }
 async function fetchSparks(){
-  const hist={};
-  await Promise.all(MARKETS.filter(m=>m.tok&&!m.closed).map(async m=>{
-    try{
-      const r=await fetch(`${CLOB}/prices-history?market=${m.tok}&interval=1w&fidelity=60`);
-      if(!r.ok) return;
-      const j=await r.json();
-      if(j.history&&j.history.length>3) hist[m.id]=j.history;
-    }catch(e){}
-  }));
-  // the sparkline is the pair share over time, so both sides must resample over the
-  // SAME window: each bucket is bull/(bull+bear) of the two equal-weight raw means —
-  // OMEN.pairShareSeries, shared with the landing page's hero sparks
-  const idsBy={};
-  for(const s of Object.keys(SIDES)) idsBy[s]=MARKETS.filter(m=>m.side===s&&hist[m.id]).map(m=>m.id);
-  const r=OMEN.pairShareSeries(hist,idsBy,60);
-  if(!r){ sparkFail(); return; }
+  const r=await fetch("summary.json");
+  const points=(await r.json()).week;
+  if(points.some(v=>v==null)){ sparkFail(); return; }
+  const share={bull:points,bear:points.map(x=>1-x)};
   for(const s of Object.keys(SIDES)){
     const el=document.getElementById("sp7-"+s); if(!el) continue;
-    el.innerHTML=sparkSvg(r.share[s],300,52,SIDES[s].mark,true,{minSpan:.02});
+    el.innerHTML=sparkSvg(share[s],300,52,SIDES[s].mark,true,{minSpan:.02});
   }
 }
 
 /* ================= live layer ================= */
 async function goLive(){
   try{
-    const qs=MARKETS.map(m=>"id="+m.id).join("&");
-    const res=await fetch(`${GAMMA}/markets?${qs}&limit=${MARKETS.length}`);
-    if(!res.ok) throw new Error("gamma "+res.status);
-    const arr=await res.json(); const byId={};
-    for(const m of arr) byId[String(m.id)]=m;
-    for(const m of MARKETS){
-      const g=byId[m.id];
-      if(!g){ m.closed=true; continue; }   // delisted: out of the pair, not in it at a baked price
-      m.closed=OMEN.isClosed(g);
-      m.endDate=g.endDate||null;
-      if(!m.closed){
-        m.yes=OMEN.outcomeYes(g);
-        m.d1=g.oneDayPriceChange??m.d1;
-        m.tok=OMEN.jsonList(g.clobTokenIds)[0]||null;
-      }
+    const md=await (await fetch("market-data.json")).json();
+    MARKETS=OMEN.constituentsAt(CONST_DOC,md.updated.slice(0,10)).filter(c=>c.side==="bull"||c.side==="bear").map(c=>{
+      const q=md.poly.quotes?.[c.id],yes=md.poly.price[c.id];
+      return {...c,ht:c.htype,yes,d1:q?.d1??null,endDate:q?.end||null,closed:yes==null};
+    });
+    const noteEl=document.querySelector(".pnote");
+    if(noteEl) noteEl.append(" As of "+md.updated+(Date.now()-Date.parse(md.updated)>2700000?" · delayed.":"."));
+    if(!MARKETS.some(m=>m.yes>0)||md.reading?.verdict==="insufficient"||OMEN.rollState(MARKETS,CONST_DOC.roll_floor).rolling.length){
+      $("cards").textContent="Too few active markets to judge direction.";
+      return;
     }
     const cov=OMEN.coverageSummary(MARKETS,{horizonDays:CONST_DOC.horizon_days});
     document.querySelectorAll(".nconst").forEach(el=>el.textContent=String(cov.live));
@@ -277,12 +254,10 @@ async function goLive(){
     if(note&&cov.cliff&&cov.cliffDays!=null&&cov.cliffDays<=120) note.insertAdjacentHTML("beforeend",
       ` <b>${cov.cliffCount} of ${cov.live} live markets resolve on ${cov.cliff} (${cov.cliffDays} days)</b>: the next vintage and the roll rule are in <code>constituents.js</code>.`);
     renderTicker(); renderCards();
-    fetchSparks();
-  }catch(e){ /* baked snapshot stays */ }
+    fetchSparks().catch(sparkFail);
+  }catch(e){ $("cards").textContent="Reading unavailable"; }
 }
 
-document.querySelectorAll(".nconst").forEach(el=>el.textContent=String(MARKETS.length));
-renderTicker(); renderCards();
 goLive();
 </script>
 <script src="omen-nav.js" defer></script>

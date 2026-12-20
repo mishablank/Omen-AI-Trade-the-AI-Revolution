@@ -254,6 +254,40 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;position:relative;z-
   .fgrid a,.fgrid span{font-size:13px;margin-bottom:14px}
   .fbase{flex-direction:column;gap:8px;font-size:10.5px;padding-top:22px}
 }
+.hero{padding:48px 0 36px}
+[hidden]{display:none!important}
+.hero .sub{margin-bottom:14px}
+.hero .sub:empty{display:none}
+.hero .ctas{margin-top:22px;margin-bottom:16px}
+.edition,.brief a{color:var(--accT)}
+.edition{font-size:14px}
+.readnote{font-size:14px;line-height:1.5;margin-top:16px;color:var(--mut)}
+#balance,#doubt{color:var(--ink)}
+#coverage,#stamp{line-height:1.6}
+.brief{padding-bottom:52px;overflow-wrap:anywhere}
+.brief p{color:var(--mut);font-size:15px;line-height:1.65;margin:12px 0}
+.questions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:26px}
+.questions a{border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--panel)}
+.questions a:hover{border-color:var(--acc)}
+.questions b{display:block;font:600 23px/1.2 var(--serif);color:var(--ink);margin-bottom:15px}
+.questions span{font-size:15px;line-height:1.55}
+.brief details,.memory{border-top:1px solid var(--line);padding:24px 0;scroll-margin-top:80px}
+.brief summary{font:600 23px/1.35 var(--serif);cursor:pointer}
+.brief h3{margin-top:24px}
+#tapeCells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:clamp(2px,.35vw,5px);margin:20px 0}
+#tapeCells span{height:36px;border-radius:3px}
+.scroll{max-height:420px;overflow:auto}
+.brief table{width:100%;font-size:14px;border-collapse:collapse}
+.brief th,.brief td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.brief th{position:sticky;top:0;background:var(--panel)}
+#families>div{display:flex;align-items:center;gap:12px;max-width:520px;justify-content:space-between;line-height:2}
+#families meter{flex:1;min-width:0}
+#topics{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#topics label,select{border:1px solid var(--line2);padding:12px;border-radius:6px;color:var(--ink);background:var(--panel);cursor:pointer;font-size:14px}
+#topics input{margin-right:8px;accent-color:var(--acc)}
+.brief button{cursor:pointer;margin:8px 0}
+@media(max-width:760px){.questions{grid-template-columns:1fr;gap:12px}.hero{padding:24px 0}.hero .sub{line-height:1.5}.hgrid{gap:26px}.questions a{padding:18px}.brief summary{font-size:20px}.hero .btn{padding:12px 14px;font-size:13px}}
+.brief .matrix td,.brief .matrix th{white-space:normal;position:static}
 </style>
 </head>
 <body>
@@ -280,121 +314,76 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;position:relative;z-
 <header class="hero" id="top">
   <div class="wrap hgrid">
     <div>
-      <div class="kick">Today's verdict · Prediction-market read on the AI cycle</div>
-      <span class="vchip" id="vchip" style="color:var(--accT);border-color:var(--accD)">Constructive · hedged</span>
-      <h1 id="vhead">Still priced to run – with stress building underneath.</h1>
-      <p class="sub" id="vline">Bull share 69.8% says acceleration is still the base case, but the crash-pressure gauge says the wider market is paying up for protection.</p>
-      <div class="ctas">
-        <a class="btn" href="#why">Why this verdict →</a>
-        <a class="btn ghost" href="polymarket-ai-index.html">Launch the monitor</a>
-      </div>
-      <div class="livechip" id="livechip"><span class="dot"></span><span id="livetxt">SNAPSHOT · 2026-07-11</span></div>
+      <div class="kick" id="stamp">AI markets · Daily briefing</div>
+      <h1 id="headline" aria-live="polite">Loading the latest reading…</h1>
+      <p id="change" class="sub"></p>
+      <p id="doubt" class="sub"></p>
+      <p id="watch" class="sub"></p>
+      <div class="ctas"><a class="btn" href="#why">See the evidence</a><a class="btn ghost" href="#follow">Follow a topic</a></div>
+      <a class="edition" id="permanent" hidden>Link to this edition ↗</a>
+      <button class="btn" id="retry" hidden>Try again</button>
     </div>
-
-    <aside class="dialpanel rv in">
-      <div class="kick">Crash pressure · today</div>
-      <!-- The arc is banded at the actual regime thresholds (35 / 55) rather than swept by
-           a green→red gradient: the model is banded, and the only question the dial exists
-           to answer is how close the score sits to the next band edge. -->
-      <svg class="dial" id="dialSvg" viewBox="0 0 220 124" role="img" aria-label="Crash pressure dial">
-        <path d="M20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#1c1811" stroke-width="9"/>
-        <g id="dialScale"></g>
-        <path id="dialFill" d="M20 110 A 90 90 0 0 1 200 110" fill="none" stroke="var(--bull)" stroke-width="9" stroke-linecap="round"
-          stroke-dasharray="283" stroke-dashoffset="283" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1),stroke .4s"/>
-        <g id="dialGhost"></g>
+    <aside class="dialpanel">
+      <div class="kick">Market stress</div>
+      <svg class="dial" id="dialSvg" viewBox="0 0 220 124" role="img" aria-label="Waiting for stress score">
+        <path d="M20 110 A90 90 0 0 1 200 110" stroke="var(--line2)" fill="none" stroke-width="10"/>
+        <path id="dialFill" d="M20 110 A90 90 0 0 1 200 110" pathLength="100" stroke-dasharray="0 100" stroke="var(--acc)" fill="none" stroke-width="10"/>
       </svg>
       <div class="dialread">
-        <div class="n" id="dialNum">0<small>/100</small></div>
-        <div><span class="regime">Regime · Calm</span></div>
-        <div class="yest" id="dialYest" hidden></div>
+        <div class="n"><span id="score">…</span><small>/100</small></div>
+        <span id="regime" class="regime">Waiting for data</span>
       </div>
-      <div class="fams5" id="dialFams" hidden>
-        <span class="cap">Five signal families · 0–100 · marks at 35 / 55</span>
-        <div id="dialFamRows"></div>
-      </div>
-      <div class="minirows">
-        <div class="mini"><span class="nm" style="color:var(--bull)">BULL</span><span class="th" title="Up and to the right">Up and to the right</span><span class="spk" id="hspark-bull"></span><span class="px" id="hx-bull">$0.698</span><span class="chg up" id="hd-bull">+2.2¢</span></div>
-        <div class="mini"><span class="nm" style="color:var(--bear)">BEAR</span><span class="th" title="The music stops – or Washington stops it">The music stops – or Washington stops it</span><span class="spk" id="hspark-bear"></span><span class="px" id="hx-bear">$0.302</span><span class="chg down" id="hd-bear">−2.2¢</span></div>
-      </div>
+      <p class="readnote">Higher means more strain. This score does not estimate the chance of a crash.</p>
+      <p class="readnote" id="balance"></p>
+      <p class="readnote" id="coverage"></p>
     </aside>
   </div>
 </header>
-
-<!-- ============ why today ============ -->
-<section id="why">
-  <div class="wrap">
-    <div class="shead rv" style="margin-bottom:0">
-      <span class="kick">Why today</span>
-      <div class="reading-h">Today the AI trade reads <em id="regimeWord">Calm</em>.</div>
-    </div>
-
-    <div class="driver rv">
-      <div class="q">SOXX 25Δ risk reversal – 9.2 vol pts of downside skew</div>
-      <div class="meta">Highest-pressure family · <b>Options skew 32 / 100</b> · Puts over calls on the semis complex · As of 2026-07-10</div>
-    </div>
-
-    <!-- Both panels below are history: they render only once snapshots.csv arrives, and
-         stay hidden (file://, fetch failure) rather than showing empty frames. -->
-    <div class="tape rv" id="tapePanel" hidden>
-      <span class="cap">The verdict, day by day · <b id="tapeRange">–</b></span>
-      <div class="cells" id="tapeCells"></div>
-      <div class="tlegend" id="tapeLegend"></div>
-      <div class="foot" id="tapeFoot">One cell per day, colored by that day's verdict – reconstructed from the daily snapshot (bull share, gauge, crash basket) plus the bubble market's daily close.</div>
-    </div>
-
-    <div class="cyclemap rv" id="mapPanel" hidden>
-      <span class="cap">The cycle map · <b>direction × stress</b> · <span id="mapTrail">–</span></span>
-      <div class="mapwrap"><svg id="mapSvg" viewBox="0 0 640 400" role="img" aria-label="Cycle map: bull share versus crash pressure"></svg></div>
-      <div class="foot">Every day is a point in the verdict plane – <b>x</b> the crash-pressure gauge (band edges 35 / 55), <b>y</b> the Bull side's share of the pair (direction edges 45% / 55%). The five shaded regions are the five verdict states; the trail is where the trade has been, the bright point is today.</div>
-    </div>
-
-    <div class="matrix rv">
+<main class="wrap brief">
+  <div class="questions">
+    <a href="polymarket-ai-index/markets#p-equity"><b>How are chip stocks doing?</b><span id="chips">See the semiconductor fund →</span></a>
+    <a href="ai-capex.html#funding"><b>Can the builders pay for the boom?</b><span id="cash">Compare spending with operating cash →</span></a>
+    <a href="ai-capex.html#tape"><b>Are businesses paying for AI?</b><span id="use">See the adoption data →</span></a>
+  </div>
+  <details id="why">
+    <summary>What supports this call?</summary>
+    <p id="rule"></p><div id="families"></div><p id="method"></p><p id="quality"></p>
+    <div class="matrix">
       <span class="cap">The verdict rule · <b>direction × stress</b> · today's cell is highlighted</span>
       <table>
         <tr><th>Direction ↓ · Stress →</th><th>Calm</th><th>Elevated</th><th>Stressed</th></tr>
         <tr><th>Bullish · bull share ≥ 55%</th><td id="mx-bull-calm">Risk-on</td><td id="mx-bull-elevated">Constructive · hedged</td><td id="mx-bull-stressed">Caution</td></tr>
-        <tr><th>Mixed · 45–55%</th><td id="mx-mixed-calm">No edge</td><td id="mx-mixed-elevated">No edge</td><td id="mx-mixed-stressed">Caution</td></tr>
-        <tr><th>Bearish · bull share &lt; 45%</th><td id="mx-bear-calm">Risk-off</td><td id="mx-bear-elevated">Risk-off</td><td id="mx-bear-stressed">Risk-off</td></tr>
+        <tr><th>Mixed · between</th><td id="mx-mixed-calm">No edge</td><td id="mx-mixed-elevated">No edge</td><td id="mx-mixed-stressed">Caution</td></tr>
+        <tr><th>Bearish · bull share ≤ 45%</th><td id="mx-bear-calm">Risk-off</td><td id="mx-bear-elevated">Risk-off</td><td id="mx-bear-stressed">Risk-off</td></tr>
       </table>
-      <div class="foot">Direction is the Bull side's share of the pair (BULL + BEAR = 1), read from <span class="nconst">20</span> live Polymarket AI markets. Stress is the crash-pressure regime – five signal families scored 0–100 against fixed calm→stress ranges (Elevated ≥ 35, Stressed ≥ 55, with single-market trips capped at Elevated). Thresholds and caveats: <a href="methodology.html#verdict" style="color:var(--accT)">methodology</a>.</div>
     </div>
+    <p><a id="sources" href="market-data.json">Source links, input dates and coverage ↗</a></p>
+    <p id="handover"></p><p id="variants"></p><p id="pressure"></p>
+    <p><a href="methodology.html#verdict">Read the rules →</a> · <a href="polymarket-ai-index/prediction-markets#p-constituents">Explore the questions →</a></p>
+  </details>
+  <div class="memory">
+    <div class="kick">Last 30 days · UTC</div>
+    <div id="tapeCells" role="img" aria-label="Waiting for readings"></div>
+    <p id="range"></p>
+    <p>Green means bullish, red means bearish, gold means caution and grey means mixed. Outlines indicate insufficient coverage. A blank marks a missing day.</p>
   </div>
-</section>
-
-<!-- ============ explore ============ -->
-<section id="explore">
-  <div class="wrap">
-    <div class="shead rv">
-      <span class="kick">Under the verdict</span>
-      <h2>Three layers, one click each.</h2>
-      <p>The landing page carries the conclusion. The inputs – <span class="nconst">twenty</span> prediction markets, five signal families, and the math connecting them – each get their own page.</p>
-    </div>
-    <div class="steps rv">
-      <a class="step" href="indexes.html">
-        <span class="rom">i.</span>
-        <h3>The Indexes</h3>
-        <div class="live"><span style="color:var(--bull)">BULL <span id="ex-bull">$0.698</span></span> &nbsp;·&nbsp; <span style="color:var(--bear)">BEAR <span id="ex-bear">$0.302</span></span> <span class="lab">· PAIR = 1</span></div>
-        <p><span class="nconst">Twenty</span> Polymarket markets sorted into the two stories the market tells about AI – full panels with constituents, prices, and 7-day history.</p>
-        <span class="go">See the indexes →</span>
-      </a>
-      <a class="step" href="gauge.html">
-        <span class="rom">ii.</span>
-        <h3>The Gauge</h3>
-        <div class="live"><span id="ex-gauge" style="color:var(--accT)">23.6/100</span> <span class="lab">· REGIME</span> <span id="ex-regime" style="color:var(--bull)">CALM</span></div>
-        <p>Five signal families – prediction markets, options skew, credit, volatility, equity drawdown – scored 0–100 against fixed calm→stress ranges.</p>
-        <span class="go">Read the gauge →</span>
-      </a>
-      <a class="step" href="methodology.html">
-        <span class="rom">iii.</span>
-        <h3>Methodology</h3>
-        <div class="live"><span class="lab">CURATION · PRICING · THE VERDICT RULE · HONESTY</span></div>
-        <p>How the indexes are priced, how the gauge is scored, how the verdict matrix maps them – and the honesty section on what none of it can prove.</p>
-        <span class="go">Read the methodology →</span>
-      </a>
-    </div>
+  <details id="history"><summary>Full daily record and basket comparison</summary><div id="historyBody"></div></details>
+  <details id="record"><summary>How often did warnings hold up?</summary>
+    <p>Each run of consecutive stressed days counts once. A day counts as stressed if any published reading reached that band. We start from the first such reading and check whether SPY closed at least 5% below its starting close in the next 20 trading sessions. The comparison uses every eligible starting session, including quiet days.</p>
+    <p>Overlapping windows are related. The 95% Wilson interval is approximate. A warning can be early, wrong or still awaiting a result.</p>
+    <div id="recordBody"></div>
+  </details>
+  <div class="memory" id="follow">
+    <div class="kick">Follow your interests</div>
+    <p>Choose topics to compare with your last visit. Saved in this browser only.</p>
+    <p>Significant changes mean 5% for stocks and rentals, $0.10 per dollar of cash for spending, or two percentage points for shares and odds. Changes accumulate since your last notification.</p>
+    <div id="topics"></div>
+    <p id="returning"></p>
+    <label>Updates <select id="frequency"><option value="off">On this page only</option><option value="move">Significant changes</option><option value="day">Daily digest</option><option value="week">Weekly digest</option></select></label>
+    <button id="notify" class="btn ghost">Save preference</button>
+    <p id="permission" role="status">Notifications work while this page is open and visible. We check for a new edition every five minutes.</p>
   </div>
-</section>
-
+</main>
 <footer>
   <div class="wrap">
     <div class="fgrid">
@@ -437,33 +426,6 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;position:relative;z-
 <script src="constituents.js"></script>
 <script>
 "use strict";
-/* Old deep links (#indexes, #gauge, #method) now live on their own pages. */
-{
-  const MOVED={"#indexes":"indexes.html","#gauge":"gauge.html","#method":"methodology.html","#reading":"gauge.html"};
-  if(MOVED[location.hash]) location.replace(MOVED[location.hash]);
-}
-
-/* ================= constituents (constituents.js) + baked price snapshot (2026-07-11) ================= */
-// Membership comes from constituents.js – the one list every page and the fetcher read,
-// in dated vintages – so this page cannot say "twenty" while the basket holds seventeen.
-// BAKED is only the pre-fetch render: a member with no baked price starts closed and
-// joins the pair when Gamma answers; a baked market Gamma no longer returns is closed too
-// (it used to stay in the mean at a months-old price).
-const CONST_DOC=window.OMEN_CONSTITUENTS;
-const BAKED={"676829":[0.92,0.02],"653788":[0.075,null],"676837":[0.63,null],"1087074":[0.17,null],"656312":[0.185,-0.05],"656313":[0.105,null],"2413330":[0.625,null],"2109881":[0.8,null],"676804":[0.33,0.025],"2487206":[0.815,0.065],"2255930":[0.255,null],"691340":[0.1595,0.007],"676827":[0.0615,null],"676846":[0.044,0.0025],"2787889":[0.3,0.07],"2787891":[0.22,null],"2787890":[0.255,0.04],"2698575":[0.11,-0.01],"676842":[0.21,null],"2839991":[0.375,-0.19]};
-const MARKETS=OMEN.constituentsAt(CONST_DOC).filter(c=>c.side==="bull"||c.side==="bear").map(c=>{ const b=BAKED[c.id];
-  return {id:c.id,side:c.side,theme:c.theme,ht:c.htype,label:c.label,slug:c.slug,yes:b?b[0]:0,d1:b?b[1]:null,closed:!b}; });
-const BUBBLE_ID=OMEN.bubbleIdAt(CONST_DOC)||"691340";
-let POLY_LIVE=false;   // set once Gamma has answered; the roll rule only reads live counts
-let GAUGE = 23.6;
-// family labels only – the full per-family breakdown lives on gauge.html
-const FAM_LABELS={pred:"Prediction markets",opt:"Options skew",credit:"Credit",vol:"Volatility complex",equity:"Equity drawdown"};
-const GAMMA="https://gamma-api.polymarket.com";
-const {$,esc,safeUrl}=OMEN;
-
-/* ================= index math ================= */
-const {indexOf,d1Of,pairShare,pairD1}=OMEN.indexMath(()=>MARKETS);
-
 /* ================= verdict ================= */
 // The one synthesis this page exists for: direction (pair share) × stress (regime)
 // → one of five states. Deterministic and published – the matrix in #why renders
@@ -486,7 +448,7 @@ const VERDICTS={
     h:"Markets price the break.",
     line:(b,g,r)=>`Bull share ${(b*100).toFixed(1)}% – the bear side of the pair is in control, with crash pressure at ${g.toFixed(1)}/100 (${r}).`},
 };
-// Direction bands (bullish ≥ .55, bearish < .45, mixed between) and the cell rule live
+// Direction bands (bullish ≥ .55, bearish ≤ .45, mixed between) and the cell rule live
 // in omen-common.js since 2026-10-28 – trades.html applies the same matrix, so the
 // rule is written once. The labels above are this page's; the thresholds are shared.
 const dirOf=OMEN.dirOf, verdictOf=OMEN.verdictOf;
@@ -496,374 +458,174 @@ const dirOf=OMEN.dirOf, verdictOf=OMEN.verdictOf;
 const regimeOf=OMEN.regimeOf;
 
 /* ================= render ================= */
-function chgTxt(v){ return (v>=0?"+":"−")+Math.abs(v).toFixed(1)+"¢"; }
-function renderHero(){
-  for(const side of ["bull","bear"]){
-    const px="$"+pairShare(side).toFixed(3);
-    const d=pairD1(side), dTxt=chgTxt(d), dCls=d>=0?"up":"down";
-    $("hx-"+side).textContent=px;
-    const el=$("hd-"+side); el.textContent=dTxt; el.className="chg "+dCls;
-    $("ex-"+side).textContent=px;
-  }
-}
-function bubblePct(){
-  const bm=MARKETS.find(m=>m.id===BUBBLE_ID);
-  return (bm&&!bm.closed?bm.yes:0)*100;
-}
-function rollNow(){ return POLY_LIVE?OMEN.rollState(MARKETS,CONST_DOC.roll_floor):{floor:CONST_DOC.roll_floor,live:{},rolling:[]}; }
-function renderVerdict(){
-  const b=pairShare("bull");
-  const regime=regimeOf(GAUGE,indexOf("bear","mkt"),bubblePct());
-  const roll=rollNow(), rolling=roll.rolling.length>0;
-  const key=verdictOf(b,regime,rolling);
-  const V=VERDICTS[key], R=REGIME_META[regime];
-  const chip=$("vchip"); chip.textContent=V.label+(rolling?" · basket rolling":""); chip.style.color=V.color; chip.style.borderColor=V.border;
-  $("vhead").textContent=rolling?"The basket is rolling – no direction read until the next vintage is priced.":V.h;
-  $("vline").textContent=rolling
-    ?`Only ${roll.rolling.map(s=>`${roll.live[s]} live ${s.toUpperCase()} market${roll.live[s]===1?"":"s"}`).join(" and ")} against a floor of ${roll.floor}: one or two markets' noise is not an index, so direction is switched off. Crash pressure still reads ${GAUGE.toFixed(1)}/100 (${R.word}).`
-    :V.line(b,GAUGE,R.word);
-  const rw=$("regimeWord"); rw.textContent=R.word; rw.style.color=R.color;
-  document.querySelectorAll(".regime").forEach(c=>{ c.textContent="Regime · "+R.word; c.style.borderColor=R.border; c.style.color=R.color; });
-  $("ex-gauge").textContent=GAUGE.toFixed(1)+"/100";
-  const xr=$("ex-regime"); xr.textContent=R.word.toUpperCase(); xr.style.color=R.border;
-  // matrix highlight
-  document.querySelectorAll(".matrix td").forEach(td=>td.classList.remove("on"));
-  const cell=$("mx-"+dirOf(b)+"-"+regime); if(cell) cell.classList.add("on");
-  return regime;
-}
-function renderDriver(regime,score,at,fam){
-  const q=document.querySelector(".driver .q"), meta=document.querySelector(".driver .meta");
-  if(!q||!meta) return;
-  const crashLevel=indexOf("bear","mkt"), bubble=bubblePct();
-  const trips=[];
-  if(bubble>=15) trips.push(`AI bubble-burst market at ${bubble.toFixed(1)}% – single-market signal (≥15% = Elevated; a lone market can't reach Stressed)`);
-  if(crashLevel>=25) trips.push(`Crash markets at ${crashLevel.toFixed(1)} (≥25 = Elevated)`);
-  if(score>=35) trips.push(`Blended gauge at ${score.toFixed(0)} (≥35 = Elevated)`);
-  if(regime!=="calm"&&trips.length){
-    q.textContent=trips[0];
-    meta.innerHTML=`REGIME DRIVER · <b>BLENDED GAUGE ${score.toFixed(1)} / 100${score<35?" – STILL IN THE CALM BAND, SINGLE-SIGNAL TRIP":""}</b> · AS OF ${esc(at)}`;
-  }else if(fam){
-    const top=Object.entries(fam).filter(([,v])=>v!=null).sort((a,b)=>b[1]-a[1])[0];
-    if(top){ q.textContent=`${FAM_LABELS[top[0]]||top[0]} at ${top[1].toFixed(0)} / 100 – the hottest of the five families`;
-      meta.innerHTML=`HIGHEST-PRESSURE FAMILY · <b>${(FAM_LABELS[top[0]]||top[0]).toUpperCase()}</b> · FULL BREAKDOWN ON <a href="gauge.html" style="color:var(--accT)">THE GAUGE</a> · AS OF ${esc(at)}`; }
-  }else{
-    q.textContent="All five signal families are inside their calm bands";
-    meta.innerHTML=`REGIME · <b>CALM</b> · FULL BREAKDOWN ON <a href="gauge.html" style="color:var(--accT)">THE GAUGE</a>`;
-  }
+function chgTxt(v){ return (v>=0?"+":"−")+Math.abs(v).toFixed(2); }
+const {$,esc,label}=OMEN;
+const fmt=x=>x==null?"unavailable":(x*100).toFixed(1)+"%";
+const requested=new URLSearchParams(location.search).get("edition");
+const names={credit:"Credit markets",pred:"Bubble market",equity:"Stock declines",opt:"Option prices",vol:"Volatility"};
+const topicNames={NVDA:"Nvidia",SOXX:"Chip stocks",GPU:"H100 hourly rental",Spending:"Spending per dollar",Adoption:"Business adoption",China:"Chinese models on OpenRouter",OpenAI:"OpenAI IPO odds",Anthropic:"Anthropic index inclusion odds"};
+let reading,historyPromise;
+function show(s){
+  const g=s.gauge,f=s.flips[0],a=s.funding||{};
+  const active=Object.values(g.fam).filter(x=>x!=null).length;
+  const stale=Date.now()-Date.parse(s.at)>2700000;
+  $("stamp").textContent=(requested?"Saved edition":s.bootstrap?"Reconstructed":stale?"Delayed":"AI markets")+" · "+s.at.slice(0,16).replace("T"," ")+" UTC"+(s.bootstrap&&stale?" · delayed":"");
+  $("headline").textContent="AI market stress is "+g.regime+" at "+g.score.toFixed(1)+" out of 100.";
+  $("change").textContent=(s.delta!=null?(s.delta===0?"No change":(s.delta>0?"Up ":"Down ")+Math.abs(s.delta).toFixed(1)+" points")+" across "+s.common+" comparable inputs since yesterday. ":s.previous!=null?"Yesterday’s score was "+s.previous+". We can’t compare individual inputs yet. ":"No previous close is available. ")+(s.top.length?"Highest readings come from "+s.top.map(x=>names[x].toLowerCase()).join(" and ")+".":"");
+  $("doubt").textContent=label(s.verdict)+(s.share==null?"":". Bull share is "+fmt(s.share)+".")+(f?" Leave out “"+f.question+"” and it becomes "+fmt(f.share)+" ("+label(f.verdict)+").":s.missing.includes("pred")?" The bubble market is missing.":"");
+  $("watch").textContent=g.regime==="stressed"?"Watch for stress below 55 and the financial distress basket below 40.":g.regime==="elevated"?"Watch for stress at 55 or the financial distress basket at 40. Either signals high stress.":"Watch for stress at 35, the financial distress basket at 25 or bubble odds at 15%.";
+  $("score").textContent=g.score.toFixed(1);
+  $("regime").textContent=g.regime;
+  $("dialSvg").setAttribute("aria-label","Market stress "+g.score+" out of 100, "+g.regime);
+  $("dialFill").setAttribute("stroke-dasharray",g.score+" 100");
+  $("dialFill").setAttribute("stroke",g.regime==="stressed"?"var(--crashT)":g.regime==="calm"?"var(--bullT)":"var(--acc)");
+  $("balance").textContent=s.share==null?label(s.verdict):"Balance of opinion · "+fmt(s.share)+" Bull / "+fmt(1-s.share)+" Bear";
+  $("coverage").textContent=active+" of 5 inputs available"+(s.missing.length?" · "+s.missing.map(x=>names[x].toLowerCase()).join(", ")+" missing":"")+(s.closed?" · markets closed":"");
+  $("sources").href=s.bootstrap?"market-data.json":"/editions/"+s.id+".json";
+  $("permanent").hidden=!!s.bootstrap;
+  $("permanent").href=requested?"/":"?edition="+s.id;
+  if(requested) $("permanent").textContent="Return to the latest edition →";
+  $("chips").textContent=s.chip?.change==null?"Five-session comparison unavailable.":"SOXX "+(s.chip.change>=0?"rose ":"fell ")+Math.abs(s.chip.change)+"% in five sessions through "+s.chip.day+".";
+  $("cash").textContent=a.ratio==null||!a.firms?.length?"Waiting for comparable accounts.":a.firms.length+" firms spent $"+a.ratio.toFixed(2)+" per $1 generated in "+a.period+(a.prior!=null?", versus $"+a.prior.toFixed(2)+" a year earlier.":".")+" Company-wide figures.";
+  $("use").textContent=s.adoption?s.adoption[0]+"% of businesses in Ramp’s sample paid for AI in "+s.adoption[1]+".":"Adoption data unavailable.";
+  document.querySelectorAll(".matrix .on").forEach(el=>el.classList.remove("on"));
+  if(s.share!=null) $("mx-"+dirOf(s.share)+"-"+g.regime)?.classList.add("on");
+  $("rule").textContent="Rule "+s.version+" · "+s.counts.bull+" Bull and "+s.counts.bear+" Bear questions priced out of "+OMEN.constituentsAt(window.OMEN_CONSTITUENTS,s.at.slice(0,10)).filter(m=>["bull","bear"].includes(m.side)).length+" configured. Each side needs "+s.floor+".";
+  $("families").innerHTML=Object.entries(g.fam).map(([k,v])=>'<div><span>'+esc(names[k])+'</span><meter min="0" max="100" value="'+(v??0)+'" '+(v==null?'hidden':'')+'></meter><b>'+(v==null?"Missing":v.toFixed(1))+'</b></div>').join("");
+  $("method").textContent="Each available input contributes "+(100/active).toFixed(1)+"% of stress. Bull share of 45% or less is bearish. At 55% or more it is bullish. Between them, opinion is split.";
+  const cadence=s.cadence||{};
+  $("quality").textContent=(cadence.count>1?"Last "+cadence.count+" readings within four weeks · median gap "+cadence.median+" min · 95th percentile "+cadence.p95+" min. ":"")+(s.oldest?"Oldest included observation "+s.oldest+". ":"")+(s.oldestQuote?"Oldest market quote "+s.oldestQuote+". ":"")+Object.entries(s.issues).map(([k,v])=>k+" "+v).join(" · ");
+  $("pressure").textContent="Average YES prices · Technology "+fmt(s.themes.tech)+" · Capital markets "+fmt(s.themes.capital)+" · Financial distress "+fmt(s.themes.mkt)+" · Policy restrictions "+fmt(s.themes.gov)+".";
+  $("variants").textContent="Sensitivity checks · "+s.flipCount+" single-question removals change the verdict. Giving each theme equal weight yields "+fmt(s.alternatives.theme)+" Bull. Counting related questions together yields "+fmt(s.alternatives.group)+".";
+  $("handover").textContent=(s.cliff?.date?s.cliff.count+" markets expire on "+s.cliff.date+". ":"")+(s.handover?"Outgoing basket "+fmt(s.handover.outgoing.share)+" Bull. Incoming basket "+fmt(s.handover.incoming.share)+" Bull.":"");
+  const colors={riskon:"#7cc4a0",constructive:"#59987b",riskoff:"#df7765",caution:"#e3a63c",mixed:"#8a8883"};
+  const description=row=>row[0]+" · "+(row[2]?label(row[2])+" · "+row[1]+(row[4]?" · reconstructed":""):"no observation");
+  $("tapeCells").innerHTML=s.series.map(row=>'<span title="'+esc(description(row))+'" style="background:'+(colors[row[2]]||"transparent")+';border:'+(row[2]==="insufficient"?"1px solid #aaa":"none")+'"></span>').join("");
+  $("tapeCells").setAttribute("aria-label",s.series.map(description).join(". "));
+  $("range").textContent=s.series[0][0]+" to "+s.at.slice(0,10)+" · Last day provisional · "+s.series.filter(r=>r[4]).length+" reconstructed.";
+  $("retry").hidden=true;
+  if(!requested) updateTopics(s,stale);
+  reading=s;
+  performance.mark("omen-verdict");
 }
 
-/* ================= dial ================= */
-// Geometry: semicircle centered (110,110), r 90 — score 0 at (20,110), 100 at (200,110).
-function dialPt(score,r){ const a=Math.PI*score/100; return [110-r*Math.cos(a), 110-r*Math.sin(a)]; }
-function dialArc(s0,s1,r){
-  const [x0,y0]=dialPt(s0,r),[x1,y1]=dialPt(s1,r);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+function editionLink(day,r){
+  return !r.at||r.reconstructed?esc(day):'<a href="?edition='+encodeURIComponent(r.at.replace(/[-:]/g,""))+'">'+esc(day)+'</a>';
 }
-// The three regime bands the score is read against, in wash + solid form. Elevated is
-// amber here (the band vocabulary the monitor's charts use), not REGIME_META's blue:
-// the blue styles the *word* Elevated site-wide; the amber styles the 35–55 band.
-const BANDS=[
-  {hi:OMEN.REGIME.GAUGE_ELEVATED, wash:"rgba(121,201,154,.30)", solid:"var(--bull)"},
-  {hi:OMEN.REGIME.GAUGE_STRESSED, wash:"rgba(227,166,60,.30)",  solid:"var(--acc)"},
-  {hi:100,                        wash:"rgba(226,104,90,.30)",  solid:"var(--crash)"},
-];
-const bandOf=(score)=>BANDS.find(b=>score<b.hi)||BANDS[BANDS.length-1];
-function drawDialScale(){
-  const g=$("dialScale"); if(!g) return;
-  let h="", lo=0;
-  for(const b of BANDS){ h+=`<path d="${dialArc(lo,b.hi,90)}" fill="none" stroke="${b.wash}" stroke-width="9"/>`; lo=b.hi; }
-  // threshold ticks + numbers at the band edges — the dial's whole job is showing how
-  // close today sits to one of these
-  for(const s of [OMEN.REGIME.GAUGE_ELEVATED,OMEN.REGIME.GAUGE_STRESSED]){
-    const [x1,y1]=dialPt(s,98),[x2,y2]=dialPt(s,82),[lx,ly]=dialPt(s,107);
-    h+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(236,231,219,.35)" stroke-width="1.2"/>`;
-    h+=`<text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--dim)" font-family="var(--mono)">${s}</text>`;
+function renderHistory(h){
+  const days=Object.keys(h.days).sort();
+  const rows=[];
+  const chain=[];
+  for(let t=Date.parse(days[0]);t<=Date.parse(days.at(-1));t+=86400000){
+    const day=new Date(t).toISOString().slice(0,10),r=h.days[day];
+    chain.push(r?.chain);
+    rows.push('<tr><td>'+editionLink(day,r||{})+'</td><td>'+(r?esc(label(r.verdict))+(r.reconstructed?" *":""):"Gap")+'</td><td>'+(r?.score??"–")+'</td><td>'+fmt(r?.share)+'</td><td>'+fmt(r?.chain)+'</td></tr>');
   }
-  h+=`<text x="20" y="123" text-anchor="middle" font-size="8.5" fill="var(--dim)" font-family="var(--mono)">0</text>`;
-  h+=`<text x="200" y="123" text-anchor="middle" font-size="8.5" fill="var(--dim)" font-family="var(--mono)">100</text>`;
-  g.innerHTML=h;
+  const path=chain.map((v,i)=>v==null?"":(chain[i-1]==null?"M":"L")+i+" "+(100-100*v)).join(" ");
+  $("historyBody").innerHTML='<p>Chain-linked Bull share · Common questions across changes in membership. The daily verdict uses raw share. An asterisk marks a reconstruction. The last observation before midnight UTC closes the day.</p><svg role="img" aria-label="Chain-linked share, zero to 100 percent. Daily values follow." viewBox="0 0 '+chain.length+' 100" preserveAspectRatio="none" width="100%" height="115"><path d="'+path+'" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="scroll" tabindex="0"><table><thead><tr><th>Date</th><th>Verdict</th><th>Stress</th><th>Raw Bull</th><th>Chain</th></tr></thead><tbody>'+rows.reverse().join("")+'</tbody></table></div>';
 }
-// Yesterday's close as a ghost tick across the arc — the reference point that turns
-// "21.1" into "21.1 and falling".
-function drawDialGhost(score,dateLabel){
-  const g=$("dialGhost"); if(!g||score==null) return;
-  const [x1,y1]=dialPt(score,99),[x2,y2]=dialPt(score,81);
-  g.innerHTML=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" opacity=".5"><title>Yesterday · ${score.toFixed(1)}/100</title></line>`;
-  const cap=$("dialYest");
-  if(cap){ cap.hidden=false; cap.textContent=`Yesterday${dateLabel?" · "+dateLabel:""} · ${score.toFixed(1)}/100`; }
-}
-let dialSeq=0; // a newer setDial call cancels any counter animation still running
-function setDial(score,animateFrom){
-  const seq=++dialSeq;
-  const fill=$("dialFill");
-  if(fill){
-    fill.style.strokeDashoffset=(283*(1-score/100)).toFixed(1);
-    fill.setAttribute("stroke",bandOf(score).solid);
-  }
-  const svg=$("dialSvg");
-  if(svg) svg.setAttribute("aria-label",`Crash pressure ${score.toFixed(1)} of 100 — calm below 35, elevated from 35, stressed from 55`);
-  const el=$("dialNum"); if(!el) return;
-  if(animateFrom==null){ el.innerHTML=score.toFixed(1)+"<small>/100</small>"; return; }
-  const t0=performance.now();
-  (function tick(t){
-    if(seq!==dialSeq) return;
-    const k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3);
-    el.innerHTML=(animateFrom+(score-animateFrom)*e).toFixed(1)+"<small>/100</small>";
-    if(k<1) requestAnimationFrame(tick);
-  })(t0);
-}
-// Five micro-bars under the dial: the gauge's provenance at a glance, colored by the
-// same band the family's own score sits in. Full breakdown stays on gauge.html.
-function renderDialFams(fam){
-  const host=$("dialFamRows"), box=$("dialFams");
-  if(!host||!box||!fam) return;
-  const thr=(s)=>`<span class="thr" style="left:${s}%"></span>`;
-  let h="";
-  for(const k of ["pred","opt","credit","vol","equity"]){
-    const v=fam[k]; if(v==null) continue;
-    h+=`<div class="f5"><span class="k">${FAM_LABELS[k]||k}</span><span class="track">${thr(OMEN.REGIME.GAUGE_ELEVATED)+thr(OMEN.REGIME.GAUGE_STRESSED)}<i style="width:${Math.max(0,Math.min(100,v))}%;background:${bandOf(v).solid}"></i></span><span class="v">${v.toFixed(0)}</span></div>`;
-  }
-  if(h){ host.innerHTML=h; box.hidden=false; }
-}
-
-/* ================= history (snapshots.csv + CLOB) ================= */
-// The daily record behind the tape, the cycle map and the ghost needle. snapshots.csv is
-// appended by the data cron and served live from R2; the bubble market's daily closes come
-// from the CLOB so historical regimes can honor the single-market Elevated trip. Both are
-// best-effort: the panels stay hidden rather than rendering empty frames.
-const CLOB="https://clob.polymarket.com";
-const VERDICT_INK={riskon:"#79c99a",constructive:"#e3a63c",mixed:"#8fa8d8",caution:"#e08a4f",riskoff:"#e2685a"};
-const VERDICT_WASH={riskon:"rgba(121,201,154,.09)",constructive:"rgba(227,166,60,.09)",mixed:"rgba(143,168,216,.07)",caution:"rgba(224,138,79,.10)",riskoff:"rgba(226,104,90,.10)"};
-let HIST=null, BUBBLE_BY_DATE=null;
-
-// A snapshot row's regime, by the same rule as today's: blended gauge, crash basket,
-// bubble market. Rows predating the bubble history default that term to 0, which can
-// only miss a single-market Elevated trip — never invent one.
-function histRegime(row){
-  const bubble=BUBBLE_BY_DATE?(BUBBLE_BY_DATE[row.date]??0)*100:0;
-  return regimeOf(row.gauge??0,row.crash,bubble);
-}
-function todayUTC(){ return new Date().toISOString().slice(0,10); }
-// The tape and map end on live numbers: today's CSV row (if the cron already wrote one)
-// is replaced by the live read so the last cell always agrees with the hero.
-function histDays(){
-  if(!HIST||!HIST.length) return null;
-  const rows=HIST.filter(r=>r.date!==todayUTC()).map(r=>({...r,regime:histRegime(r)}));
-  rows.push({date:todayUTC(),share:pairShare("bull"),gauge:GAUGE,crash:indexOf("bear","mkt"),
-             regime:regimeOf(GAUGE,indexOf("bear","mkt"),bubblePct()),live:true,rolling:rollNow().rolling.length>0});
-  for(const r of rows) r.verdict=verdictOf(r.share,r.regime,r.rolling);
-  return rows;
-}
-
-function renderTape(days){
-  const panel=$("tapePanel"); if(!panel) return;
-  const cells=days.map(d=>{
-    const V=VERDICTS[d.verdict], R=REGIME_META[d.regime];
-    const tip=`${d.date}${d.live?" · live":""} · ${V.label} · bull share ${(d.share*100).toFixed(1)}% · gauge ${d.gauge==null?"–":d.gauge.toFixed(1)} (${R.word})`;
-    return `<span class="${d.live?"today":""}" style="background:${VERDICT_INK[d.verdict]}" title="${esc(tip)}"></span>`;
+function renderRecord(h){
+  $("recordBody").innerHTML=["recorded","research"].map(key=>{
+    const r=h.record[key];
+    const title=key==="recorded"?"Published calls":"Reconstructed history";
+    return "<h3>"+title+"</h3><p>"+r.warnings+" warnings · "+r.hits+" hits · "+r.false+" false alarms · "+r.pending+" unscored. "+(r.interval?"Hit rate interval "+r.interval.join(" to ")+"%. ":"")+"Baseline "+r.baseline_hits+" of "+r.baseline_n+" sessions. Missed "+r.missed+" of "+r.events+" decline episodes.</p>"+r.episodes.map(e=>"<p>"+editionLink(e.start,e)+" to "+e.end+" · "+(e.drawdown==null?"Unscored":e.drawdown.toFixed(1)+"%")+"</p>").join("");
   }).join("");
-  $("tapeCells").innerHTML=cells;
-  // the per-cell titles are mouse-only; the container carries the read-out a screen
-  // reader gets, composed from the same data so it cannot go stale
-  const today=days[days.length-1];
-  $("tapeCells").setAttribute("role","img");
-  $("tapeCells").setAttribute("aria-label",
-    `Verdict tape, one cell per day, ${days[0].date} to today: ${VERDICTS[today.verdict].label}`
-    +(today.gauge!=null?`, gauge ${today.gauge.toFixed(1)} of 100`:"")+".");
-  $("tapeRange").textContent=`${days[0].date} → today`;
-  const seen=[...new Set(days.map(d=>d.verdict))];
-  $("tapeLegend").innerHTML=["riskon","constructive","mixed","caution","riskoff"]
-    .filter(k=>seen.includes(k))
-    .map(k=>`<span><i style="background:${VERDICT_INK[k]}"></i>${VERDICTS[k].label}</span>`).join("");
-  panel.hidden=false;
 }
-
-/* ================= cycle map ================= */
-// The verdict matrix as a phase diagram: x the crash-pressure gauge, y the Bull share,
-// the five verdict states as shaded regions, and the last weeks as a trail ending on
-// today's live point. The table below it stays the published rule; this is the same rule
-// with time on it.
-function renderCycleMap(days){
-  const panel=$("mapPanel"), svg=$("mapSvg"); if(!panel||!svg) return;
-  const W=640,H=400,mL=56,mR=16,mT=30,mB=42,iw=W-mL-mR,ih=H-mT-mB;
-  const E=OMEN.REGIME.GAUGE_ELEVATED, S=OMEN.REGIME.GAUGE_STRESSED;
-  const pts=days.filter(d=>d.gauge!=null);
-  if(pts.length<2) return;
-  const gMax=Math.max(...pts.map(d=>d.gauge)), xHi=Math.max(70,Math.ceil((gMax+8)/10)*10);
-  const shMin=Math.min(...pts.map(d=>d.share)), shMax=Math.max(...pts.map(d=>d.share));
-  const yLo=Math.max(0,Math.min(.40,shMin-.05)), yHi=Math.min(1,Math.max(.62,shMax+.05));
-  const x=g=>mL+g/xHi*iw, y=s=>mT+ih-(s-yLo)/(yHi-yLo)*ih;
-  // region grid: 3 stress bands × 3 direction bands → the five verdict states
-  const cols=[[0,E,"calm"],[E,S,"elevated"],[S,xHi,"stressed"]];
-  const rows=[[.55,yHi,.7],[.45,.55,.5],[yLo,.45,.3]]; // [loShare, hiShare, representative share]
-  let g="";
-  for(const [g0,g1,reg] of cols) for(const [s0,s1,rep] of rows){
-    const v=verdictOf(rep,reg);
-    g+=`<rect x="${x(g0)}" y="${y(s1)}" width="${x(g1)-x(g0)}" height="${y(s0)-y(s1)}" fill="${VERDICT_WASH[v]}"/>`;
-  }
-  // region labels, one per verdict state — the bullish row's labels hug the top edge and
-  // Risk-off hugs the bottom so the middle of the plane stays clear for the trail
-  const label=(gm,py,key)=>`<text x="${x(gm)}" y="${py.toFixed(1)}" text-anchor="middle" font-size="10" letter-spacing="1.5" font-weight="700" fill="${VERDICT_INK[key]}" opacity=".75">${VERDICTS[key].label.toUpperCase()}</text>`;
-  g+=label(E/2,mT+17,"riskon");
-  g+=label((E+S)/2,mT+17,"constructive");
-  g+=label((S+xHi)/2,mT+17,"caution");
-  g+=label(S/2,y(.5)+3.5,"mixed");
-  if(yLo<.43) g+=label(xHi/2,y(yLo)-9,"riskoff");
-  // band edges
-  for(const gv of [E,S]) g+=`<line x1="${x(gv)}" y1="${mT}" x2="${x(gv)}" y2="${mT+ih}" stroke="var(--line2)" stroke-dasharray="3,4"/>`;
-  for(const sv of [.45,.55]) if(sv>yLo&&sv<yHi) g+=`<line x1="${mL}" y1="${y(sv)}" x2="${W-mR}" y2="${y(sv)}" stroke="var(--line2)" stroke-dasharray="3,4"/>`;
-  // axes
-  g+=`<line x1="${mL}" y1="${mT+ih}" x2="${W-mR}" y2="${mT+ih}" stroke="var(--line2)"/>`;
-  for(const tv of [0,E,S,xHi]) g+=`<text x="${x(tv)}" y="${mT+ih+16}" text-anchor="middle" font-size="10" fill="var(--dim)" font-family="var(--mono)">${tv}</text>`;
-  g+=`<text x="${mL+iw/2}" y="${H-6}" text-anchor="middle" font-size="9.5" letter-spacing="2" fill="var(--dim)">CRASH PRESSURE · THE GAUGE →</text>`;
-  const yTicks=[.45,.55]; if(yLo<=.40) yTicks.unshift(Math.ceil(yLo*20)/20); if(yHi>=.62) yTicks.push(Math.floor(yHi*20)/20);
-  for(const tv of yTicks) g+=`<text x="${mL-8}" y="${y(tv)+3.5}" text-anchor="end" font-size="10" fill="var(--dim)" font-family="var(--mono)">${(tv*100).toFixed(0)}%</text>`;
-  g+=`<text x="${mL}" y="${mT-12}" font-size="9.5" letter-spacing="2" fill="var(--dim)">BULL SHARE ↑</text>`;
-  // trail: oldest→today, dots fading in, today as a pulsing point in its verdict color
-  const clampY=s=>Math.max(yLo,Math.min(yHi,s));
-  const path=pts.map((d,i)=>`${i?"L":"M"}${x(d.gauge).toFixed(1)},${y(clampY(d.share)).toFixed(1)}`).join("");
-  g+=`<path d="${path}" fill="none" stroke="rgba(236,231,219,.32)" stroke-width="1.5" stroke-linejoin="round"/>`;
-  pts.forEach((d,i)=>{
-    if(d.live) return;
-    const op=.25+.55*(i/Math.max(1,pts.length-1));
-    g+=`<circle cx="${x(d.gauge)}" cy="${y(clampY(d.share))}" r="2.4" fill="var(--ink)" opacity="${op.toFixed(2)}"><title>${esc(`${d.date} · bull share ${(d.share*100).toFixed(1)}% · gauge ${d.gauge.toFixed(1)} · ${VERDICTS[d.verdict].label}`)}</title></circle>`;
-  });
-  const first=pts[0];
-  g+=`<text x="${x(first.gauge)+6}" y="${y(clampY(first.share))-6}" font-size="9" fill="var(--dim)" font-family="var(--mono)">${first.date.slice(5)}</text>`;
-  const now=pts[pts.length-1];
-  if(now.live){
-    const nx=x(now.gauge), ny=y(clampY(now.share)), c=VERDICT_INK[now.verdict];
-    const side=now.gauge>xHi/2?-1:1;
-    g+=`<circle class="halo" cx="${nx}" cy="${ny}" r="11" fill="${c}" opacity=".3"/>`;
-    g+=`<circle cx="${nx}" cy="${ny}" r="5" fill="${c}" stroke="var(--bg)" stroke-width="2"><title>${esc(`Today · bull share ${(now.share*100).toFixed(1)}% · gauge ${now.gauge.toFixed(1)} · ${VERDICTS[now.verdict].label}`)}</title></circle>`;
-    g+=`<text x="${nx+side*16}" y="${ny+3.5}" text-anchor="${side>0?"start":"end"}" font-size="10" font-weight="700" letter-spacing="1.5" fill="${c}">TODAY</text>`;
-  }
-  svg.innerHTML=g;
-  svg.setAttribute("aria-label",`Cycle map: today bull share ${(now.share*100).toFixed(1)} percent, crash pressure ${now.gauge.toFixed(1)} of 100 — ${VERDICTS[now.verdict].label}`);
-  $("mapTrail").textContent=`${pts.length-1}-day trail`;
-  panel.hidden=false;
-}
-
-function renderHistoryViz(){
-  const days=histDays(); if(!days||days.length<3) return;
-  renderTape(days);
-  renderCycleMap(days);
-  // yesterday = the last snapshot row that isn't today's live point
-  const prev=days[days.length-2];
-  if(prev&&prev.gauge!=null) drawDialGhost(prev.gauge,prev.date.slice(5));
-}
-
-async function loadHistory(bubbleTok){
-  const [snapRes,clobRes]=await Promise.all([
-    fetch("snapshots.csv",{cache:"no-store"}).catch(()=>null),
-    bubbleTok?fetch(`${CLOB}/prices-history?market=${bubbleTok}&interval=max&fidelity=1440`).catch(()=>null):Promise.resolve(null),
-  ]);
-  if(snapRes&&snapRes.ok){ try{ HIST=OMEN.parseSnapshots(await snapRes.text()); }catch(e){} }
-  if(clobRes&&clobRes.ok){
+for(const key of ["history","record"]){
+  $(key).ontoggle=async()=>{
+    if(!$(key).open) return;
     try{
-      const j=await clobRes.json();
-      if(j.history&&j.history.length){
-        BUBBLE_BY_DATE={};
-        for(const pt of j.history) BUBBLE_BY_DATE[new Date(pt.t*1000).toISOString().slice(0,10)]=pt.p;
-      }
-    }catch(e){}
-  }
-  if(HIST) renderHistoryViz();
-}
-
-/* ================= hero sparklines ================= */
-// The 7-day pair-share shape next to each price — same construction as indexes.html:
-// every constituent resampled onto shared buckets, each side priced as its share of the
-// pair. The 2¢ domain floor keeps a quiet week from rendering as a mountain range.
-async function fetchHeroSparks(){
-  const hist={};
-  await Promise.all(MARKETS.filter(m=>m.tok&&!m.closed).map(async m=>{
-    try{
-      const r=await fetch(`${CLOB}/prices-history?market=${m.tok}&interval=1w&fidelity=60`);
-      if(!r.ok) return;
-      const j=await r.json();
-      if(j.history&&j.history.length>3) hist[m.id]=j.history;
-    }catch(e){}
-  }));
-  const sideIds={
-    bull:MARKETS.filter(m=>m.side==="bull"&&hist[m.id]).map(m=>m.id),
-    bear:MARKETS.filter(m=>m.side==="bear"&&hist[m.id]).map(m=>m.id),
+      historyPromise??=fetch("/history.json").then(r=>r.json());
+      (key==="history"?renderHistory:renderRecord)(await historyPromise);
+    }catch{ historyPromise=null; $(key+"Body").textContent="History unavailable. Reopen to retry."; }
   };
-  const r=OMEN.pairShareSeries(hist,sideIds,60); if(!r) return;
-  const color={bull:"#79c99a",bear:"#e2685a"};
-  for(const s of ["bull","bear"]){
-    const el=$("hspark-"+s); if(!el) continue;
-    el.innerHTML=OMEN.sparkSvg(r.share[s],148,40,color[s],false,{minSpan:.02});
+}
+
+const prefsKey="omen-follows-1";
+let prefs={topics:[],frequency:"off"};
+try{ Object.assign(prefs,JSON.parse(localStorage.getItem(prefsKey))); }catch{}
+const lastVisit=prefs.last;
+function save(){
+  try{localStorage.setItem(prefsKey,JSON.stringify(prefs));}
+  catch{$("permission").textContent="Browser storage unavailable. Changes last for this visit only.";}
+}
+$("follow").hidden=!!requested;
+$("frequency").value=prefs.frequency;
+$("topics").innerHTML=Object.entries(topicNames).map(([k,title])=>'<label><input type="checkbox" value="'+k+'" '+(prefs.topics.includes(k)?"checked":"")+'>'+title+'</label>').join("");
+$("topics").onchange=()=>{
+  prefs.topics=[...$("topics").querySelectorAll(":checked")].map(x=>x.value);
+  save();
+  if(reading){ prefs.base=reading; updateTopics(reading,true); }
+};
+$("notify").onclick=async()=>{
+  const freq=$("frequency").value;
+  if(freq!=="off"){
+    if(!prefs.topics.length){$("permission").textContent="Choose at least one topic first.";return;}
+    if(!("Notification" in window)||await Notification.requestPermission()!=="granted"){
+      $("permission").textContent="Notifications unavailable. Your topics still appear here.";return;
+    }
+  }
+  prefs.frequency=freq;
+  prefs.sent=Date.now();
+  prefs.base=reading;
+  save();
+  $("permission").textContent=freq==="off"?"Notifications off.":"Updates enabled while this page is open and visible.";
+};
+function changes(s,old,major){
+  return prefs.topics.flatMap(k=>{
+    const now=s.topics[k],before=old?.topics[k];
+    if(!now||!before) return major?[]:[topicNames[k]+" "+(now?now[0]+" ("+now[1]+")":"unavailable")];
+    const delta=now[0]-before[0];
+    const limit=["NVDA","GPU","SOXX"].includes(k)?Math.abs(before[0])*.05:(k==="Spending" ? 0.1 : 2);
+    if(major && (!delta||Math.abs(delta)<limit)) return [];
+    return [topicNames[k]+" "+now[0]+" ("+chgTxt(delta)+")"];
+  });
+}
+function updateTopics(s,stale){
+  $("returning").textContent=prefs.topics.length?((lastVisit?"Since "+lastVisit.at.slice(0,16).replace("T"," ")+" UTC · ":"")+changes(s,lastVisit,false).join(" · ")):"";
+  const freq=prefs.frequency,now=Date.now();
+  if(!stale && !document.hidden && freq!=="off" && "Notification" in window && Notification.permission==="granted" && prefs.base?.id!==s.id){
+    const body=changes(s,prefs.base,freq==="move");
+    if(body.length && (freq==="move"||now-prefs.sent>=(freq==="week"?7:1)*86400000)){
+      try{
+        const n=new Notification("OMEN · "+label(s.verdict),{body:body.join(" · "),tag:"omen-digest"});
+        n.onclick=()=>location.assign("/?edition="+s.id);
+        prefs.sent=now;
+        prefs.base=s;
+      }catch{ $("permission").textContent="This browser cannot display desktop alerts."; }
+    }
+  }
+  prefs.last={at:s.at,topics:s.topics};
+  save();
+}
+async function refresh(){
+  try{
+    if(requested&&!/^\d{8}T\d{6}Z$/.test(requested)) throw Error("Invalid edition");
+    const response=await fetch(requested?"/editions/"+requested+".json":"/summary.json");
+    if(!response.ok) throw Error("No edition");
+    const s=await response.json();
+    if(!s.gauge||!s.version||requested&&s.id!==requested) throw Error("Incomplete reading");
+    if(reading?.at>s.at) throw Error("Older edition");
+    if(reading?.at!==s.at) historyPromise=null;
+    show(s);
+  }catch(e){
+    $("stamp").textContent=reading?"Update unavailable · Showing "+reading.at:"Data unavailable";
+    if(requested){ $("permanent").hidden=false; $("permanent").href="/"; $("permanent").textContent="Latest edition →"; }
+    if(!reading) $("headline").textContent=requested?"This edition is unavailable.":"The latest reading could not be loaded.";
+    $("retry").hidden=false;
   }
 }
-
-/* ================= live layer (Polymarket + fetcher data) ================= */
-function applyServerData(mkt){
-  const sg=mkt&&mkt.server_gauge;
-  if(!sg||sg.score==null) return;
-  GAUGE=sg.score;
-  setDial(GAUGE);
-  renderDialFams(sg.fam);
-  const regime=renderVerdict();
-  renderDriver(regime,GAUGE,(sg.at||mkt.updated||"").slice(0,10),sg.fam);
-  if(HIST) renderHistoryViz(); // re-anchor today's tape cell and map point to the fresher gauge
-}
-async function goLive(){
-  let bubbleTok=null;
-  try{
-    const qs=MARKETS.map(m=>"id="+m.id).join("&");
-    const [res,mktRes]=await Promise.all([
-      fetch(`${GAMMA}/markets?${qs}&limit=${MARKETS.length}`),
-      fetch("market-data.json",{cache:"no-store"}).catch(()=>null),
-    ]);
-    if(!res.ok) throw new Error("gamma "+res.status);
-    var mktData=null;
-    if(mktRes&&mktRes.ok){ try{ mktData=await mktRes.json(); }catch(e){} }
-    const arr=await res.json(); const byId={};
-    for(const m of arr) byId[String(m.id)]=m;
-    for(const m of MARKETS){
-      const g=byId[m.id];
-      // not returned = delisted (or a dead id): out of the pair, not in it at a baked price
-      if(!g){ m.closed=true; continue; }
-      m.closed=OMEN.isClosed(g);
-      m.endDate=g.endDate||null;
-      if(!m.closed){
-        m.yes=OMEN.outcomeYes(g);
-        m.d1=g.oneDayPriceChange??m.d1;
-        m.tok=OMEN.jsonList(g.clobTokenIds)[0]||null;
-        if(m.id===BUBBLE_ID) bubbleTok=m.tok;
-      }
-    }
-    POLY_LIVE=true;
-    renderHero(); renderVerdict();
-    // the chip states what the pair stands on: live count, and the expiry cliff once it is
-    // inside four months – the Jan-1 roll of a year-dated basket should never be a surprise
-    const cov=OMEN.coverageSummary(MARKETS,{horizonDays:CONST_DOC.horizon_days});
-    document.querySelectorAll(".nconst").forEach(el=>el.textContent=String(cov.live));
-    const chip=$("livechip"); chip.classList.add("on");
-    $("livetxt").textContent="LIVE · POLYMARKET GAMMA · "+new Date().toISOString().slice(0,16).replace("T"," ")+" UTC"
-      +" · "+cov.live+" OF "+cov.configured+" LIVE"
-      +(cov.cliff&&cov.cliffDays!=null&&cov.cliffDays<=120?" · "+cov.cliffCount+" EXPIRE "+cov.cliff:"");
-    try{ applyServerData(mktData); }catch(e){ /* baked gauge stays */ }
-    fetchHeroSparks();
-  }catch(e){ /* baked snapshot stays */ }
-  loadHistory(bubbleTok); // history panels render from the CSV even when Gamma is down
-}
-
-/* ================= reveal-on-scroll ================= */
+$("retry").onclick=refresh;
 function reveal(){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.12});
-  document.querySelectorAll(".rv:not(.in)").forEach(el=>io.observe(el));
+  if(["#why","#record","#history"].includes(location.hash)) $(location.hash.slice(1)).open=true;
 }
-
-drawDialScale();
-document.querySelectorAll(".nconst").forEach(el=>el.textContent=String(MARKETS.length));
-renderHero();
-const regime0=renderVerdict();
-renderDriver(regime0,GAUGE,"2026-07-11",null);
-setDial(GAUGE,0);
+window.addEventListener("hashchange",reveal);
 reveal();
-goLive();
+refresh();
+if(!requested){
+  setInterval(()=>{if(!document.hidden) refresh();},300000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});
+}
 </script>
 <script src="omen-nav.js" defer></script>
 </body>

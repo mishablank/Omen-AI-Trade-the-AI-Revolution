@@ -34,7 +34,14 @@ No third-party dependencies. Run it from the folder that serves the dashboard.
 import urllib.request, urllib.error, urllib.parse, json, datetime, re, sys, os, time, math, gzip
 import xml.etree.ElementTree as ET
 
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from threading import Lock, BoundedSemaphore
+from collections import defaultdict
+
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import reading
 OUT = os.path.join(HERE, "market-data.json")
 SNAP = os.path.join(HERE, "snapshots.csv")
 BUNDLE = os.path.join(HERE, "market-data.js")
@@ -239,7 +246,7 @@ def bubble_id_at(asof=None, doc=None):
 
 BEAR_SLEEVES = bear_sleeves_at()
 POLY_IDS = poly_ids_at()
-BUBBLE_ID = bubble_id_at() or "691340"
+BUBBLE_ID = bubble_id_at()
 
 
 def index_level(price, side):
@@ -271,6 +278,9 @@ RETRY_AFTER_CAP = 30.0    # never honour a Retry-After longer than this
 # the correct response to a broad outage anyway.
 RETRY_BUDGET = 60.0
 _retry_spent = 0.0
+_retry_lock = Lock()
+_hosts = defaultdict(lambda: BoundedSemaphore(3))
+_fast = False
 
 
 def retry_budget_left():
@@ -307,11 +317,13 @@ def get_bytes(url, timeout=25, headers=None, data=None, retries=RETRIES):
     Several hosts (api.nasdaq.com in particular) gzip by default, so the decode is done
     here once rather than in each caller.
     """
+    if _fast:
+        timeout, retries = min(timeout, 6), min(retries, 1)
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, headers=headers or UA,
                                      data=data.encode() if isinstance(data, str) else data)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with _hosts[urllib.parse.urlsplit(url).hostname], urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read()
                 if r.headers.get("Content-Encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
                     raw = gzip.decompress(raw)
@@ -320,10 +332,11 @@ def get_bytes(url, timeout=25, headers=None, data=None, retries=RETRIES):
             global _retry_spent
             if attempt == retries or not retryable(e):
                 raise
-            wait = min(retry_wait(e, attempt), retry_budget_left())
-            if wait <= 0:          # budget spent — treat as non-retryable from here on
-                raise
-            _retry_spent += wait
+            with _retry_lock:
+                wait = min(retry_wait(e, attempt), retry_budget_left(), 2 if _fast else RETRY_AFTER_CAP)
+                if wait <= 0:
+                    raise
+                _retry_spent += wait
             print(f"  retry {attempt + 1}/{retries} in {wait:.1f}s: {url.split('?')[0]} ({e})")
             time.sleep(wait)
 
@@ -848,7 +861,7 @@ def backlog():
             "asof": datetime.date.today().isoformat()}
 
 
-def sec_concept(cik, tags):
+def sec_concept(cik: str, tags: list, links: dict | None = None) -> dict:
     """Merge quarterly values across candidate tags (companies switch tags over time,
     e.g. AMZN moved capex to PaymentsToAcquireProductiveAssets in 2017)."""
     out = {}
@@ -858,7 +871,16 @@ def sec_concept(cik, tags):
                                headers=SEC_UA))
             entries = j.get("units", {}).get("USD", [])
             if entries:
-                out.update(quarterlize(entries))
+                quarters=quarterlize(entries)
+                out.update(quarters)
+                if links is not None:
+                    for e in entries:
+                        if not e.get("end") or not e.get("accn") or not e.get("start"): continue
+                        q=quarter_of(e["end"])
+                        if q in quarters:
+                            acc=e["accn"]
+                            links[q]={"end":e["end"],"filed":e.get("filed"),"accession":acc,
+                                "url":f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-','')}/{acc}-index.html"}
         except Exception:
             continue
     return out
@@ -868,9 +890,11 @@ def fundamentals():
     """Aggregate quarterly capex and operating cash flow across the AI-capex filers.
     Capex/OCF is the classic capex-bubble fundamental (dot-com telecoms ran >100%)."""
     per = {}
+    links={}
     for sym, cik in FUND_CIKS.items():
-        capex = sec_concept(cik, FUND_TAGS["capex"])
-        ocf = sec_concept(cik, FUND_TAGS["ocf"])
+        links[sym]={"capex":{},"ocf":{}}
+        capex = sec_concept(cik, FUND_TAGS["capex"], links[sym]["capex"])
+        ocf = sec_concept(cik, FUND_TAGS["ocf"], links[sym]["ocf"])
         dep = sec_concept(cik, FUND_TAGS["dep"])
         if capex:
             per[sym] = {"capex": capex, "ocf": ocf, "dep": dep}
@@ -880,10 +904,16 @@ def fundamentals():
         return None
     allq = sorted(set(q for v in per.values() for q in v["capex"]))[-10:]
     quarters, capex, ocf, dep, count = [], [], [], [], []
+    members={}
+    contributions={}
     for q in allq:
         syms = [s for s in per if q in per[s]["capex"]]
         if len(syms) < len(per) - 1:     # allow one laggard (off-cycle fiscal years)
             continue
+        members[q]=syms
+        contributions[q]={s:{"cost":round(per[s]["capex"][q]/1e9,2),
+            "cash":round(per[s]["ocf"][q]/1e9,2) if q in per[s]["ocf"] else None,
+            "sources":{k:links[s][k].get(q) for k in ("capex","ocf")}} for s in syms}
         quarters.append(q)
         capex.append(round(sum(per[s]["capex"][q] for s in syms) / 1e9, 2))
         o = [per[s]["ocf"].get(q) for s in syms if per[s]["ocf"].get(q) is not None]
@@ -897,6 +927,8 @@ def fundamentals():
         return None
     return {"names": list(per.keys()), "quarters": quarters, "capex_b": capex,
             "ocf_b": ocf, "dep_b": dep, "n_firms": count,
+            "members":members,"contributions":contributions,
+            "missing":{q:sorted(set(FUND_CIKS)-{s for s in members[q] if q in per[s]["ocf"]}) for q in quarters},
             "per_filer": filer_ttm(per),
             "asof": datetime.date.today().isoformat()}
 
@@ -1444,9 +1476,15 @@ def parse_form4_xml(xml_text):
     return sells, buys
 
 
-def edgar_insiders(days=90, per_ticker=15):
+def edgar_insiders(
+    days: int = 90, cache_path: Path = Path(HERE) / "filings.json"
+) -> dict:
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+
     try:
-        tickers = json.loads(get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA))
+        tickers = json.loads(
+            get("https://www.sec.gov/files/company_tickers.json", headers=SEC_UA)
+        )
     except Exception as e:
         print("edgar tickers: FAIL", e)
         return {}
@@ -1457,33 +1495,103 @@ def edgar_insiders(days=90, per_ticker=15):
         if sym not in cik:
             continue
         try:
-            sub = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik[sym]}.json", headers=SEC_UA))
+            sub = json.loads(
+                get(
+                    f"https://data.sec.gov/submissions/CIK{cik[sym]}.json",
+                    headers=SEC_UA,
+                )
+            )
             r = sub["filings"]["recent"]
-            accs = [(r["accessionNumber"][i], r["filingDate"][i])
-                    for i, f in enumerate(r["form"]) if f == "4" and r["filingDate"][i] >= cutoff][:per_ticker]
-            sells = buys = 0.0
-            n = 0
-            for acc, _date in accs:
+            accs = [
+                (r["accessionNumber"][i], r["filingDate"][i], f)
+                for i, f in enumerate(r["form"])
+                if f in ("4", "4/A") and r["filingDate"][i] >= cutoff
+            ]
+            missing = []
+            parsed = {}
+            for acc, filed, form in accs:
+                if acc in cache:
+                    parsed[acc] = cache[acc]
+                    continue
                 acc_nodash = acc.replace("-", "")
                 base = f"https://www.sec.gov/Archives/edgar/data/{int(cik[sym])}/{acc_nodash}"
                 try:
-                    idx = json.loads(get(f"{base}/index.json", headers=SEC_UA, timeout=15))
-                    xml_name = next((it["name"] for it in idx["directory"]["item"]
-                                     if it["name"].endswith(".xml") and not it["name"].startswith("primary_doc")), None) \
-                        or next((it["name"] for it in idx["directory"]["item"] if it["name"].endswith(".xml")), None)
+                    idx = json.loads(
+                        get(f"{base}/index.json", headers=SEC_UA, timeout=15)
+                    )
+                    xml_name = next(
+                        (
+                            it["name"]
+                            for it in idx["directory"]["item"]
+                            if it["name"].endswith(".xml")
+                            and not it["name"].startswith("primary_doc")
+                        ),
+                        None,
+                    ) or next(
+                        (
+                            it["name"]
+                            for it in idx["directory"]["item"]
+                            if it["name"].endswith(".xml")
+                        ),
+                        None,
+                    )
                     if not xml_name:
-                        continue
-                    s, b = parse_form4_xml(get(f"{base}/{xml_name}", headers=SEC_UA, timeout=15))
-                    sells += s; buys += b; n += 1
+                        raise ValueError("No Form 4 document")
+                    time.sleep(0.15)
+                    xml = get(f"{base}/{xml_name}", headers=SEC_UA, timeout=15)
+                    root = ET.fromstring(xml)
+                    if root.tag != "ownershipDocument":
+                        raise ValueError("Invalid ownership document")
+                    sells, buys = parse_form4_xml(xml)
+                    record = {
+                        "sells": sells,
+                        "buys": buys,
+                        "form": form,
+                        "date": filed,
+                        "owner": root.findtext(".//rptOwnerCik"),
+                        "period": root.findtext("periodOfReport"),
+                        "original": root.findtext("dateOfOriginalSubmission"),
+                        "url": f"{base}/{xml_name}",
+                    }
+                    parsed[acc] = cache[acc] = record
                 except Exception:
+                    missing.append(acc)
+                time.sleep(0.15)
+            entries = {a: v for a, v in parsed.items() if v["form"] == "4"}
+            unresolved = []
+            for a, v in sorted(parsed.items(), key=lambda pair: pair[1]["date"]):
+                if v["form"] != "4/A":
                     continue
-                time.sleep(0.15)  # stay well under SEC's 10 req/s
-            out[sym] = {"window_days": days, "n_filings": len(accs), "n_parsed": n,
-                        "sells_usd": round(sells), "buys_usd": round(buys),
-                        "net_usd": round(buys - sells)}
+                matches = [
+                    key
+                    for key, x in entries.items()
+                    if v["owner"]
+                    and v["period"]
+                    and (x["date"], x["owner"], x["period"])
+                    == (v["original"], v["owner"], v["period"])
+                ]
+                if len(matches) == 1 and v["sells"] + v["buys"] > 0:
+                    entries[matches[0]] = dict(v, date=v["original"])
+                else:
+                    unresolved.append(a)
+            sells = sum(v["sells"] for v in entries.values())
+            buys = sum(v["buys"] for v in entries.values())
+            out[sym] = {
+                "window_days": days,
+                "since": cutoff,
+                "n_filings": len(accs),
+                "n_parsed": len(entries),
+                "missing": missing,
+                "unresolved_amendments": unresolved,
+                "sources": [v["url"] for v in entries.values()],
+                "sells_usd": round(sells),
+                "buys_usd": round(buys),
+                "net_usd": round(buys - sells),
+            }
             print(f"insiders {sym}: {len(accs)} filings, net ${out[sym]['net_usd']:,}")
         except Exception as e:
             print(f"insiders {sym}: FAIL {e}")
+    reading.write(cache_path,{k:v for k,v in cache.items() if v["date"]>=cutoff})
     return out
 
 
@@ -1551,7 +1659,18 @@ def mean_or_none(vals):
     return sum(vals) / len(vals) if vals else None
 
 
-def poly_fetch(ids=None):
+def yes_quote(row: dict) -> float | None:
+    bid, ask = _fnum(row.get("bestBid")), _fnum(row.get("bestAsk"))
+    if bid is not None and ask is not None and 0 < bid <= ask < 1 and ask - bid <= 0.15:
+        return (bid + ask) / 2
+    try:
+        last = float(json.loads(row.get("outcomePrices") or "[]")[0])
+    except (ValueError, TypeError, IndexError, KeyError):
+        return None
+    return last if 0 <= last <= 1 else None
+
+
+def poly_fetch(ids=None, asof=None):
     """One Gamma read for the configured basket. Returns (price, rows): `price` is
     {id: YES} for the open markets – the map every gauge, snapshot and alert function
     consumes – and `rows` is {id: Gamma row} for everything Gamma returned, which the
@@ -1561,12 +1680,15 @@ def poly_fetch(ids=None):
     qs = "&".join("id=" + i for i in allids)
     arr = json.loads(get(f"https://gamma-api.polymarket.com/markets?{qs}&limit={len(allids)}"))
     rows, price = {}, {}
+    today = asof or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     for m in arr:
         mid = str(m["id"])
         rows[mid] = m
-        if m.get("closed") or m.get("active") is False:
+        if reading.qualify(m,today):
             continue
-        price[mid] = float(json.loads(m.get("outcomePrices") or '["0"]')[0])
+        value = yes_quote(m)
+        if value is not None and mid in allids:
+            price[mid] = value
     return price, rows
 
 
@@ -1585,7 +1707,7 @@ def poly_read(asof=None):
     indexes (run of 2026-10-29 08:4x UTC)."""
     pair = [i for v in POLY_IDS.values() for i in v]
     side = [m["id"] for s in SIDE_INDEXES for m in constituents_at(asof, s)]
-    price_all, rows = poly_fetch(pair + [i for i in side if i not in set(pair)])
+    price_all, rows = poly_fetch(pair + [i for i in side if i not in set(pair)], asof=asof)
     keep = set(pair)
     return {i: p for i, p in price_all.items() if i in keep}, price_all, rows
 
@@ -1613,6 +1735,8 @@ def build_coverage(rows, price, asof=None, doc=None, floor=None, horizon_days=No
         for m in members:
             g = rows.get(m["id"])
             status = "missing" if g is None else ("live" if m["id"] in price else "closed")
+            if status=="closed" and not g.get("closed"):
+                status=reading.qualify(g,today) or "invalid"
             end = ((g or {}).get("endDate") or "")[:10] or None
             days = None
             if end:
@@ -1781,7 +1905,7 @@ SNAP_HEADER = ["date", "bull", "bull_n", "bear", "bear_n", "crash", "crash_n", "
 
 def snapshot_row(price):
     """One snapshot row: Bear as the flat 9-market union, sleeves alongside it."""
-    row = {"date": datetime.date.today().isoformat()}
+    row = {"date": reading.iso()[:10]}
     for side, ids in POLY_IDS.items():
         lvl = index_level(price, side)
         row[side] = round(lvl, 2) if lvl is not None else ""
@@ -1819,6 +1943,8 @@ def append_snapshot(data=None, price=None):
             print("  snapshot skipped:", e)
             return
     row = snapshot_row(price)
+    if data and data.get("updated"):
+        row["date"]=data["updated"][:10]
     gauge = lead = conf = ""
     if data:
         g, fam = compute_gauge(data, price)
@@ -2022,8 +2148,8 @@ def check_alert(data, price=None):
         except Exception as e:
             print("alert skipped:", e)
             return
-    gauge, fam = compute_gauge(data, price)
-    regime = compute_regime(gauge, price)
+    sg=data["server_gauge"]
+    gauge,regime=sg["score"],sg["regime"]
     prev = {}
     if os.path.exists(ALERT_STATE):
         try:
@@ -2033,12 +2159,10 @@ def check_alert(data, price=None):
     rank = {"calm": 0, "elevated": 1, "stressed": 2}
     if rank[regime] > rank.get(prev.get("regime", "calm"), 0):
         gtxt = f"{gauge:.0f}" if gauge is not None else "?"
-        bubble = (price.get(BUBBLE_ID) or 0) * 100
-        lead, conf = gauge_groups(fam)
+        key=sg["at"].replace("-","").replace(":","")
         send_alert(f"AI Crash Monitor: regime -> {regime.upper()}",
-                   f"Gauge {gtxt}/100 (leading {lead and round(lead)} / confirming {conf and round(conf)}) "
-                   f"· bubble market {bubble:.1f}% · families: "
-                   + ", ".join(f"{k} {v:.0f}" for k, v in fam.items() if v is not None))
+                   f"Gauge {gtxt}/100 · {data['reading']['verdict']} · "
+                   f"https://aititsup.com/?edition={key}")
     # Basket coverage: alert when the warning set changes, not on every run that repeats
     # it - a cliff is a standing condition, and a 30-minute cron would otherwise page 48
     # times a day. Clearing (the set becomes empty) is not alerted; the next run's silence
@@ -2086,29 +2210,26 @@ def carry_sub(data, prev, section, key, e=None):
     return True
 
 
-def build():
-    prev = {}
-    if os.path.exists(OUT):
+def research(prev: dict) -> dict:
+    stamp=reading.iso()
+    data={"updated":stamp, "tail":{}, "equity":{}, "credit":{}, "fred":{}}
+    tasks = {("equity",s):(yahoo_series,s) for s in EQUITY+POWER_PROXY if s not in SKEW_SYMS+BENCH}
+    tasks.update({("credit",s):(yahoo_series,s) for s in CREDIT[2:]})
+    tasks.update({("fred",name):(fred_series,sid) for sid,name in FRED.items() if name not in ("HY_OAS","CCC_OAS")})
+    for (part,sym),result in parallel(tasks):
+        if not result:
+            carry_sub(data,prev,part,sym)
+        else:
+            data[part][sym]=fred_payload(result) if part=="fred" else result
+    for sym in SKEW_SYMS:
         try:
-            with open(OUT) as f:
-                prev = json.load(f)
-        except Exception:
-            prev = {}
-    now = datetime.datetime.now(datetime.timezone.utc)
-    data = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "updated_date": now.strftime("%Y-%m-%d"),
-            "basket": BASKET, "bench": "SPY",
-            "equity": {}, "vol": {}, "skew": {}, "term": {}, "tail": {}, "credit": {},
-            "fred": {}, "kalshi": {}, "kalshi_gpu": None, "manifold": [], "metaculus": None,
-            "fundamentals": None, "backlog": None, "macro": None, "issuance": None,
-            "insiders": {}, "gpu": None, "cot": None, "short_interest": None}
-
-    for sym in EQUITY + POWER_PROXY:
-        try:
-            data["equity"][sym] = yahoo_series(sym)
-            print(f"equity {sym}: {len(data['equity'][sym])} pts")
+            spot,far=nasdaq_options(sym,*TAIL_WINDOW)
+            tail=options_tail(sym,spot,far,prev.get("tail",{}).get(sym))
+            if not tail:
+                raise ValueError("no option tail")
+            data["tail"][sym]=tail
         except Exception as e:
-            carry_sub(data, prev, "equity", sym, e)
+            carry_sub(data,prev,"tail",sym,e)
 
     # market caps for the stack-comparison card (ETFs have no cap; skip the benchmarks)
     cap_syms = [s for s in EQUITY if s not in ("SOXX", "SPY")]
@@ -2121,67 +2242,6 @@ def build():
             print(f"caps missing: {missing}")
     except Exception as e:
         carry(data, prev, "caps", e)   # last good snapshot, original asof intact
-
-    for ysym, name in VOL.items():
-        try:
-            s = yahoo_series(ysym, "3mo")
-            data["vol"][name] = {"last": s[-1]["c"], "series": s}
-            print(f"vol {name}: {s[-1]['c']}")
-        except Exception as e:
-            carry_sub(data, prev, "vol", name, e)
-
-    for sym in SKEW_SYMS:
-        try:
-            # Two windows rather than one whole-chain download: the near expiries for
-            # skew/term, the ~1y ones for the tail. The tail window is fetched inside its
-            # own try so a LEAPS failure cannot take skew and term down with it.
-            spot, near = nasdaq_options(sym, *SKEW_WINDOW)
-            sk, term = skew_and_term(sym, spot, near)
-            try:
-                _, far = nasdaq_options(sym, *TAIL_WINDOW)
-                tail = options_tail(sym, spot, far, prev.get("tail", {}).get(sym))
-                if tail:
-                    data["tail"][sym] = tail
-                    trig = tail["levels"][-1]
-                    print(f"tail {sym}: P({trig['pct']}% @ {tail['dte']}d) = "
-                          f"{trig['p'] * 100:.1f}%" if trig["p"] is not None else f"tail {sym}: no quote at trigger")
-            except Exception as e:
-                carry_sub(data, prev, "tail", sym, e)
-            if sk:
-                hist = (prev.get("skew", {}).get(sym, {}) or {}).get("history", [])
-                hist = [h for h in hist if h["date"] != sk["date"]]
-                hist.append({"date": sk["date"], "rr": sk["rr"], "atm": sk["atm"]})
-                sk["history"] = hist[-120:]
-                data["skew"][sym] = sk
-                print(f"skew {sym}: RR={sk['rr']} (dte {sk['dte']})")
-            if term:
-                thist = (prev.get("term", {}).get(sym, {}) or {}).get("history", [])
-                thist = [h for h in thist if h["date"] != term["date"]]
-                thist.append({"date": term["date"], "ratio": term["ratio"]})
-                term["history"] = thist[-120:]
-                data["term"][sym] = term
-                print(f"term {sym}: {term['ratio']} ({term['front_dte']}d/{term['back_dte']}d)")
-        except Exception as e:
-            # the near-window download feeds skew and term; losing it loses the tail too,
-            # since the tail is priced off the same spot
-            print(f"skew {sym}: FAIL {e}")
-            for section in ("skew", "term", "tail"):
-                carry_sub(data, prev, section, sym)
-
-    for sym in CREDIT:
-        try:
-            data["credit"][sym] = yahoo_series(sym)
-            print(f"credit {sym}: {data['credit'][sym][-1]['c']}")
-        except Exception as e:
-            carry_sub(data, prev, "credit", sym, e)
-
-    for series_id, name in FRED.items():
-        try:
-            s = fred_series(series_id)
-            data["fred"][name] = {"last": s[-1]["c"], "last_date": s[-1]["d"], "series": s}
-            print(f"fred {name}: {s[-1]['c']} ({s[-1]['d']})")
-        except Exception as e:
-            carry_sub(data, prev, "fred", name, e)
 
     try:
         data["kalshi"] = kalshi()
@@ -2263,6 +2323,7 @@ def build():
 
     try:
         data["insiders"] = edgar_insiders()
+        data["missing_filings"]=sorted(set(INSIDER_TICKERS)-set(data["insiders"]))
     except Exception as e:
         carry(data, prev, "insiders", e)
 
@@ -2284,52 +2345,226 @@ def build():
     except Exception as e:
         carry(data, prev, "short_interest", e)
 
-    # Server-side gauge + regime, embedded so the landing page and the monitor can never
-    # disagree about the headline regime. This is also the run's single Polymarket read:
-    # it is returned to main() and threaded into the snapshot and the alert, so all three
-    # are computed from the same prices. Fetching it three times (as this used to) let the
-    # gauge in the JSON, the row in snapshots.csv and the regime an alert fires on each see
-    # a different tape.
-    price = None
-    try:
-        price, price_all, rows = poly_read()
-        # Basket coverage (the expiry watchdog) and the chain-linked pair levels ride the
-        # same read; coverage sees the side-indexes too, everything else the pair only. A warning here is also a GitHub Actions annotation, so a run that is
-        # green on every fetch still shows the basket thinning out on the run summary.
-        data["coverage"] = build_coverage(rows, price_all)
-        for w in data["coverage"]["warnings"]:
-            print(f"::warning title=OMEN basket coverage::{w}")
-        prev_poly = prev.get("poly") or {}
-        data["poly"] = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "price": price,
-                        "chain": chain_levels(prev_poly.get("chain"), prev_poly.get("price"), price)}
-        c = data["coverage"]
-        print("coverage: " + ", ".join(f"{k} {v['live']}/{v['configured']} live" for k, v in c["sides"].items())
-              + (f"; cliff {c['next_cliff']['date']} ({c['next_cliff']['count']} markets, "
-                 f"{c['next_cliff']['days_left']}d)" if c["next_cliff"] else "")
-              + f"; chain bull {data['poly']['chain'].get('bull')} bear {data['poly']['chain'].get('bear')}")
-        score, fam = compute_gauge(data, price)
-        lead, conf = gauge_groups(fam)
-        mkt_level = sleeve_level(price, "mkt")
-        data["server_gauge"] = {
-            "score": round(score, 1) if score is not None else None,
-            "lead": round(lead, 1) if lead is not None else None,
-            "conf": round(conf, 1) if conf is not None else None,
-            "fam": {k: (round(v, 1) if v is not None else None) for k, v in fam.items()},
-            "regime": compute_regime(score, price),
-            "bubble": price.get(BUBBLE_ID),
-            # gauge context: still the crash basket (= Bear's MKT sleeve), not the composite
-            "crash_level": round(mkt_level, 2) if mkt_level is not None else None,
-            "at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
-        print(f"server gauge: {data['server_gauge']['score']} ({data['server_gauge']['regime']}) "
-              f"lead {data['server_gauge']['lead']} conf {data['server_gauge']['conf']}")
-    except Exception as e:
-        carry(data, prev, "server_gauge", e)   # stale, but its own `at` stamp says so
-        carry(data, prev, "coverage", e)
-        carry(data, prev, "poly", e)
+    for key in ("gpu","fundamentals","cot","short_interest","insiders"):
+        if not data.get(key) and prev.get(key): data[key]=prev[key]
+    data["research_at"]=data.pop("updated")
+    reading.research_quality(data,prev,stamp)
+    return data
 
-    with open(OUT, "w") as f:
-        json.dump(data, f)
-    print("written:", OUT)
+
+def parallel(tasks: dict):
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        pending = {pool.submit(fn, *args): k for k, (fn, *args) in tasks.items()}
+        for future in as_completed(pending):
+            k = pending[future]
+            try:
+                value = future.result()
+            except Exception as error:
+                print(k, "unavailable", error)
+                value = None
+            yield k, value
+
+
+def fred_payload(s: list[dict]) -> dict:
+    return {"last": s[-1]["c"], "last_date": s[-1]["d"], "series": s}
+
+
+def near_options(sym: str) -> tuple:
+    return skew_and_term(sym, *nasdaq_options(sym, *SKEW_WINDOW))
+
+
+def merge_research(data: dict, extra: dict) -> None:
+    for name, meta in extra.get("research_quality", {}).items():
+        if meta["state"] == "expired":
+            data.pop(name, None)
+    for name, value in extra.items():
+        if name in ("equity", "credit", "fred"):
+            data.setdefault(name, {}).update(value)
+        elif name not in (
+            "updated",
+            "reading",
+            "server_gauge",
+            "poly",
+            "quality",
+            "coverage",
+        ):
+            data[name] = value
+
+
+def build(core: bool = False) -> tuple[dict, dict]:
+    global _fast, POLY_IDS, BEAR_SLEEVES, BUBBLE_ID
+    prev = json.loads(Path(OUT).read_text()) if Path(OUT).exists() else {}
+    stamp = reading.iso()
+    day = stamp[:10]
+    POLY_IDS, BEAR_SLEEVES, BUBBLE_ID = (
+        poly_ids_at(day),
+        bear_sleeves_at(day),
+        bubble_id_at(day),
+    )
+    data = {
+        **prev,
+        "updated": stamp,
+        "updated_date": day,
+        "basket": BASKET,
+        "bench": "SPY",
+        "quality": {},
+    }
+    data["research_quality"] = dict(prev.get("research_quality", {}))
+    for k in ("equity", "vol", "credit", "fred", "term", "skew"):
+        data[k] = dict(prev.get(k, {}))
+    if not core:
+        merge_research(data, research(prev))
+    tasks = {("equity", s): (yahoo_series, s) for s in SKEW_SYMS + BENCH}
+    tasks.update({("vol", k): (yahoo_series, s, "3mo") for s, k in VOL.items()})
+    tasks.update({("credit", s): (yahoo_series, s) for s in CREDIT[:2]})
+    tasks.update(
+        {
+            ("fred", k): (fred_series, s)
+            for s, k in FRED.items()
+            if k in ("HY_OAS", "CCC_OAS")
+        }
+    )
+    tasks.update({("skew", s): (near_options, s) for s in SKEW_SYMS})
+    tasks["poly", "gamma"] = (poly_read, day)
+    _fast = core
+    try:
+        results = dict(parallel(tasks))
+    finally:
+        _fast = False
+    poly = results.pop(("poly", "gamma"))
+    expected = {mid for side in POLY_IDS.values() for mid in side}
+    confirmed_closure = bool(poly and expected) and all(
+        mid in poly[2] and reading.qualify(poly[2][mid], day) in ("closed", "expired")
+        for mid in expected
+    )
+    if not poly or (not poly[0] and not confirmed_closure):
+        raise RuntimeError(
+            "No usable prediction-market quotes, preserving prior publication"
+        )
+    price, all_prices, rows = poly
+    for (part, sym), value in results.items():
+        if part == "skew":
+            sk, term = value or (None, None)
+            for kind, entry, keys in (
+                ("skew", sk, ("rr", "atm")),
+                ("term", term, ("ratio",)),
+            ):
+                if entry:
+                    hist = (prev.get(kind, {}).get(sym) or {}).get("history", [])
+                    entry["history"] = (
+                        [h for h in hist if h["date"] != entry["date"]]
+                        + [{k: entry[k] for k in ("date", *keys)}]
+                    )[-120:]
+                    data[kind][sym] = entry
+            value = sk
+        elif value:
+            if part == "vol":
+                value = {"last": value[-1]["c"], "series": value}
+            if part == "fred":
+                value = fred_payload(value)
+            data[part][sym] = value
+        key = f"{part}.{sym}"
+        meta = reading.source(part, sym, data[part].get(sym), stamp, prev, bool(value))
+        data["quality"][key] = meta
+        if meta["state"] in ("expired", "missing"):
+            data[part].pop(sym, None)
+            if part == "skew":
+                data["term"].pop(sym, None)
+    completed = reading.iso()
+    data["coverage"] = build_coverage(rows, all_prices, asof=day)
+    for warning in data["coverage"]["warnings"]:
+        print("::warning title=OMEN basket coverage::" + warning)
+    old = prev.get("poly") or {}
+    data["poly"] = {
+        "at": completed,
+        "price": price,
+        "all": all_prices,
+        "chain": chain_levels(old.get("chain"), old.get("price"), price),
+        "quotes": {
+            mid: reading.quote(row, all_prices[mid])
+            for mid, row in rows.items()
+            if mid in all_prices
+        },
+    }
+    score, fam = compute_gauge(data, price)
+    if score is None or sum(x is not None for x in fam.values()) < 2:
+        raise RuntimeError("Insufficient stress coverage, preserving prior publication")
+    lead, conf = gauge_groups(fam)
+    rnd = lambda v: round(v, 1) if v is not None else None
+    gauge = {
+        "score": rnd(score),
+        "lead": rnd(lead),
+        "conf": rnd(conf),
+        "fam": {k: rnd(v) for k, v in fam.items()},
+        "regime": compute_regime(rnd(score), price),
+        "bubble": price.get(BUBBLE_ID),
+        "crash_level": sleeve_level(price, "mkt"),
+        "at": completed,
+    }
+    data["server_gauge"] = gauge
+    result = reading.evaluate(constituents_at(day), price, gauge, ROLL_FLOOR)
+    result.update(
+        at=completed,
+        started=stamp,
+        cliff=data["coverage"]["next_cliff"],
+        scheduled=os.environ.get("OMEN_SCHEDULED") or stamp,
+    )
+    result["oldestQuote"] = min(
+        (
+            q["asof"]
+            for q in data["poly"]["quotes"].values()
+            if q["asof"] and q["id"] in price
+        ),
+        default=None,
+    )
+    result["reasons"] = [
+        key for key, value in fam.items() if value is not None and value >= 55
+    ]
+    result["regimeTriggers"] = [
+        name
+        for name, value, limit in (
+            ("stress", gauge["score"], 55 if gauge["regime"] == "stressed" else 35),
+            (
+                "distress",
+                gauge["crash_level"],
+                40 if gauge["regime"] == "stressed" else 25,
+            ),
+            ("bubble", gauge["bubble"], 0.15),
+        )
+        if value is not None and value >= limit
+    ]
+    result["rolling"] = [k for k, n in result["counts"].items() if n < ROLL_FLOOR]
+    data["poly"]["excluded"] = {
+        mid: reading.qualify(row, day) or "invalid"
+        for mid, row in rows.items()
+        if mid not in all_prices
+    }
+    if "2026-12-24" <= day < "2027-01-01":
+        result["handover"] = {}
+        for label, vintage in (("outgoing", "2026-12-23"), ("incoming", "2027-01-01")):
+            members = constituents_at(vintage)
+            stress = dict(gauge)
+            crash = [
+                price[m["id"]]
+                for m in members
+                if m.get("theme") == "mkt" and m["id"] in price
+            ]
+            level = 100 * sum(crash) / len(crash) if crash else 0
+            stress["regime"] = (
+                "stressed"
+                if stress["score"] >= 55 or level >= 40
+                else "elevated"
+                if stress["score"] >= 35 or level >= 25
+                else "calm"
+            )
+            test = reading.evaluate(members, price, stress, ROLL_FLOOR)
+            result["handover"][label] = {
+                k: test[k] for k in ("counts", "share", "verdict")
+            }
+    reading.research_quality(data, prev, completed)
+    data["reading"] = result
+    data["updated"] = completed
+    reading.write(Path(OUT), data)
     return data, price
 
 
@@ -2362,13 +2597,17 @@ def main():
     while True:
         reset_retry_budget()
         try:
-            data, price = build()
+            data, price = build(core="--core" in args)
             if do_snap:
                 append_snapshot(data, price)
             if do_alert:
                 check_alert(data, price)
         except Exception as e:
+            if not watch:
+                raise
             print("build error:", e)
+            time.sleep(watch)
+            continue
         write_bundle()
         if not watch:
             break

@@ -24,6 +24,8 @@ spec = importlib.util.spec_from_file_location("umd", HERE / "update-market-data.
 umd = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(umd)
 
+umd.BEAR_SLEEVES = umd.bear_sleeves_at("2026-07-11")
+umd.BUBBLE_ID = umd.bubble_id_at("2026-07-11")
 FIX = json.loads((HERE / "fixtures" / "gauge-parity.json").read_text())
 
 TOL = 1e-9

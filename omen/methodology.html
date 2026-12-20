@@ -185,12 +185,15 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
       <table>
         <tr><th>Direction ↓ · Stress →</th><th>Calm</th><th>Elevated</th><th>Stressed</th></tr>
         <tr><th>Bullish · bull share ≥ 55%</th><td>Risk-on</td><td>Constructive · hedged</td><td>Caution</td></tr>
-        <tr><th>Mixed · 45–55%</th><td>No edge</td><td>No edge</td><td>Caution</td></tr>
-        <tr><th>Bearish · bull share &lt; 45%</th><td>Risk-off</td><td>Risk-off</td><td>Risk-off</td></tr>
+        <tr><th>Mixed · above 45% and below 55%</th><td>No edge</td><td>No edge</td><td>Caution</td></tr>
+        <tr><th>Bearish · bull share ≤ 45%</th><td>Risk-off</td><td>Risk-off</td><td>Risk-off</td></tr>
       </table>
       <div class="foot">
         <b>Direction</b> – the Bull index's share of the pair (BULL + BEAR = 1), an equal-weight mean of raw YES midpoints across the live constituents.<br>
         <b>Stress</b> – the crash-pressure regime: Stressed at blended gauge ≥ 55 or crash basket ≥ 40; Elevated at gauge ≥ 35, crash basket ≥ 25, or bubble-burst ≥ 15% (a single market can raise Elevated but never trips Stressed on its own).<br>
+        <b>Coverage.</b> We need at least three qualifying questions per side. Below that floor the site withholds direction and continues to report stress. Each available stress input gets equal weight. With one missing it gets 25% instead of 20%.<br>
+        <b>Sensitivity.</b> We remove each quoted market in turn and compare the remaining pair at the same stress level. If fewer than three remain we withhold that comparison. The two alternative weights give one vote per theme or group of related questions within each side.<br>
+        <b>Timing.</b> The last reading before midnight UTC is the daily close. Earlier dates reconstructed from the original CSV are marked separately. The chain-linked series compares baskets over time. Only the raw share determines direction.<br>
         <b>What the states mean</b> – each state describes what markets are currently pricing, not what will happen. "Risk-on" means the priced odds lean with the AI trade; "Risk-off" means they lean against it; "Caution" means direction and stress disagree, the classic late-cycle reading. None of it is investment advice – see Honesty below.
       </div>
     </div>
@@ -213,12 +216,12 @@ footer{border-top:1px solid var(--line);padding:40px 0;background:var(--bg2)}
       <div class="mrow">
         <span class="rom">ii.</span>
         <h3>Pricing</h3>
-        <p>Each index is <code>100 × Σ(wᵢ·pᵢ) / Σwᵢ</code> over the constituents live at each timestamp, where <code>pᵢ</code> is the YES midpoint. Weights are equal or lifetime-volume. Deadline-adjusted basis annualizes event markets via <code>1−(1−p)^(365/days)</code>; structural markets (†) stay raw.</p>
+        <p>Each index is <code>100 × Σ(wᵢ·pᵢ) / Σwᵢ</code> over the constituents live at each timestamp, where <code>pᵢ</code> is the midpoint of a valid two-sided YES quote or a valid last price when one side is absent. We reject crossed books, spreads over 15 cents, reported liquidity under $1,000 and prices dated more than one UTC day back. Weights are equal or lifetime-volume. Deadline-adjusted basis annualizes event markets via <code>1−(1−p)^(365/days)</code>; structural markets (†) stay raw.</p>
       </div>
       <div class="mrow">
         <span class="rom">iii.</span>
         <h3>The gauge</h3>
-        <p>Equal-weighted mean of five families, each scored 0–100 against fixed calm→stress reference ranges. Families – not raw signals – are equally weighted, so no family dominates just by having more sub-signals. Live readings and per-family notes: <a href="gauge.html" style="color:var(--accT)">the gauge</a>.</p>
+        <p>Equal-weighted mean of up to five available families, each scored 0–100 against fixed calm→stress reference ranges. Families – not raw signals – are equally weighted, so no family dominates just by having more sub-signals. Live readings and per-family notes: <a href="gauge.html" style="color:var(--accT)">the gauge</a>.</p>
       </div>
       <div class="mrow" id="honesty">
         <span class="rom">iv.</span>

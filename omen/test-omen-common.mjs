@@ -82,13 +82,14 @@ console.log("omen-common — esc / safeUrl / Polymarket shapes / regime / index 
 {
   const { outcomeYes, bookSpread, isClosed, jsonList } = OMEN;
   // a two-sided book is read at the mid, not the last trade
+  eq("outcomeYes/rejects unusable spreads",outcomeYes({bestBid:.15,bestAsk:.45,outcomePrices:"[0.7]"}),null);
   eq("outcomeYes/uses book mid", outcomeYes({ bestBid: "0.40", bestAsk: "0.50", outcomePrices: '["0.99"]' }), 0.45);
   eq("outcomeYes/falls back to last trade", outcomeYes({ outcomePrices: '["0.31"]' }), 0.31);
   eq("outcomeYes/one-sided book falls back", outcomeYes({ bestBid: "0.4", outcomePrices: '["0.31"]' }), 0.31);
   eq("outcomeYes/zero ask is not a book", outcomeYes({ bestBid: "0", bestAsk: "0", outcomePrices: '["0.2"]' }), 0.2);
   // the guard that matters: malformed JSON used to throw out of the caller's whole loop
-  eq("outcomeYes/malformed outcomePrices yields 0", outcomeYes({ outcomePrices: "not json" }), 0);
-  eq("outcomeYes/missing outcomePrices yields 0", outcomeYes({}), 0);
+  eq("outcomeYes/malformed outcomePrices is missing", outcomeYes({ outcomePrices: "not json" }), null);
+  eq("outcomeYes/missing outcomePrices is missing", outcomeYes({}), null);
 
   eq("bookSpread/two-sided", +bookSpread({ bestBid: "0.40", bestAsk: "0.50" }).toFixed(2), 0.10);
   eq("bookSpread/one-sided is null", bookSpread({ bestBid: "0.40" }), null);

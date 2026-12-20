@@ -119,6 +119,9 @@ console.log("worker — routing, R2-first data, etag/304, fallbacks\n");
   // The public contract, restated: URL path -> R2 key + served type. A new data
   // file added to worker.js without a row here fails the count check.
   const CONTRACT = [
+    ["/summary.json", "summary.json", "application/json"],
+    ["/history.json", "history.json", "application/json"],
+    ["/feeds.json", "feeds.json", "application/json"],
     ["/market-data.json", "market-data.json", "application/json"],
     ["/snapshots.csv", "snapshots.csv", "text/csv"],
     ["/capex-data.json", "capex-data.json", "application/json"],
@@ -130,7 +133,7 @@ console.log("worker — routing, R2-first data, etag/304, fallbacks\n");
   for (const [path, key, type] of CONTRACT) {
     const { env, calls } = stubEnv({ r2: { [key]: r2obj("body", '"e"') } });
     const res = await run(path, env);
-    eq(`contract${path} -> R2 key`, calls.gets[0], key);
+    eq(`contract${path} -> R2 key`, calls.gets.at(-1), key);
     eq(`contract${path} -> type`, res.headers.get("content-type"), `${type}; charset=utf-8`);
   }
   console.log("  DATA_FILES contract (6 routes)");
@@ -177,13 +180,7 @@ console.log("worker — routing, R2-first data, etag/304, fallbacks\n");
   ok("sec/csp inline scripts stay allowed (the pages are inline scripts)",
     csp.includes("script-src 'self' 'unsafe-inline'"));
   ok("sec/csp frame-ancestors none", csp.includes("frame-ancestors 'none'"));
-  // The audited fetch inventory: every host a page talks to, and nothing else.
-  for (const host of ["https://gamma-api.polymarket.com", "https://clob.polymarket.com",
-    "https://openrouter.ai", "https://huggingface.co", "https://api.github.com"]) {
-    ok(`sec/csp connect-src ${host}`, csp.includes(host));
-  }
-  eq("sec/csp allows exactly five external hosts",
-    (csp.match(/https:\/\//g) || []).length, 5);
+  ok("only first-party data", csp.includes("connect-src 'self';") && !csp.includes("https://"));
   ok("sec/html body intact after wrapping", (await page.text()).startsWith("<!doctype"));
 
   // Data responses are not documents: no CSP, but nosniff/HSTS still apply —
@@ -230,8 +227,37 @@ console.log("worker — routing, R2-first data, etag/304, fallbacks\n");
   console.log("  passthrough (unknown views, plain assets)");
 }
 
+{
+  const {env}=stubEnv({r2:{
+    "summary.json":{json:async()=>({slot:"b"})},
+    "core/b/history.json":r2obj("selected"),
+    "editions/20261219T130000Z.json":r2obj("frozen")
+  }});
+  eq("reads the published slot",await (await run("/history.json",env)).text(),"selected");
+  eq("immutable edition",await (await run("/editions/20261219T130000Z.json",env)).text(),"frozen");
+}
+
 if (failures) {
   console.error(`\n${failures} failure(s)`);
   process.exit(1);
 }
 console.log("\nall worker tests passed");
+
+{
+  const calls = [];
+  const old = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    calls.push([url,opts]);
+    return new Response(null,{status:204});
+  };
+  try {
+    const env = {OMEN_DISPATCH_TOKEN:"test", NTFY_TOPIC:"test", DATA:{
+      get: async () => ({json: async () => ({at:"2026-12-19T10:00:00Z"})}),
+      put: async () => {}
+    }};
+    await WORKER.scheduled({scheduledTime:Date.parse("2026-12-19T12:00:00Z"),cron:"*/15 * * * *"},env);
+    if(!calls.some(([url])=>url.endsWith("/core.yml/dispatches"))) throw Error("no independent clock");
+    await WORKER.scheduled({scheduledTime:Date.parse("2026-12-19T12:07:00Z"),cron:"7,22,37,52 * * * *"},env);
+    if(!calls.some(([url])=>url.includes("ntfy.sh/"))) throw Error("no missed-clock alarm");
+  } finally {globalThis.fetch=old}
+}

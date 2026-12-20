@@ -22,7 +22,11 @@ const DASHBOARD_VIEWS = new Set([
   "methodology",
 ]);
 
+const CORE_FILES = new Set(["market-data.json","history.json","snapshots.csv"]);
 const DATA_FILES = {
+  "/summary.json": { key: "summary.json", type: "application/json" },
+  "/history.json": { key: "history.json", type: "application/json" },
+  "/feeds.json": { key: "feeds.json", type: "application/json" },
   "/market-data.json": { key: "market-data.json", type: "application/json" },
   "/snapshots.csv":    { key: "snapshots.csv",    type: "text/csv" },
   "/capex-data.json":  { key: "capex-data.json",  type: "application/json" },
@@ -41,24 +45,13 @@ const CACHE_CONTROL = "public, max-age=0, s-maxage=60, must-revalidate";
 // but it does block external script loads, plugin content, framing, form posts and
 // any exfil fetch to a host that is not one of the five APIs the pages actually use.
 //
-// connect-src is the audited inventory of client-side fetch targets (2026-08-07:
-// Polymarket Gamma+CLOB on five pages, OpenRouter on capex+china, HuggingFace and
-// api.github.com on china). A new external feed added to a page will fail loudly in
-// the console until it is added here — that friction is the point. Note this also
-// means any Cloudflare feature that injects scripts (Rocket Loader, Web Analytics,
-// email obfuscation) would be blocked: none is enabled today, keep it that way or
-// add its origin deliberately.
+// Network access is confined to published first-party datasets.
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",   // every page is one inline script
   "style-src 'self' 'unsafe-inline'",    // inline style attributes throughout
   "img-src 'self' data:",
-  "connect-src 'self'"
-    + " https://gamma-api.polymarket.com"
-    + " https://clob.polymarket.com"
-    + " https://openrouter.ai"
-    + " https://huggingface.co"
-    + " https://api.github.com",
+  "connect-src 'self'",
   "font-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -83,6 +76,40 @@ function secured(resp) {
 }
 
 export default {
+  async scheduled(event, env) {
+    const scheduled = new Date(event.scheduledTime).toISOString();
+    if (event.cron === "*/15 * * * *") {
+      if (!env.OMEN_DISPATCH_TOKEN) {
+        console.warn("Configure OMEN_DISPATCH_TOKEN to enable the 15 minute clock");
+        return;
+      }
+      const response = await fetch("https://api.github.com/repos/mishablank/Omen-AI-Trade-the-AI-Revolution/actions/workflows/core.yml/dispatches", {
+        method: "POST",
+        headers: {Authorization: "Bearer " + env.OMEN_DISPATCH_TOKEN,
+          "User-Agent":"omen-clock", "Content-Type":"application/json"},
+        body: JSON.stringify({ref:"main",inputs:{scheduled}})
+      });
+      if (!response.ok) throw Error("Core dispatch failed: " + response.status);
+      return;
+    }
+    let at;
+    try {
+      const item = await env.DATA.get("summary.json");
+      at = item && (await item.json()).at;
+    } catch (error) { console.error("Unable to read heartbeat", error); }
+    if (at && Math.abs(event.scheduledTime - Date.parse(at)) <= 45 * 60000) return;
+    const message = "OMEN missed its 45-minute refresh window. Last publication " + (at || "unavailable");
+    console.error(message);
+    if (env.NTFY_TOPIC) {
+      const last = await env.DATA.get("watchdog-alert").catch(()=>null);
+      if (last?.uploaded && event.scheduledTime - last.uploaded.getTime() < 3600000) return;
+      const response = await fetch("https://ntfy.sh/" + encodeURIComponent(env.NTFY_TOPIC),
+        {method:"POST",body:message});
+      if (!response.ok) throw Error("Heartbeat alert failed");
+      await env.DATA.put("watchdog-alert", scheduled);
+    } else throw Error(message);
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
@@ -96,16 +123,23 @@ export default {
       return secured(await env.ASSETS.fetch(new Request(asset, request)));
     }
 
-    const spec = DATA_FILES[url.pathname];
+    const edition = /^\/editions\/\d{8}T\d{6}Z\.json$/.test(url.pathname);
+    const spec = edition ? {key:url.pathname.slice(1), type:"application/json"} : DATA_FILES[url.pathname];
 
     if (spec && env.DATA) {
       try {
-        const obj = await env.DATA.get(spec.key);
+        let key = spec.key;
+        if (CORE_FILES.has(key)) {
+          const pointer = await env.DATA.get("summary.json");
+          const slot = pointer && (await pointer.json()).slot;
+          if (slot === "a" || slot === "b") key = "core/" + slot + "/" + key;
+        }
+        const obj = await env.DATA.get(key);
         if (obj) {
           const headers = new Headers();
           obj.writeHttpMetadata(headers); // carries any stored content-type/etag
           headers.set("content-type", `${spec.type}; charset=utf-8`);
-          headers.set("cache-control", CACHE_CONTROL);
+          headers.set("cache-control", edition ? "public, max-age=31536000, immutable" : CACHE_CONTROL);
           if (obj.httpEtag) headers.set("etag", obj.httpEtag);
           headers.set("x-omen-source", "r2");
           // honour conditional requests so the edge/browser can 304
@@ -121,6 +155,8 @@ export default {
     }
 
     // everything else — and any R2 miss/error — is served from the bundled assets
-    return secured(await env.ASSETS.fetch(request));
+    const fallback = secured(await env.ASSETS.fetch(request));
+    if (spec) fallback.headers.set("x-omen-source","bundle");
+    return fallback;
   },
 };

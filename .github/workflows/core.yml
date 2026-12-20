@@ -1,0 +1,51 @@
+name: Publish market reading
+on:
+  workflow_dispatch:
+    inputs:
+      scheduled:
+        type: string
+        description: Scheduled UTC timestamp from the Worker
+        required: false
+  schedule:
+    - cron: "13 * * * *"
+
+permissions:
+  contents: read
+concurrency:
+  group: omen-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect and publish
+        env:
+          OMEN_SCHEDULED: ${{ inputs.scheduled }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 omen/pipeline.py core --remote
+      - name: Verify the public edition
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 omen/pipeline.py verify --remote
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: recover-reading-${{ github.run_id }}
+          path: |
+            omen/market-data.json
+            omen/snapshots.csv
+          retention-days: 14
