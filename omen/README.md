@@ -99,15 +99,10 @@ served **live from an R2 bucket** so they're always current with no redeploy.
   `/china-data.json` and `/china-metrics.csv` (via `assets.run_worker_first`) and streams
   them from the R2 bucket `omen-data`, falling back to the bundled copy only on a miss — so
   nothing breaks before the first upload.
-- **GitHub Action** (`.github/workflows/refresh.yml`) runs `omen/update-market-data.py
-  --snapshot --alert` every ~30 min, commits the data back (durable history) **and uploads
-  it to R2** (when the Cloudflare secrets are set), which the live Worker picks up instantly.
-- What gets committed each run is deliberately not "everything": the append-only
-  `*-snapshots.csv` history, the alert dedup state, and the small bundled-asset JSON files.
-  `market-data.json` is the exception — 171 KB rewritten every 30 minutes, and served live
-  from R2 anyway, so committing it per run was pure repo bloat (bot commits had reached 74%
-  of all history). It stays tracked so the Worker's R2-miss fallback has a bundled copy, but
-  the Action re-commits it only once the tracked copy is over 7 days old.
+- The [hourly publisher](../.github/workflows/core.yml) writes the latest edition to R2.
+  Live pages flag readings as delayed at 60 minutes and pause browser alerts until a new
+  reading arrives. The [research workflow](../.github/workflows/refresh.yml) backs up
+  the data separately. See [how it stays fresh](../README.md#-how-it-stays-fresh).
 
 ### Deploying
 

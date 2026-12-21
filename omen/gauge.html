@@ -322,7 +322,7 @@ fetch("market-data.json").then(r=>r.json()).then(md=>{
   const roster=OMEN.constituentsAt(CONST_DOC,md.updated.slice(0,10),"bear");
   $("familyCount").title=roster.length+" configured Bear questions";
   applyServerData(md);
-  if(Date.now()-Date.parse(md.updated)>2700000) $("familyCount").textContent+=" · delayed";
+  if(!OMEN.isReadingFresh(md.updated)) $("familyCount").textContent+=" · delayed";
 }).catch(()=>{$("familyCount").textContent="Reading unavailable";});
 </script>
 <script src="omen-nav.js" defer></script>

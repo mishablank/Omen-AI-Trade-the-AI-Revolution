@@ -479,6 +479,11 @@
     return { id: m.id, outP: +m.pricing.completion * 1e6, inP: +m.pricing.prompt * 1e6 };
   }
 
+  function isReadingFresh(at, now = Date.now()) {
+    const age = now - Date.parse(at);
+    return age >= 0 && age < 60 * 60000;
+  }
+
   let feedCache, refreshed=0;
   async function feed(key) {
     if(!feedCache || Date.now()-refreshed>900000){
@@ -509,7 +514,7 @@
       insufficient:"Too few active markets to judge direction."})[key]||"Unavailable";
   }
   root.OMEN = {
-    feed, dailyPrices, label,
+    isReadingFresh, feed, dailyPrices, label,
     $, esc, safeUrl,
     outcomeYes, jsonList, isClosed, bookSpread,
     REGIME, regimeOf, REGIME_META,

@@ -243,7 +243,7 @@ async function goLive(){
       return {...c,ht:c.htype,yes,d1:q?.d1??null,endDate:q?.end||null,closed:yes==null};
     });
     const noteEl=document.querySelector(".pnote");
-    if(noteEl) noteEl.append(" As of "+md.updated+(Date.now()-Date.parse(md.updated)>2700000?" · delayed.":"."));
+    if(noteEl) noteEl.append(" As of "+md.updated+(!OMEN.isReadingFresh(md.updated)?" · delayed.":"."));
     if(!MARKETS.some(m=>m.yes>0)||md.reading?.verdict==="insufficient"||OMEN.rollState(MARKETS,CONST_DOC.roll_floor).rolling.length){
       $("cards").textContent="Too few active markets to judge direction.";
       return;
