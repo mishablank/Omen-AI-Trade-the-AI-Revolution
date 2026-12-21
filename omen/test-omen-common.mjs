@@ -27,6 +27,24 @@ const ok = (name, cond, detail) => {
 
 console.log("omen-common — esc / safeUrl / Polymarket shapes / regime / index math / sparkSvg\n");
 
+{
+  const at = "2026-12-21T08:09:04Z";
+  const now = Date.parse(at);
+  for (const minutes of [0, 45, 55, 58, 59]) {
+    eq("hourly reading at " + minutes + "m", OMEN.isReadingFresh(at, now + minutes * 60000), true);
+  }
+  eq("one millisecond before next hour", OMEN.isReadingFresh(at, now + 3599999), true);
+  eq("one hour is delayed", OMEN.isReadingFresh(at, now + 3600000), false);
+  eq("missed hour", OMEN.isReadingFresh(at, now + 7200000), false);
+  eq("invalid timestamp cannot trigger notifications", OMEN.isReadingFresh("invalid", now), false);
+  eq("missing timestamp cannot trigger notifications", OMEN.isReadingFresh(null, now), false);
+  for (const page of ["index", "gauge", "indexes", "trades", "polymarket-ai-index"]) {
+    const html = readFileSync(join(HERE, page + ".html"), "utf8");
+    ok(page + " uses the shared freshness check", html.includes("OMEN.isReadingFresh("));
+    ok(page + " has no independent 45-minute cutoff", !/2700000|45\s*\*\s*60000/.test(html));
+  }
+}
+
 /* ---------- esc: the null guard one page had lost ---------- */
 {
   const { esc } = OMEN;

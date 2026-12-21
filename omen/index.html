@@ -468,7 +468,7 @@ let reading,historyPromise;
 function show(s){
   const g=s.gauge,f=s.flips[0],a=s.funding||{};
   const active=Object.values(g.fam).filter(x=>x!=null).length;
-  const stale=Date.now()-Date.parse(s.at)>2700000;
+  const stale=!OMEN.isReadingFresh(s.at);
   $("stamp").textContent=(requested?"Saved edition":s.bootstrap?"Reconstructed":stale?"Delayed":"AI markets")+" · "+s.at.slice(0,16).replace("T"," ")+" UTC"+(s.bootstrap&&stale?" · delayed":"");
   $("headline").textContent="AI market stress is "+g.regime+" at "+g.score.toFixed(1)+" out of 100.";
   $("change").textContent=(s.delta!=null?(s.delta===0?"No change":(s.delta>0?"Up ":"Down ")+Math.abs(s.delta).toFixed(1)+" points")+" across "+s.common+" comparable inputs since yesterday. ":s.previous!=null?"Yesterday’s score was "+s.previous+". We can’t compare individual inputs yet. ":"No previous close is available. ")+(s.top.length?"Highest readings come from "+s.top.map(x=>names[x].toLowerCase()).join(" and ")+".":"");

@@ -926,7 +926,7 @@ async function load(){
   const S=readSignals(md,cd,window.OMEN_CONSTITUENTS);
   renderToday(S);
   if(S.verdict==="insufficient") $("todayLine").textContent="Stress "+S.gauge+"/100. Directional signals are on hold.";
-  if(Date.now()-Date.parse(S.at)>2700000) $("asOf").textContent+=" · delayed";
+  if(!OMEN.isReadingFresh(S.at)) $("asOf").textContent+=" · delayed";
 }
 load();
 </script>

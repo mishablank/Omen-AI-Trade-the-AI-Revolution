@@ -655,7 +655,6 @@ let nvda=null, h100=null, mkt=null, snapshotsCsv=null, book=null;
 let coverage = { loaded:0, total:CONSTITUENTS.length, excluded:[], suggestions:[], failedHist:[] };
 let sig = {}, lastRegime=null, alertsOn=false;
 let leadlagCache = null, gaugeHistCache = null;
-let lastPolyRefresh = null;
 const sortState = { bull:{k:"yes",dir:-1}, bear:{k:"yes",dir:-1}, china:{k:"yes",dir:-1}, macro:{k:"yes",dir:-1} };
 
 const { $, esc, safeUrl } = OMEN;
@@ -696,7 +695,6 @@ function loadQuotes(){
       url:"https://polymarket.com/event/"+(q.slug||c.slug)});
   }
   coverage.loaded=coverage.total-coverage.excluded.length;
-  lastPolyRefresh=Date.parse(mkt.updated);
 }
 async function fetchHistories(){
   const rows=await OMEN.dailyPrices().catch(()=>({}));
@@ -1565,6 +1563,8 @@ function renderTiles(){
 let brief=null;
 function renderRegime(){
   if(!brief) return;
+  const fresh=OMEN.isReadingFresh(brief.at);
+  $("status").textContent=brief.at+(fresh?"":" · delayed");
   const g=brief.gauge,r=g.regime,el=$("regime");
   el.className="chip "+r;
   el.textContent=r.toUpperCase();
@@ -1572,7 +1572,7 @@ function renderRegime(){
   $("regimeTrigger").textContent=(brief.share==null?"":(100*brief.share).toFixed(1)+"% Bull share · ")+(5-brief.missing.length)+" of 5 inputs available";
   $("regimeContext").textContent=brief.flips[0]?"Without “"+brief.flips[0].question+"” the call becomes "+OMEN.label(brief.flips[0].verdict)+".":brief.missing.includes("pred")?"Bubble market unavailable.":"Published rule "+brief.version;
   const rank={calm:0,elevated:1,stressed:2};
-  if(alertsOn && lastRegime!=null && rank[r]>rank[lastRegime] && Date.now()-Date.parse(brief.at)<2700000 && Notification.permission==="granted"){
+  if(alertsOn && lastRegime!=null && rank[r]>rank[lastRegime] && fresh && Notification.permission==="granted"){
     const n=new Notification("AI market stress rose to "+r,{body:$("regimeSay").textContent});
     const id=brief.id;
     n.onclick=()=>location.assign("/?edition="+id);
@@ -2384,17 +2384,11 @@ function setPanelStatus(cardId, status, label){
   b.className="pstatus "+status;
   b.textContent=label;
 }
-// The fetcher's own freshness, banded exactly where the header pill stops calling it good
-// (45 minutes, or three missed scheduled runs). Sharing the constant
-// is the point: a panel and the pill can never disagree about what "stale" means.
-const FRESH_MS = 45*60000;
-// how long the fetcher's server gauge stays the headline (see headlineGauge): above the
-// longest observed gap between scheduled refresh runs, well under a missed day
-
 function fetcherStale(){
-  if(!mkt?.updated) return null;
-  const age=Date.now()-Date.parse(mkt.updated);
-  return age>=FRESH_MS ? {age, label:`data ${ageTxt(age)} old`} : null;
+  const now=Date.now();
+  if(!mkt?.updated || OMEN.isReadingFresh(mkt.updated,now)) return null;
+  const age=now-Date.parse(mkt.updated);
+  return {age, label:age>=0?`data ${ageTxt(age)} old`:"invalid timestamp"};
 }
 // every panel whose numbers come out of market-data.json rather than the live Polymarket feed
 const FETCHER_PANELS=["p-vol","p-credit","p-breadth","p-insiders","p-cot","p-si","p-leaps","p-fund",
@@ -2404,22 +2398,6 @@ function renderStatuses(){
   for(const id of FETCHER_PANELS) setPanelStatus(id, st?"stale":"ok", st?st.label:"");
   // the monotonicity check already fires; this is what makes the panel *look* broken
   setPanelStatus("p-val", valUnreliable?"unreliable":"ok", valUnreliable?"⚠ unreliable – see note":"");
-}
-function renderFresh(){
-  const now=Date.now();
-  const dot=(state)=>`<i style="background:var(--${state})"></i>`;
-  const items=[];
-  items.push(`<span>${dot(lastPolyRefresh&&now-lastPolyRefresh<180000?"good":"crit")}Polymarket ${lastPolyRefresh?"live · "+new Date(lastPolyRefresh).toLocaleTimeString():"—"}</span>`);
-  if(mkt?.updated){
-    const age=now-Date.parse(mkt.updated);
-    items.push(`<span>${dot(age<FRESH_MS?"good":age<36*3600000?"warn":"crit")}Fetcher data ${ageTxt(age)} old</span>`);
-    if(mkt.equity?.NVDA?.length) items.push(`<span>${dot("good")}Equity through ${mkt.equity.NVDA[mkt.equity.NVDA.length-1].d}</span>`);
-    if(mkt.fred?.HY_OAS) items.push(`<span>${dot("good")}FRED ${mkt.fred.HY_OAS.last_date}</span>`);
-    if(mkt.gpu) items.push(`<span>${dot("good")}GPU spot ${mkt.gpu.date}</span>`);
-  } else {
-    items.push(`<span>${dot("crit")}<strong>market-data.json missing</strong> &ndash; run <code>python3 update-market-data.py</code> (options, vol, credit, breadth, stack-comparison, insider panels empty)</span>`);
-  }
-  $("freshStrip").innerHTML=items.join("");
 }
 
 /* charts: bands = horizontal regime washes, events = vertical markers */
@@ -2761,7 +2739,6 @@ async function loadView(refresh=false){
     }
     renderRegime();
     performance.mark("omen-verdict");
-    $("status").textContent=brief.at+(Date.now()-Date.parse(brief.at)>2700000?" · delayed":"");
     $("freshStrip").textContent=brief.closed?"Markets closed · latest available closes":"Source dates through "+brief.at.slice(0,10);
     $("err").style.display="none";
     if(v==="today"){ renderToday(); return; }

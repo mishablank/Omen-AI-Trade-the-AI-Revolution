@@ -64,29 +64,40 @@ console.log("pure helpers — mnum / xlink / fetcherStale / viewFromPath / claim
   console.log("  xlink");
 }
 
-/* ---------- fetcherStale: panel staleness must match the header pill's own line ---------- */
+/* ---------- The monitor panels and notifications share the hourly cutoff. ---------- */
 {
   const code = slice("const ageTxt=", "// every panel whose numbers come out of market-data.json");
-  const mk = (mkt) => build(code, ["fetcherStale", "FRESH_MS", "ageTxt"], { mkt });
-  const iso = (msAgo) => new Date(Date.now() - msAgo).toISOString();
+  const now = Date.parse("2026-12-21T09:00:00Z");
+  const at = minutes => new Date(now - minutes * 60000).toISOString();
+  const clock = { now: () => now, parse: Date.parse };
+  const OMEN = new Function("Date",
+    readFileSync(join(dirname(HTML), "omen-common.js"), "utf8") + "\nreturn OMEN;")(clock);
+  const stale = mkt => build(code, ["fetcherStale"], { mkt, OMEN, Date: clock }).fetcherStale();
 
-  eq("fetcherStale/no data -> null", mk(null).fetcherStale(), null);
-  eq("fetcherStale/no updated field -> null", mk({}).fetcherStale(), null);
+  eq("no data", stale(null), null);
+  eq("no updated field", stale({}), null);
+  eq("normal hourly interval", stale({ updated: at(58) }), null);
+  eq("just before the hour", stale({ updated: at(59) }), null);
+  eq("exactly one hour", stale({ updated: at(60) })?.label, "data 1h old");
+  eq("12h label", stale({ updated: at(720) })?.label, "data 12h old");
+  eq("3d label", stale({ updated: at(4320) })?.label, "data 3d old");
 
-  const { FRESH_MS } = mk({});
-  eq("fetcherStale/45 minute target", FRESH_MS, 45 * 60000);
-  eq("fetcherStale/fresh (30m) -> null", mk({ updated: iso(30*60000) }).fetcherStale(), null);
-  eq("fetcherStale/just inside the line -> null", mk({ updated: iso(FRESH_MS - 60000) }).fetcherStale(), null);
-
-  const stale = mk({ updated: iso(12 * 3600000) }).fetcherStale();
-  ok("fetcherStale/12h -> stale object", stale !== null);
-  eq("fetcherStale/12h label", stale.label, "data 12h old");
-
-  // boundary: exactly at the line is stale (>=), not fresh
-  ok("fetcherStale/exactly at 45 minutes -> stale", mk({ updated: iso(FRESH_MS) }).fetcherStale() !== null);
-  // days roll up
-  eq("fetcherStale/3d label", mk({ updated: iso(3 * 86400000) }).fetcherStale().label, "data 3d old");
-  console.log("  fetcherStale");
+  const regime = slice("function renderRegime(", "function renderStack(");
+  for (const minutes of [45, 58, 60, 61]) {
+    const notifications = [], elements = {};
+    class Notification {
+      static permission = "granted";
+      constructor(title) { notifications.push(title); }
+    }
+    const brief = {at: at(minutes), gauge: {regime: "stressed", score: 57}, missing: [], flips: []};
+    const {renderRegime} = build(regime, ["renderRegime"], {
+      OMEN, brief, Date: clock, Notification, alertsOn: true, lastRegime: "calm",
+      $: id => elements[id] ??= {}, applyRegimeTitle: () => {}
+    });
+    renderRegime();
+    eq("status at " + minutes + "m", elements.status?.textContent, at(minutes) + (minutes < 60 ? "" : " · delayed"));
+    eq("regime alert at " + minutes + "m", notifications.length, minutes < 60 ? 1 : 0);
+  }
 }
 
 /* ---------- viewFromPath: the router's only parser ---------- */
