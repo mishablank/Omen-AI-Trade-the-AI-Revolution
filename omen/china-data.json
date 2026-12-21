@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T09:20:22Z",
+ "updated": "2026-12-21T19:53:21Z",
  "snapshot_date": "2026-12-21",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -99,7 +99,7 @@
   "best": [
    {
     "label": "Qwen",
-    "rank": 133,
+    "rank": 132,
     "store": "android",
     "country": "br"
    }
@@ -116,7 +116,7 @@
    "au",
    "kr"
   ],
-  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #133 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
+  "detail": "no Chinese AI app in any iOS or Play top-100 (nearest: Qwen #132 (BR Play)); basket-mean Western top-100 presence 0/100 across 10 markets",
   "note": "iOS Apple RSS top-100 + Android Play top-200 across 10 markets; presence = basket-mean of best top-100 chart rank (DeepSeek/Qwen/Doubao/Kimi/MiniMax), #1=100 #100=1; ranks past top-100 score 0."
  },
  "investment": {
@@ -646,41 +646,41 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 138395467
+    "dl": 137846426
    },
    {
     "org": "deepseek-ai",
-    "dl": 25741145
-   },
-   {
-    "org": "zai-org",
-    "dl": 9165134
+    "dl": 25803707
    },
    {
     "org": "MiniMaxAI",
-    "dl": 8714844
+    "dl": 8700715
+   },
+   {
+    "org": "zai-org",
+    "dl": 8537137
    },
    {
     "org": "tencent",
-    "dl": 5474488
+    "dl": 5514350
    },
    {
     "org": "moonshotai",
-    "dl": 1314842
+    "dl": 1309482
    },
    {
     "org": "stepfun-ai",
-    "dl": 600943
+    "dl": 603053
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 314671
+    "dl": 315695
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 24267164
+    "dl": 23982918
    },
    {
     "org": "meta-llama",
@@ -688,7 +688,7 @@
    },
    {
     "org": "nvidia",
-    "dl": 9718863
+    "dl": 9410883
    },
    {
     "org": "openai",
@@ -696,52 +696,52 @@
    },
    {
     "org": "allenai",
-    "dl": 1565934
+    "dl": 1553751
    },
    {
     "org": "microsoft",
     "dl": 1459141
    }
   ],
-  "cn": 189721534,
-  "us": 53971430
+  "cn": 188630565,
+  "us": 53367021
  },
  "openrouter_week": {
   "week": "2026-12-21",
-  "cn_share": 0.6475,
-  "us_share": 0.1552,
-  "spi": 4.173,
-  "total_tokens": 11722571237964
+  "cn_share": 0.6504,
+  "us_share": 0.1637,
+  "spi": 3.974,
+  "total_tokens": 29400817732351
  },
  "vercel_gateway": {
   "asof": "2026-12-21",
-  "cn_share": 39.55,
-  "us_share": 38.73,
-  "spi": 1.021,
+  "cn_share": 38.27,
+  "us_share": 41.7,
+  "spi": 0.918,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 29.92
+    "share": 27.34
    },
    {
     "lab": "zai",
-    "share": 8.25
-   },
-   {
-    "lab": "moonshotai",
-    "share": 0.54
+    "share": 8.81
    },
    {
     "lab": "alibaba",
-    "share": 0.38
+    "share": 0.91
+   },
+   {
+    "lab": "moonshotai",
+    "share": 0.73
    },
    {
     "lab": "xiaomi",
-    "share": 0.27
+    "share": 0.28
    },
    {
     "lab": "minimax",
-    "share": 0.13
+    "share": 0.18
    }
   ],
   "series": [
@@ -1047,15 +1047,15 @@
    },
    {
     "d": "2026-12-21",
-    "cn": 39.55,
-    "us": 38.73
+    "cn": 38.27,
+    "us": 41.7
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 367366300,
-  "us": 520757936,
+  "cn": 367683400,
+  "us": 520884199,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1063,15 +1063,15 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 52100000
+    "pulls": 52200000
    },
    {
     "name": "qwen3",
-    "pulls": 48500000
+    "pulls": 48600000
    },
    {
     "name": "qwen3.5",
-    "pulls": 30700000
+    "pulls": 30800000
    },
    {
     "name": "qwen2.5-coder",
@@ -1128,7 +1128,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.788,
+    "p": 0.575,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1138,7 +1138,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2486
+    "n": 2495
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1171,7 +1171,7 @@
     "n": 128
    }
   ],
-  "cn_total": 2869,
+  "cn_total": 2878,
   "us_total": 2651,
   "asof": "2026-12-21"
  },
@@ -1215,7 +1215,7 @@
   "us_n": 118,
   "cn_n": 175,
   "n": 460,
-  "asof": "2026-12-15",
+  "asof": "2026-12-21",
   "attribution": "Epoch AI (epoch.ai/data), CC BY 4.0"
  },
  "epoch_chips": {
@@ -1287,7 +1287,7 @@
     "h100e": 12365
    }
   ],
-  "asof": "2026-12-15",
+  "asof": "2026-12-21",
   "attribution": "Epoch AI (epoch.ai/data), CC BY 4.0"
  },
  "epoch_models": {
@@ -1368,10 +1368,10 @@
     "cn": 11
    }
   ],
-  "us_12mo": 64,
-  "cn_12mo": 37,
+  "us_12mo": 72,
+  "cn_12mo": 41,
   "latest_q": "2026Q3",
-  "asof": "2026-12-15",
+  "asof": "2026-12-21",
   "attribution": "Epoch AI (epoch.ai/data), CC BY 4.0"
  }
 }
