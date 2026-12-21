@@ -54,6 +54,7 @@ from xml.etree import ElementTree as ET
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))   # aa_data is a sibling module; the tests load this file by path
 import aa_data
+import fred_data
 OUT = HERE / "capex-data.json"
 SNAP = HERE / "capex-snapshots.csv"
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) omen-capex-tape/1.0"}
@@ -96,9 +97,6 @@ EIA_STATUS_COL = "Status"
 C30_URL = "https://www.census.gov/construction/c30/xlsx/privsa.xlsx"
 C30_ROW = "Data center"
 C30_HEADER_CELL = "Type of Construction:"
-FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
-# FRED tarpits browser-spoofing UAs on this endpoint; an honest UA responds instantly
-FRED_UA = {"User-Agent": "ai-crash-monitor/1.0 (blank.mikhail@gmail.com)"}
 FRED_COMPUTERS = "B935RC1Q027SBEA"   # computers & peripheral equipment investment, SAAR $B
 FRED_GDP = "GDP"                     # nominal GDP, SAAR $B
 
@@ -771,21 +769,9 @@ def parse_c30(blob):
     return None
 
 
-def parse_fred_last(text):
-    """Final non-missing observation of a fredgraph.csv series."""
-    out = None
-    for row in csv.reader(io.StringIO(text)):
-        if len(row) < 2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[0] or ""):
-            continue
-        try:
-            out = {"d": row[0], "v": float(row[1])}
-        except ValueError:
-            continue
-    return out
-
-
-def fred_last(series_id):
-    return parse_fred_last(get(FRED_CSV + series_id, headers=FRED_UA))
+def fred_last(series_id: str) -> dict:
+    last = fred_data.fetch(series_id, get)[-1]
+    return {"d": last["d"], "v": last["c"]}
 
 
 def capex_gdp_pct(dc_saar_musd, computers_saar_b, gdp_b):

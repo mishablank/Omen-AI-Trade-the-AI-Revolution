@@ -7,7 +7,7 @@ Sources (all free / unauthenticated unless noted):
   - Options skew + IV term structure (Nasdaq OPRA-composite chains): NVDA, SOXX
   - LEAPS-implied 1y tail probabilities (same chains, Breeden-Litzenberger): NVDA, SOXX
   - Credit proxies (Yahoo chart): HYG, LQD, JNK
-  - Credit spreads (FRED, keyless CSV): HY OAS, CCC OAS, NFCI
+  - Credit spreads (FRED, public tables and CSV): HY OAS, CCC OAS, NFCI
   - Hyperscaler capex fundamentals (SEC XBRL companyconcept): MSFT, GOOGL, AMZN, META, ORCL
   - Contracted backlog / RPO (same API, instant facts): MSFT, GOOGL, ORCL, CRWV
   - Cross-venue (Kalshi public API + Manifold public API + Metaculus, token optional)
@@ -42,6 +42,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import reading
+import fred_data
 OUT = os.path.join(HERE, "market-data.json")
 SNAP = os.path.join(HERE, "snapshots.csv")
 BUNDLE = os.path.join(HERE, "market-data.js")
@@ -487,25 +488,8 @@ def nvda_valuation():
             "n_months": len(vals), "series": series[-121:]}
 
 
-# ---------- FRED (keyless CSV endpoint) ----------
-def parse_fred_csv(text, keep=140):
-    """fredgraph.csv -> [{'d': iso date, 'c': float}], skipping missing ('.') observations."""
-    out = []
-    for line in text.strip().split("\n")[1:]:
-        parts = line.split(",")
-        if len(parts) != 2 or parts[1] in (".", ""):
-            continue
-        try:
-            out.append({"d": parts[0], "c": float(parts[1])})
-        except ValueError:
-            continue
-    return out[-keep:]
-
-
-def fred_series(series_id):
-    # FRED tarpits browser-spoofing UAs on this endpoint; an honest UA responds instantly
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    return parse_fred_csv(get(url, headers={"User-Agent": "ai-crash-monitor/1.0 (blank.mikhail@gmail.com)"}))
+def fred_series(series_id: str, previous: str = "") -> list[dict]:
+    return fred_data.fetch(series_id, get, previous)
 
 
 # ---------- Nasdaq: OPRA-composite option chains (keyless) ----------
@@ -2215,7 +2199,10 @@ def research(prev: dict) -> dict:
     data={"updated":stamp, "tail":{}, "equity":{}, "credit":{}, "fred":{}}
     tasks = {("equity",s):(yahoo_series,s) for s in EQUITY+POWER_PROXY if s not in SKEW_SYMS+BENCH}
     tasks.update({("credit",s):(yahoo_series,s) for s in CREDIT[2:]})
-    tasks.update({("fred",name):(fred_series,sid) for sid,name in FRED.items() if name not in ("HY_OAS","CCC_OAS")})
+    tasks.update({
+        ("fred", name): (fred_series, sid, prev.get("fred", {}).get(name, {}).get("last_date", ""))
+        for sid, name in FRED.items() if name not in ("HY_OAS", "CCC_OAS")
+    })
     for (part,sym),result in parallel(tasks):
         if not result:
             carry_sub(data,prev,part,sym)
@@ -2419,7 +2406,7 @@ def build(core: bool = False) -> tuple[dict, dict]:
     tasks.update({("credit", s): (yahoo_series, s) for s in CREDIT[:2]})
     tasks.update(
         {
-            ("fred", k): (fred_series, s)
+            ("fred", k): (fred_series, s, data["fred"].get(k, {}).get("last_date", ""))
             for s, k in FRED.items()
             if k in ("HY_OAS", "CCC_OAS")
         }

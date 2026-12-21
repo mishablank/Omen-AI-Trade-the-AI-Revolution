@@ -91,7 +91,7 @@ All free. All keyless unless marked.
 | Equity / vol / credit proxies | Yahoo Finance chart API |
 | 25Δ risk reversal, IV term structure | Nasdaq option chains (OPRA composite); IV + delta computed locally |
 | LEAPS 1y tail — put-spread digital (Breeden–Litzenberger) | Nasdaq option chains (same windows) |
-| HY OAS, CCC OAS, NFCI | FRED `fredgraph.csv` *(honest UA required)* |
+| HY OAS, CCC OAS, NFCI | FRED public observation tables with CSV fallback |
 | Hyperscaler capex / OCF, contracted backlog | SEC XBRL `companyconcept` *(honest UA)* |
 | Insider net-selling | SEC EDGAR Form 4 (open-market S/P only) |
 | Realized H100 spot rent | vast.ai public bundles API |
@@ -119,6 +119,7 @@ omen-ai/
 ├── docs/updates/ ................. dated change notes
 │
 ├── .github/workflows/
+│   ├── clock.yml ................. hourly wait timer and dispatch
 │   ├── core.yml .................. publication and public verification
 │   ├── refresh.yml ............... research and recovery copies
 │   ├── test.yml .................. CI gate on push + pull request
@@ -148,6 +149,7 @@ omen-ai/
     │  ── fetchers (stdlib only) ──
     ├── pipeline.py ................ publication, bootstrap and verification
     ├── reading.py ................. verdicts, input quality, history and outcomes
+    ├── fred_data.py ............... shared FRED table and CSV reader
     ├── feeds.py ................... detail feeds and candidate report
     ├── update-market-data.py ...... collection, gauge, regime and alerts
     ├── update-china-data.py ....... China substitution monitor
@@ -236,12 +238,15 @@ Two things are pinned by contract rather than by assertion, because they are the
 
 ## 🚀 How it stays fresh
 
-**Activation.** Deploy the Worker and both workflows from main. Set the Worker secret `OMEN_DISPATCH_TOKEN` to a fine-grained GitHub token restricted to this repository with Actions write permission for `workflow_dispatch`. The token stays in the Worker. Set the separate Worker secret `NTFY_TOPIC` to receive missed-heartbeat pushes. Without that topic a stale heartbeat raises a scheduled Worker error. No repository secrets are embedded in the site.
+**Hourly setup.** In GitHub Actions, create the `omen-hourly` environment with a [58-minute wait timer](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#wait-timer) and allow only the `main` branch. No environment secrets are needed. Start [clock.yml](.github/workflows/clock.yml) once on main. Each wake-up queues its successor and dispatches [core.yml](.github/workflows/core.yml) on the current main. The two spare minutes allow for runner startup and collection. The timer uses the job's built-in GitHub token with Actions write permission and checks out no code. It stops if released in under 55 minutes. Disable the timer workflow to stop the chain.
 
-1. `wrangler.jsonc` schedules a dispatch every 15 minutes. The Worker passes the UTC scheduled time to [core.yml](.github/workflows/core.yml). Actions still supplies the runner, so dispatch cannot guarantee an immediate start. An hourly Actions schedule provides recovery without the Worker token. Both paths serialize through one concurrency group on main.
+**Optional faster dispatch.** The Cloudflare Worker can also dispatch every 15 minutes with a repository-scoped `OMEN_DISPATCH_TOKEN` with Actions write access. Keep this token in the Worker. Configure `NTFY_TOPIC` in the Worker for missed-publication alerts.
+
+1. The hourly Actions cron remains a backup. It restarts a stopped timer, and skips collection if the current edition is under 55 minutes old and has a matching public verification receipt. Publications share a single concurrency group. GitHub delays or outages can still affect both paths.
 2. The Python collector starts independent symbol requests in a bounded pool, limits each host and shares a retry budget. Every quote, stress reading, alert and historical close uses the same collection. A failed market request or fewer than two stress inputs aborts publication. A valid but thin pair still publishes stress with direction withheld.
+   FRED observations come from the public tables, including rows after the first thousand. The collector checks the series ID and final date and tries the CSV export if the table is incomplete or unavailable. A failed credit read preserves the last good observation within its original expiry window.
 3. The writer verifies the previous summary and reads its active R2 slot. It stages market data, CSV and history under the other slot. It saves the dated edition, checks for stale writes and switches the public summary last. Failed writes leave the previous slot readable. A second step checks the public URL against R2 and records a timestamp in `receipts/<id>.json`. A verification failure reports an error without silently overwriting a newer reading.
-4. A separate Cron check runs seven minutes after each quarter hour. It checks the R2 publication timestamp even when no job starts and reports gaps over 45 minutes with the dispatch token or 90 minutes on the hourly fallback. Readers see a delayed label after 45 minutes in both modes. The homepage shows the median and 95th percentile of successful collection intervals across a rolling 28 days. Targets are under 30 and 45 minutes respectively. Compare scheduled, started, collected, published and public verification times separately.
+4. A separate Cron check runs seven minutes after each quarter hour. It checks the R2 publication timestamp even when no job starts and reports gaps over 45 minutes with the dispatch token or 90 minutes on the hourly fallback. Readers see a delayed label after 45 minutes in both modes. The homepage shows the median and 95th percentile of successful collection intervals across a rolling 28 days. The 45-minute label can therefore appear before the next hourly run. Compare scheduled, started, collected, published and public verification times separately.
 5. [refresh.yml](.github/workflows/refresh.yml) runs at 02:27, 10:27 and 18:27 UTC. It saves a recovery copy, refreshes Android and China before CapEx so both share the Artificial Analysis response, then updates company data and research feeds. The core job reads the last completed research file. It never waits for scraping or filing collection to finish. Action artifacts retain failed core attempts for 14 days. The daily Git backup is a fallback for the last verified set.
 6. Test the first publication with a manual core dispatch on main. Compare `/summary.json`, `/market-data.json` and `/history.json` timestamps, confirm `x-omen-source: r2`, and open the dated edition. Run the research workflow once to populate `/feeds.json`. On a fresh deployment a missing detail feed should leave the headline available.
 
