@@ -489,3 +489,110 @@ def test_remote_replay_switches_slots_and_retains_editions(
     assert second["cadence"]["median"] == 15
     pipeline.run("backup", True)
     assert json.loads((tmp_path / "history.json").read_text())["at"] == second["at"]
+
+
+def run_clock_step(
+    workflow: str, name: str, response: str, fail_renewal: bool = False
+) -> tuple[int, list[str]]:
+    import os
+    import subprocess
+    import textwrap
+
+    yaml = (HERE.parent / ".github" / "workflows" / workflow).read_text()
+    block = yaml.split(f"- name: {name}\n")[1].split("run: |\n")[1]
+    script = textwrap.dedent(block.split("\n\n")[0])
+    stub = """
+    gh() {
+      if [[ "$*" == *"POST"* ]]; then
+        echo "$*"
+        if [[ "$FAIL" == 1 && "$*" == *"clock.yml/dispatches"* ]]; then return 1; fi
+      else
+        echo "$RESPONSE"
+      fi
+    }
+    """
+    result = subprocess.run(
+        ["bash", "-euc", stub + script],
+        env={
+            **os.environ,
+            "RESPONSE": response,
+            "FAIL": str(int(fail_renewal)),
+            "GITHUB_REPOSITORY": "owner/repo",
+            "GITHUB_RUN_ID": "123",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode, [s for s in result.stdout.splitlines() if "POST" in s]
+
+
+def test_hourly_timer_arms_successor_and_starts_publisher() -> None:
+    import time
+
+    status, calls = run_clock_step(
+        "clock.yml", "Renew timer and publish", str(int(time.time()) - 3480)
+    )
+    assert status == 0 and len(calls) == 2
+    assert "/clock.yml/dispatches" in calls[0]
+    assert "/core.yml/dispatches" in calls[1]
+    assert all("ref=main" in call for call in calls)
+    assert "inputs[scheduled]" in calls[1]
+
+
+def test_failed_timer_renewal_still_publishes_this_reading() -> None:
+    import time
+
+    status, calls = run_clock_step(
+        "clock.yml", "Renew timer and publish", str(int(time.time()) - 3480), True
+    )
+    assert status != 0 and len(calls) == 2
+    assert "/core.yml/dispatches" in calls[1]
+
+
+def test_hourly_timer_stops_if_wait_rule_missing() -> None:
+    import time
+
+    for created in (str(int(time.time()) - 20), "", "null"):
+        status, calls = run_clock_step("clock.yml", "Renew timer and publish", created)
+        assert status != 0 and not calls
+
+
+def test_hourly_timer_recovery_does_not_fork_a_running_clock() -> None:
+    status, calls = run_clock_step("core.yml", "Recover stopped timer", "1")
+    assert status == 0 and not calls
+    status, calls = run_clock_step("core.yml", "Recover stopped timer", "0")
+    assert status == 0 and len(calls) == 1 and "/clock.yml/dispatches" in calls[0]
+
+
+def test_scheduled_backstop_only_skips_recent_verified_publications(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import pipeline
+
+    stamp = "2026-12-21T05:00:00Z"
+    previous = {"at": stamp, "id": "20261221T050000Z"}
+    receipt = {"at": stamp, "verified": "2026-12-21T05:00:15Z"}
+    monkeypatch.setattr(pipeline, "bucket", lambda key: json.dumps(receipt).encode())
+    assert pipeline.recent_publication(previous, "2026-12-21T05:48:00Z")
+    assert not pipeline.recent_publication(previous, "2026-12-21T06:00:00Z")
+    assert not pipeline.recent_publication(previous, "2026-12-21T04:59:00Z")
+    receipt["at"] = "2026-12-21T04:00:00Z"
+    assert not pipeline.recent_publication(previous, "2026-12-21T05:48:00Z")
+    monkeypatch.setattr(pipeline, "bucket", lambda key: None)
+    assert not pipeline.recent_publication(previous, "2026-12-21T05:48:00Z")
+
+
+def test_redundant_schedule_preserves_original_receipt(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import pipeline
+
+    path = tmp_path / "output"
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(path))
+    monkeypatch.setattr(pipeline, "seed", lambda local: ({"at": "now"}, {}))
+    monkeypatch.setattr(pipeline, "recent_publication", lambda previous, now: True)
+    pipeline.run("core", True)
+    assert path.read_text() == "skipped=true\n"

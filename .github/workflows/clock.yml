@@ -1,0 +1,37 @@
+name: Hourly publication timer
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: omen-hourly-timer
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main' && github.repository == 'mishablank/Omen-AI-Trade-the-AI-Revolution'
+    environment:
+      name: omen-hourly
+      deployment: false
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Renew timer and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          base="repos/$GITHUB_REPOSITORY/actions"
+          created=$(gh api "$base/runs/$GITHUB_RUN_ID" --jq '.created_at | fromdateiso8601')
+          # A missing or bypassed environment timer must never start a dispatch loop.
+          if [[ ! "$created" =~ ^[1-9][0-9]+$ ]] || (( $(date +%s) - created < 55 * 60 )); then
+            echo "::error::Check the 58-minute wait rule on omen-hourly"
+            exit 1
+          fi
+          renewal=0
+          gh api --method POST "$base/workflows/clock.yml/dispatches" -f ref=main || renewal=$?
+          gh api --method POST "$base/workflows/core.yml/dispatches" -f ref=main \
+            -f "inputs[scheduled]=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          exit "$renewal"

@@ -2,6 +2,8 @@ import datetime
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 spec = importlib.util.spec_from_file_location(
     "ucd", Path(__file__).parent / "update-capex-data.py")
 ucd = importlib.util.module_from_spec(spec)
@@ -710,18 +712,22 @@ def test_capex_gdp_pct_missing_input_is_none():
     assert ucd.capex_gdp_pct(59307.0, 406.4, 0) is None
 
 
-def test_parse_fred_last_takes_the_final_observation():
+def test_fred_last_takes_the_final_observation(monkeypatch: pytest.MonkeyPatch) -> None:
     csv = "observation_date,GDP\n2026-01-01,31865.721\n2026-04-01,32475.210\n"
-    assert ucd.parse_fred_last(csv) == {"d": "2026-04-01", "v": 32475.21}
+    monkeypatch.setattr(ucd, "get", lambda *args, **kwargs: csv)
+    assert ucd.fred_last("GDP") == {"d": "2026-04-01", "v": 32475.21}
 
 
-def test_parse_fred_last_skips_missing_observations():
+def test_fred_last_skips_missing_observations(monkeypatch: pytest.MonkeyPatch) -> None:
     csv = "observation_date,X\n2026-01-01,1.0\n2026-04-01,.\n"
-    assert ucd.parse_fred_last(csv) == {"d": "2026-01-01", "v": 1.0}
+    monkeypatch.setattr(ucd, "get", lambda *args, **kwargs: csv)
+    assert ucd.fred_last("X") == {"d": "2026-01-01", "v": 1.0}
 
 
-def test_parse_fred_last_empty_is_none():
-    assert ucd.parse_fred_last("observation_date,X\n") is None
+def test_fred_last_rejects_empty_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ucd, "get", lambda *a, **k: "observation_date,X\n")
+    with pytest.raises(ValueError, match="empty"):
+        ucd.fred_last("X")
 
 
 # ---------- agent-stack installs ----------
@@ -844,3 +850,17 @@ def test_refresh_carries_token_prices_forward_without_the_cache(tmp_path, monkey
     monkeypatch.setattr(ucd, "fetch_agents", lambda prev=None: None)
     ucd.refresh()
     assert json.loads(out.read_text())["token_prices"]["asof"] == "2026-09-01"
+
+
+def test_fred_capex_uses_table_when_csv_forbidden(monkeypatch: pytest.MonkeyPatch) -> None:
+    def read(url: str, **kwargs: object) -> str:
+        if "/data/" not in url:
+            raise PermissionError("Forbidden")
+        return """<th>Series ID</th><td>GDP</td>
+        <th>Date Range</th><td>2026-04-01 to 2026-07-01</td>
+        <table id="data-table-observations">
+        <tr><th>2026-04-01</th><td>32563.030</td></tr>
+        <tr><th>2026-07-01</th><td>33056.203</td></tr></table>"""
+
+    monkeypatch.setattr(ucd, "get", read)
+    assert ucd.fred_last("GDP") == {"d": "2026-07-01", "v": 33056.203}

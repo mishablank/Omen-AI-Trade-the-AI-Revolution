@@ -1,6 +1,7 @@
 """Single-writer publication of core readings with independent research inputs."""
 
 import argparse
+import datetime as dt
 import gzip
 import importlib.util
 import json
@@ -133,6 +134,16 @@ def confirm(stamp: str, request: Callable = urllib.request.urlopen) -> dict:
     }
 
 
+def recent_publication(previous: dict, now: str) -> bool:
+    if not previous:
+        return False
+    age = dt.datetime.fromisoformat(now) - dt.datetime.fromisoformat(previous["at"])
+    if not dt.timedelta() <= age < dt.timedelta(minutes=55):
+        return False
+    receipt = json.loads(bucket("receipts/" + previous["id"] + ".json") or b"{}")
+    return receipt.get("at") == previous["at"] and bool(receipt.get("verified"))
+
+
 def run(mode: str, remote: bool) -> None:
     if mode == "verify":
         if not remote:
@@ -143,6 +154,17 @@ def run(mode: str, remote: bool) -> None:
         print("Public reading verified", receipt)
         return
     previous, hist = seed(not remote or mode == "research")
+    if (
+        remote
+        and mode == "core"
+        and os.getenv("GITHUB_EVENT_NAME") == "schedule"
+        and recent_publication(previous, reading.iso())
+    ):
+        print("Hourly backstop found a recent verified publication", previous["at"])
+        if output := os.getenv("GITHUB_OUTPUT"):
+            with Path(output).open("a") as file:
+                print("skipped=true", file=file)
+        return
     path = Path(market.OUT)
     data = json.loads(path.read_text())
     if mode == "backup":

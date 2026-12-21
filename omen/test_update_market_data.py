@@ -13,14 +13,75 @@ spec.loader.exec_module(umd)
 
 def test_parse_fred_csv_skips_missing_and_parses_floats():
     csv = "DATE,BAMLH0A0HYM2\n2026-07-07,2.67\n2026-07-08,.\n2026-07-09,2.70\n"
-    out = umd.parse_fred_csv(csv)
+    out = umd.fred_data.parse_csv(csv)
     assert out == [{"d": "2026-07-07", "c": 2.67}, {"d": "2026-07-09", "c": 2.70}]
 
 
 def test_parse_fred_csv_keeps_tail():
     csv = "DATE,X\n" + "\n".join(f"2026-01-{i:02d},{i}" for i in range(1, 31))
-    out = umd.parse_fred_csv(csv, keep=5)
+    out = umd.fred_data.parse_csv(csv, keep=5)
     assert len(out) == 5 and out[-1]["c"] == 30.0
+
+
+FRED_TABLE = """
+<table><tr><th scope="row">Series ID</th><td>BAMLH0A3HYC</td></tr>
+<tr><th>Date Range</th><td>2026-12-14 to 2026-12-17</td></tr></table>
+<table id="data-table-observations" class="table"><tbody>
+<tr><th scope="row">2026-12-14</th><td class="pe-5"> 13.74</td></tr>
+<tr><th scope="row">2026-12-15</th><td>.</td></tr>
+</tbody></table>
+<div id="extra-rows">
+  #2026-12-16| 13.70
+  #2026-12-17| 13.54
+</div>
+"""
+
+
+def test_fred_credit_uses_complete_official_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    def read(url: str, **kwargs: object) -> str:
+        assert url == "https://fred.stlouisfed.org/data/BAMLH0A3HYC"
+        assert "OMEN" in kwargs["headers"]["User-Agent"]
+        return FRED_TABLE
+
+    monkeypatch.setattr(umd, "get", read)
+    assert umd.fred_series("BAMLH0A3HYC") == [
+        {"d": "2026-12-14", "c": 13.74},
+        {"d": "2026-12-16", "c": 13.70},
+        {"d": "2026-12-17", "c": 13.54},
+    ]
+
+
+@pytest.mark.parametrize("table", [
+    None,
+    FRED_TABLE.replace("BAMLH0A3HYC", "OTHER"),
+    FRED_TABLE.replace("#2026-12-17| 13.54", ""),
+    FRED_TABLE.replace("13.54", "nan"),
+    FRED_TABLE.replace("2026-12-14 to 2026-12-17", " "),
+    "<html>Access denied</html>",
+])
+def test_fred_uses_checked_csv_when_table_unavailable(
+    monkeypatch: pytest.MonkeyPatch, table: str | None
+) -> None:
+    def read(url: str, **kwargs: object) -> str:
+        if "/data/" in url:
+            if table is None:
+                raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+            return table
+        return "observation_date,BAMLH0A3HYC\n2026-12-18,13.42\n"
+
+    monkeypatch.setattr(umd, "get", read)
+    assert umd.fred_series("BAMLH0A3HYC") == [{"d": "2026-12-18", "c": 13.42}]
+
+
+def test_fred_rejects_older_response_and_unrelated_csv(monkeypatch: pytest.MonkeyPatch) -> None:
+    def read(url: str, **kwargs: object) -> str:
+        if "/data/" in url:
+            return FRED_TABLE
+        return "observation_date,UNRATE\n2026-12-19,4.1\n"
+
+    monkeypatch.setattr(umd, "get", read)
+    with pytest.raises(ValueError, match="BAMLH0A3HYC"):
+        umd.fred_series("BAMLH0A3HYC", "2026-12-18")
 
 
 FORM4 = """<?xml version="1.0"?>
