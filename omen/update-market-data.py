@@ -1689,7 +1689,7 @@ def poly_read(asof=None):
     the coverage watchdog alone. Fetching only the pair (as poly_fetch() alone did) made
     every side-index market read as "missing" and the watchdog warn on two healthy
     indexes (run of 2026-10-29 08:4x UTC)."""
-    pair = [i for v in POLY_IDS.values() for i in v]
+    pair = [i for v in poly_ids_at(asof).values() for i in v]
     side = [m["id"] for s in SIDE_INDEXES for m in constituents_at(asof, s)]
     price_all, rows = poly_fetch(pair + [i for i in side if i not in set(pair)], asof=asof)
     keep = set(pair)
@@ -1928,7 +1928,7 @@ def append_snapshot(data=None, price=None):
             return
     row = snapshot_row(price)
     if data and data.get("updated"):
-        row["date"]=data["updated"][:10]
+        row["date"] = data.get("updated_date") or data["updated"][:10]
     gauge = lead = conf = ""
     if data:
         g, fam = compute_gauge(data, price)

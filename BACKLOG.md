@@ -39,83 +39,21 @@ and `capex-data.json`. Three things are stated on the page as unread or unverifi
 
 ## Constituent roll – the 2027 vintage
 
-**Status:** Open – the mechanism shipped 2026-10-22 (`feat/constituent-vintages-and-expiry-watchdog`):
-one constituent file in dated vintages, the coverage watchdog, chain-linked pair levels and the
-roll rule. What is left is curation: which 2027 markets carry the pair, and when they join.
-**Component:** `omen/constituents.js`, `omen/update-market-data.py` (`build_coverage`, `chain_levels`),
-`omen/index.html` (`verdictOf`), `omen/omen-common.js`
-**Priority:** Critical – by 2026-12-15
+**Reviewed December 22, 2026.** The [dated roster](omen/constituents.js) and [publication test](omen/test_reading.py) cover the December 24 overlap and the January 1 cutover. The minimum stays at three live markets per side. The verdict still uses raw prices.
 
-### Problem
+| UTC date | Bull | Bear | China | Macro |
+| --- | ---: | ---: | ---: | ---: |
+| December 23 | 7 | 7 | 2 | 4 |
+| December 24–31 | 11 | 12 | 4 | 4 |
+| January 1 | 5 | 5 | 3 | 3 |
 
-The verdict's direction axis is the Bull share of a basket of Polymarket markets, and the
-basket is year-dated: 16 of the 17 live markets of the 2026 vintage resolve on **2027-01-01**
-(the one survivor is "AI data center in space by Dec 31, 2027"). Three of the original twenty
-had already left by 2026-10-22 (one expired 31 Jul, one 30 Sep, one delisted 4 Sep) while
-every page still said "twenty" – and the landing page was still averaging the delisted one
-at its three-month-old baked price, which is why it read a bull share of 77% against the
-monitor's 71%. On 1 January, without a roll, the Bull index is one market and the Bear
-index is empty; the bubble market the gauge's prediction family reads expires with them.
+These are December 22 quotes replayed against each roster. With prices held fixed, the chain-linked levels stayed flat. The [Anthropic S&P 500 June book](https://polymarket.com/event/when-will-anthropic-be-added-to-the-sp-500) had a 14.5-cent spread. It is already scheduled and within the 15-cent live limit. Removing it leaves four Bull markets in January.
 
-Before that, every "by Dec 31" event market decays toward zero mechanically as its deadline
-nears, whatever the thesis does. The monitor's deadline-adjusted basis corrects for that on
-its own card; the verdict and the snapshots use raw odds.
-
-### What shipped
-
-- `constituents.js` is the one list (the fetcher parses the same literal the pages load).
-  Each market has `from` / `to`; the three departed ones carry the day they left, as
-  recorded in `snapshots.csv`, and `test_constituents.py` checks the vintages against that
-  history. No page carries a list of its own (tested).
-- `coverage` in `market-data.json`: per side configured / live / expiring-within-30-days /
-  rolling, the cliff, the next vintage, and prose warnings. Each warning is a GitHub Actions
-  annotation on the refresh run and a Telegram/ntfy alert when the warning set changes.
-  The landing chip says `17 OF 17 LIVE · 16 EXPIRE 2027-01-01` once the cliff is inside
-  120 days; the monitor's Constituents card says the same.
-- `bull_chain` / `bear_chain` in `snapshots.csv`: chain-linked levels that move only by the
-  markets both runs priced, so the 89-day trail and the cycle map do not jump at the roll.
-  `OMEN.parseSnapshots` prefers them when present; older rows keep their raw share, which
-  is continuous because the chain was anchored to raw on its first day.
-- The roll rule: a side with fewer than `roll_floor` (3) live markets has no direction read;
-  `verdictOf(share, regime, rolling=true)` returns "No edge" and the page says "basket
-  rolling". The fetcher reports the same state in `coverage.sides.<side>.rolling`.
-
-### Acceptance Criteria
-
-- [ ] **Curate the 2027 vintage.** Five successors are written down as `proposed` in
-      `constituents.js` (never members until the flag is deleted): GPT Astra 6.1+ Arena
-      debut ≥ 1440 (`6017629`, bull/tech), OpenAI IPO by Jun 30 2027 (`3957123`,
-      bull/capital), Anthropic IPO closing cap > $1.5T (`3887676`, bull/capital), AI bubble
-      burst by Jun 30 2027 (`4838928`, bear/mkt, the next `role: "bubble"`), Indiana data
-      center moratorium by Dec 31 2027 (`5126779`, bear/gov). Accept, replace or drop each.
-- [ ] **Fill the themes Polymarket had not listed for 2027 on 2026-10-22**: OpenAI announces
-      AGI; AI wins IMO gold; OpenAI consumer hardware; OpenAI / Anthropic acquired; US gov
-      removes access to a model (three legs); US enacts an AI safety bill; any-state data
-      center moratorium. Polymarket tends to list the year-dated versions in late December –
-      re-run the search then (`public-search?q=<theme>&events_status=active`, keep
-      `endDate >= 2027-01-02`).
-- [ ] **Pick the join date.** The proposals carry `from: 2026-12-15` (the bubble successor
-      `2027-01-01`). Joining before the cliff gives the chain-linker an overlap window to
-      splice across; joining on the cliff day means the roll is a one-market common set.
-      Either is honest – the chain never jumps – but the earlier date changes the live
-      basket before year end, and that is a curation call.
-- [ ] **Re-check `pred_bubble`'s range** (`OMEN.GAUGE_REFS`, 0–40%) when the six-month
-      bubble market goes live: a shorter horizon prices lower for the same belief.
-- [ ] **Decide the deadline-decay question** for the verdict: keep raw odds (today), or
-      read the pair on the monitor's deadline-adjusted basis in the last weeks of a
-      vintage. Not changed here – it moves the published rule.
-- [ ] Floor and horizon (`roll_floor: 3`, `horizon_days: 30`) are first guesses; adjust in
-      the file, every consumer reads them from there.
-- [ ] **The side-indexes (China, Macro) roll on the same day.** Since 2026-10-29 the watchdog
-      covers them and their inputs are read by job (`role` in `constituents.js`), not by id.
-      Done so far: the five dead China markets are retired with their dates (three July
-      cohort markets; top-5 and top-10, closed early on 2026-08-03), and "US recession by end
-      of 2027" (`3407418`) takes the recession role on 2027-01-01. Still without a 2027 market
-      on 2026-10-29, so their roles go empty on 1 January and the monitor's macro family
-      drops those legs: **3+ Fed cuts** (`fed_cuts`), **0 Fed cuts**, **China 2027 GDP**,
-      **Chinese company has the best / a top-3 AI model** (`china_best`, `china_top3`). The
-      China index is already below the floor (two live markets) and the refresh run warns
-      on it; adding one or two China rows clears it.
+- [x] Review [global first place](https://polymarket.com/event/chinese-model-ranked-1-on-arena-byptptpt), [Text Arena score](https://polymarket.com/event/will-a-chinese-ai-model-reach-overall-arena-score-by-december-31-2027) and [NVIDIA shipment](https://polymarket.com/event/nvidia-resumes-china-ai-chip-shipments-by) settlement rules. Only first place carries the best-model role.
+- [x] Review [US recession](https://polymarket.com/event/us-recession-by-end-of-2027-20260807185409760) and [Fed decisions](https://polymarket.com/event/how-many-fed-rate-cuts-in-2027). The three-cut outcome is exact. In 2027 each separately announced cut counts once regardless of size.
+- [ ] Inspect the [candidate report](https://aititsup.com/feeds.json) for a global top-three contract. The [June](https://polymarket.com/event/will-a-chinese-company-have-a-top-ai-model-by-june-30-2027) and [December](https://polymarket.com/event/will-a-chinese-company-have-a-top-ai-model-by-december-31-2027) books had $136 and $70 in reported liquidity. Both failed the $1,000 floor and five-cent spread limit. Check again for 2027 China GDP when listed.
+- [ ] Review any new sector-wide AI bubble or industry downturn contract and its reference range. Both [prior markets](https://polymarket.com/event/ai-bubble-burst-by) closed December 16. Keep company defaults separate.
+- [ ] Confirm live counts and spreads during the overlap and after January 1. The published summary should show both baskets only during the overlap.
 
 ## Cloudflare R2 is disabled on the account – uploads *and* deploys fail
 

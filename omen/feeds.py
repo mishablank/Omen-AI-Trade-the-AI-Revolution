@@ -19,8 +19,11 @@ QUESTIONS = [
     "US GDP growth in Q",
     "Chinese company best AI model",
 ]
+BUBBLE_QUERIES = ("AI bubble burst", "AI industry downturn")
 SEARCH = [
-    "AI bubble burst",
+    *BUBBLE_QUERIES,
+    "Chinese company top AI model",
+    "China GDP growth",
     "AI credit event",
     "OpenAI IPO",
     "AGI",
@@ -32,6 +35,9 @@ SEARCH = [
 ]
 MATCH = {
     "AI bubble burst": r"\b(?:ai|artificial intelligence)\b.*\bbubble\b|\bbubble\b.*\bai\b",
+    "AI industry downturn": r"\b(?:ai|artificial intelligence)\b.*\b(?:downturn|bubble|bust|crash)\b",
+    "Chinese company top AI model": r"\bChinese company\b.*\btop[ -]?(?:3|three)\b.*\bAI models?\b",
+    "China GDP growth": r"\bChina.*\b2027\b.*\bGDP\b|\bChina.*\bGDP\b.*\b2027\b",
     "AI credit event": r"(?=.*\b(?:default|bankruptcy|credit event)\b)(?=.*\b(?:ai|coreweave|oracle|openai|anthropic|nebius)\b)",
     "OpenAI IPO": r"(?=.*\bopenai\b)(?=.*\b(?:ipo|public)\b)",
     "AGI": r"\bagi\b|artificial general intelligence",
@@ -41,7 +47,7 @@ MATCH = {
     "AI safety": r"(?=.*\bai\b)(?=.*\b(?:safety|regulation)\b)",
     "AI model ban": r"(?=.*\b(?:ai|model)\b)(?=.*\b(?:ban|access|restrict)\b)",
 }
-IDS = ["1243588", "2745579", "1820798", "2873443", "2873458", "2873459", "2787890"]
+IDS = ["1243588", "2745579"]
 
 
 def selected(obj: dict, fields: str) -> dict:
@@ -49,6 +55,8 @@ def selected(obj: dict, fields: str) -> dict:
 
 
 def slim(row: dict, today: str) -> dict | None:
+    if row.get("acceptingOrders") is False:
+        return None
     if reading.qualify(row, today) in ("closed", "stale", "expired", "invalid"):
         return None
     try:
@@ -71,7 +79,8 @@ def candidates(events: dict, day: str, active: set) -> list:
                 if str(row["id"]) in active or reading.qualify(row, day):
                     continue
                 if (
-                    not row.get("endDate")
+                    row.get("acceptingOrders") is False
+                    or not row.get("endDate")
                     or not row.get("liquidityNum")
                     or not row.get("description")
                 ):
@@ -107,7 +116,8 @@ def candidates(events: dict, day: str, active: set) -> list:
                     "liquidity": float(row["liquidityNum"]),
                 }
     return sorted(
-        groups.values(), key=lambda x: ("bubble" not in x["label"], -x["liquidity"])
+        groups.values(),
+        key=lambda x: (x["label"] not in BUBBLE_QUERIES, -x["liquidity"]),
     )
 
 
@@ -123,7 +133,9 @@ def collect(market, prev: dict, china: dict, stamp: str) -> dict:
         data = json.loads(
             market.get(
                 GAMMA
-                + "/public-search?events_status=active&limit_per_type=10&q="
+                + "/public-search?events_status=active&limit_per_type="
+                + ("50" if query in BUBBLE_QUERIES else "10")
+                + "&q="
                 + quote(query),
                 timeout=12,
                 retries=1,
@@ -147,7 +159,7 @@ def collect(market, prev: dict, china: dict, stamp: str) -> dict:
 
     tasks.update({q: (search, q) for q in QUESTIONS})
     report = prev.get("report", {})
-    if report.get("at", "")[:10] != day:
+    if report.get("at", "")[:10] != day or report.get("queries") != SEARCH:
         tasks.update({q: (search, q) for q in SEARCH})
 
     def seed(rows: list) -> list:
@@ -204,6 +216,7 @@ def collect(market, prev: dict, china: dict, stamp: str) -> dict:
         if available:
             report = {
                 "at": stamp,
+                "queries": SEARCH,
                 "missing": [q for q in SEARCH if q not in available],
                 "items": candidates(
                     available, day, {m["id"] for m in market.constituents_at(day)}

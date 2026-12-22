@@ -48,10 +48,25 @@ console.log("constituents — vintages / roll state / coverage / chained snapsho
   ok("vintage/china and macro ride along", today.some((m) => m.side === "china") && today.some((m) => m.side === "macro"));
   ok("vintage/defaults to today", OMEN.constituentsAt(DOC).length > 0);
   eq("bubble/today", OMEN.bubbleIdAt(DOC, "2026-10-22"), "691340");
-  const active = { ...DOC, markets: DOC.markets.map((m) => ({ ...m, proposed: false })) };
-  eq("bubble/the successor takes over on its from date", OMEN.bubbleIdAt(active, "2027-01-02"), "4838928");
+  eq("bubble/closed contracts stay out", OMEN.bubbleIdAt(DOC, "2027-01-01"), null);
+  eq("china/new year", OMEN.constituentsAt(DOC, "2027-01-01", "china").length, 3);
+  eq("macro/new year", OMEN.constituentsAt(DOC, "2027-01-01", "macro").length, 3);
   eq("bubble/none when no live member carries the role", OMEN.bubbleIdAt({ markets: [] }, "2026-10-22"), null);
   console.log("  constituentsAt / bubbleIdAt");
+}
+
+{
+  const src = readFileSync(join(HERE, "polymarket-ai-index.html"), "utf8");
+  const code = src.slice(src.indexOf("function loadQuotes()"), src.indexOf("async function fetchHistories()"))
+    + src.slice(src.indexOf("const roleMarket="), src.indexOf("function drawdown("));
+  const read = new Function("OMEN", "CONST_DOC", "mkt",
+    "let CONSTITUENTS, BUBBLE_ID; const markets=new Map(), coverage={};" + code +
+    "loadQuotes(); return [macroRecession(), macroFedCuts(), chinaBestModel(), chinaTop3(), BUBBLE_ID];");
+  const all = {"609655":0.01,"616905":0.02,"1820798":0.03,"2873443":0.04,
+    "3407418":0.31,"7737770":0.06,"7404394":0.12,"7669255":0.88,"691340":1};
+  const quote = day => read(OMEN, DOC, {updated_date:day, updated:"2027-01-01T00:00:04Z", poly:{all}});
+  eq("roles/final December collection finishing after midnight", quote("2026-12-31"), [1,2,3,4,null]);
+  eq("roles/new year excludes old quotes and proxies", quote("2027-01-01"), [31,6,12,null,null]);
 }
 
 /* ---------- rollState ---------- */

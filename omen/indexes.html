@@ -238,7 +238,7 @@ async function fetchSparks(){
 async function goLive(){
   try{
     const md=await (await fetch("market-data.json")).json();
-    MARKETS=OMEN.constituentsAt(CONST_DOC,md.updated.slice(0,10)).filter(c=>c.side==="bull"||c.side==="bear").map(c=>{
+    MARKETS=OMEN.constituentsAt(CONST_DOC,md.updated_date||md.updated.slice(0,10)).filter(c=>c.side==="bull"||c.side==="bear").map(c=>{
       const q=md.poly.quotes?.[c.id],yes=md.poly.price[c.id];
       return {...c,ht:c.htype,yes,d1:q?.d1??null,endDate:q?.end||null,closed:yes==null};
     });

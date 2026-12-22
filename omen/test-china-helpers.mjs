@@ -40,7 +40,7 @@ const ok = (name, cond, detail) => {
 
 console.log("china monitor – flagship line resolution / market discovery filter\n");
 
-const CONSTS = slice("const PM_SEED = [", "const EQ_SYMS");
+const CONSTS = slice("const PM_DISCOVER = [", "const EQ_SYMS");
 const OMEN_STUB = { OMEN: { jsonList: (s) => { try { return JSON.parse(s || "[]"); } catch { return []; } } } };
 
 /* ---------- resolveFamilies: pin the line, resolve the version ---------- */
@@ -119,6 +119,22 @@ const OMEN_STUB = { OMEN: { jsonList: (s) => { try { return JSON.parse(s || "[]"
      !pat("DeepSeek (pro)", PRICE_FAMILIES_CN).test("deepseek/deepseek-v4-flash"));
   ok("Claude Opus does not match the -fast tier",
      !pat("Claude Opus", PRICE_FAMILIES_US).test("anthropic/claude-opus-5-fast"));
+}
+
+{
+  const { publishedChina } = build(slice("function publishedChina(", "async function loadPM(){"), ["publishedChina"]);
+  const result = publishedChina({
+    coverage: {markets: [
+      {id:"new", side:"china", label:"2027 China", status:"live"},
+      {id:"old", side:"china", label:"2026 China", status:"closed"},
+      {id:"macro", side:"macro", status:"live"}
+    ]},
+    poly: {quotes: {new:{yes:0, slug:"arena", d1:-0.1}, old:{yes:1}, macro:{yes:0.6}}}
+  });
+  eq("only live China quotes", result.length, 1);
+  eq("uses the published label", result[0].label, "2027 China");
+  eq("zero is a valid quote", result[0].p, 0);
+  eq("keeps the event link", result[0].slug, "arena");
 }
 
 /* ---------- pmAccept: what discovery is allowed to put in the table ---------- */

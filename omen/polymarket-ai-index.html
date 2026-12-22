@@ -678,7 +678,7 @@ function parseMarket(m){
     url:m.events&&m.events[0]?`https://polymarket.com/event/${m.events[0].slug}`:`https://polymarket.com/market/${m.slug}` };
 }
 function loadQuotes(){
-  const day=mkt.updated.slice(0,10);
+  const day=mkt.updated_date||mkt.updated.slice(0,10);
   CONSTITUENTS=OMEN.constituentsAt(CONST_DOC,day);
   BUBBLE_ID=OMEN.bubbleIdAt(CONST_DOC,day);
   markets.clear();
@@ -1160,14 +1160,12 @@ function bubbleSentiment(){
   for(const id of BUBBLE_SENTIMENT_IDS){ const m=markets.get(id); if(m&&!m.closed){ sum+=m.yes*100; n++; } }
   return n?sum/n:null;
 }
-// Each reads the market doing that job today (constituents.js `role`), not a fixed id, so a
-// successor takes over on its start date instead of the family going dark when a year-dated
-// market resolves. The fallback ids are the 2026 vintage, for a page loaded without the file.
-const roleYes=(role,fallback)=>{ const m=markets.get((OMEN.roleIdAt?OMEN.roleIdAt(CONST_DOC,role):null)||fallback); return m&&!m.closed?m.yes*100:null; };
-function macroRecession(){ return roleYes("recession","609655"); }
-function macroFedCuts(){ return roleYes("fed_cuts","616905"); }
-function chinaTop3(){ return roleYes("china_top3","2873443"); }
-function chinaBestModel(){ return roleYes("china_best","1820798"); }
+const roleMarket=role=>markets.get(OMEN.roleIdAt(CONST_DOC,role,mkt.updated_date||mkt.updated.slice(0,10)));
+const roleYes=role=>{ const m=roleMarket(role); return m&&!m.closed?m.yes*100:null; };
+function macroRecession(){ return roleYes("recession"); }
+function macroFedCuts(){ return roleYes("fed_cuts"); }
+function chinaTop3(){ return roleYes("china_top3"); }
+function chinaBestModel(){ return roleYes("china_best"); }
 function drawdown(series){ if(!series||!series.length) return null; const hi=Math.max(...series.map(p=>p.c)); return (series[series.length-1].c/hi-1)*100; }
 
 function computeSignals(){
@@ -1187,14 +1185,14 @@ function computeSignals(){
   // `plain` is the jargon-free name the verdict block uses when this row is the regime trigger;
   // `pl` marks a plural subject so the verdict block's verbs agree
   s.stack=[
-    {name:"AI bubble burst in 2026 (Polymarket)", plain:"bubble-burst odds", pl:true, v:bubble&&!bubble.closed?bubble.yes*100:null, sub:"3+ triggers: NVDA −50% ATH, SOXX −40%, lab bankruptcy/acquisition, H100 ≤ $1, supplier collapse"},
+    {name:"AI bubble burst (Polymarket)", plain:"bubble-burst odds", pl:true, v:bubble&&!bubble.closed?bubble.yes*100:null, sub:bubble?.question||"No qualifying sector-wide contract"},
     {name:"NVDA deep-downside touch this month", plain:"the odds NVDA touches its deep-downside level this month", pl:true, v:nvdaTailProb(), sub:"lowest listed strike, monthly bracket markets", link:["markets","p-nvda"]},
     {name:"H100 rent below $2.00 at month end", plain:"the odds H100 rent ends the month below $2.00", pl:true, v:h100Sub2(), sub:"GPU rental bracket markets", link:["gpu","p-h100"]},
     {name:"B200 rent below $3.00 at month end", plain:"the odds B200 rent ends the month below $3.00", pl:true, v:b200Sub3(), sub:"B200 (Blackwell) GPU rental bracket markets — next-gen demand proxy", link:["gpu","p-b200"]},
     {name:"Funding window: IPO odds 7d change", plain:"the AI funding window", v:fundingDelta(), sub:"max of OpenAI / Anthropic 2026 IPO; sharp drop = funding window closing", isDelta:true},
     {name:"Bubble sentiment (extreme euphoria)", plain:"bubble sentiment", v:bubbleSentiment(), sub:"avg of OpenAI $1T IPO + AGI + Anthropic IPO odds; >70% = euphoric", link:["prediction-markets","p-constituents"]},
-    {name:"US recession probability", plain:"US recession odds", pl:true, v:macroRecession(), sub:"Polymarket: "+((CONST_DOC.markets||[]).find(m=>OMEN.roleIdAt&&m.id===OMEN.roleIdAt(CONST_DOC,"recession"))?.label||"US recession")},
-    {name:"China AI: top-3 model odds", plain:"the odds a Chinese lab has a top-3 model", pl:true, v:chinaTop3(), sub:"Polymarket: Chinese company has a top-3 AI model by Dec 31"},
+    {name:"US recession probability", plain:"US recession odds", pl:true, v:macroRecession(), sub:roleMarket("recession")?.question||"US recession odds unavailable"},
+    {name:"China AI: top-3 model odds", plain:"the odds a Chinese lab has a top-3 model", pl:true, v:chinaTop3(), sub:roleMarket("china_top3")?.question||"No qualifying global top-three contract"},
   ];
   s.gauge=computeGauge();
   sig=s; return s;

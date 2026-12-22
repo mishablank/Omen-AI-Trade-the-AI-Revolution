@@ -24,9 +24,9 @@
 //             live member per role per day):
 //               bubble      the gauge's prediction family and the regime's single-market trip
 //               recession   the monitor's macro family (US recession odds)
-//               fed_cuts    the monitor's macro family (easing-cycle odds)
-//               china_top3  the monitor's macro family and the China single-signal trip
-//               china_best  the claims-watch China read
+//               fed_cuts    the monitor's macro family (exactly three cuts)
+//               china_top3  the monitor's macro family (global top-three odds)
+//               china_best  global first-place odds for a Chinese model
 //
 // The China and Macro side-indexes are watched the same way (coverage.sides.china /
 // .macro) but never drive the verdict: a thin side-index warns, it does not roll.
@@ -37,7 +37,7 @@
 // live markets per side, the next expiry cliff and the markets inside `horizon_days` of it,
 // and the refresh run warns (and alerts) when half a side expires within the horizon.
 //
-// December 20 review: seven days of overlap. Unpriced roles stay missing.
+// December 24 through 31 inclusive gives eight UTC dates of overlap. Unpriced roles stay missing.
 window.OMEN_CONSTITUENTS = {
   "curated": "2026-07-10",
   "roll_floor": 3,
@@ -55,15 +55,14 @@ window.OMEN_CONSTITUENTS = {
     {"id": "7360584", "side": "bull", "theme": "tech", "group": "agi", "label": "Google announces AGI before 2028", "slug": "google-announces-it-has-achieved-agi-before-2028", "htype": "event", "from": "2026-12-24", "to": "2028-01-01"},
     {"id": "656312", "side": "bull", "theme": "capital", "htype": "event", "label": "OpenAI IPO by Dec 31, 2026", "slug": "openai-ipo-by", "from": "2026-07-10", "to": "2027-01-01", "group": "openai_ipo"},
     {"id": "656313", "side": "bull", "theme": "capital", "htype": "event", "label": "OpenAI $1t+ IPO before 2027", "slug": "openai-1t-ipo-before-2027", "from": "2026-07-10", "to": "2027-01-01", "group": "openai_ipo"},
-    {"id": "2413330", "side": "bull", "theme": "capital", "htype": "event", "label": "Anthropic IPO by Dec 31, 2026", "slug": "anthropic-ipo-by", "from": "2026-07-10", "to": "2027-01-01"},
-    {"id": "2109881", "side": "bull", "theme": "capital", "htype": "structural", "label": "Anthropic market cap flips BTC by Dec 31", "slug": "will-anthropic-flip-btc-by-december-31", "from": "2026-07-10", "to": "2027-01-01"},
+    {"id": "2413330", "side": "bull", "theme": "capital", "htype": "event", "label": "Anthropic IPO by Dec 31, 2026", "slug": "anthropic-ipo-by", "from": "2026-07-10", "to": "2026-11-20"},
+    {"id": "2109881", "side": "bull", "theme": "capital", "htype": "structural", "label": "Anthropic market cap flips BTC by Dec 31", "slug": "will-anthropic-flip-btc-by-december-31", "from": "2026-07-10", "to": "2026-11-21"},
     {"id": "3957123", "side": "bull", "theme": "capital", "htype": "event", "label": "OpenAI IPO by Jun 30, 2027", "slug": "openai-ipo-by", "from": "2026-12-24", "to": "2027-07-01", "group": "openai_ipo"},
     {"id": "3887676", "side": "bull", "theme": "capital", "htype": "structural", "label": "Anthropic IPO closing market cap above $1.5T (by Dec 31, 2027)", "slug": "anthropic-ipo-closing-market-cap-above", "from": "2026-12-15", "proposed": true, "note": "2027 successor to 2109881 / 2413330 – prices the IPO valuation rather than the IPO date"},
     {"id": "7177977", "side": "bull", "theme": "capital", "group": "inclusion", "label": "Anthropic joins S&P 500 by June 30, 2027", "slug": "when-will-anthropic-be-added-to-the-sp-500", "htype": "event", "from": "2026-12-24", "to": "2027-07-01"},
-    {"id": "691340", "side": "bear", "theme": "mkt", "htype": "structural", "label": "AI bubble burst in 2026 (3+ crash triggers)", "slug": "ai-bubble-burst-by", "from": "2026-07-10", "role": "bubble", "reflexive": true, "to": "2027-01-01"},
+    {"id": "691340", "side": "bear", "theme": "mkt", "htype": "structural", "label": "AI bubble burst in 2026 (3+ crash triggers)", "slug": "ai-bubble-burst-by", "from": "2026-07-10", "role": "bubble", "reflexive": true, "to": "2026-12-17"},
     {"id": "676827", "side": "bear", "theme": "mkt", "htype": "event", "label": "OpenAI acquired before 2027", "slug": "openai-acquired-before-2027", "from": "2026-07-10", "to": "2027-01-01", "group": "acquisition"},
     {"id": "676846", "side": "bear", "theme": "mkt", "htype": "event", "label": "Anthropic acquired before 2027", "slug": "anthropic-acquired-before-2027", "from": "2026-07-10", "to": "2027-01-01", "group": "acquisition"},
-    {"id": "4838928", "side": "bear", "theme": "mkt", "htype": "structural", "label": "AI bubble burst by Jun 30, 2027", "slug": "ai-bubble-burst-by", "from": "2027-01-01", "proposed": true, "role": "bubble", "reflexive": true, "note": "Closed before its deadline. Do not substitute a company default for a sector bubble."},
     {"id": "7867839", "side": "bear", "theme": "mkt", "group": "acquisition", "label": "OpenAI acquisition announced before 2028", "slug": "which-companies-will-be-acquired-before-2028", "htype": "event", "from": "2026-12-24", "to": "2028-01-01"},
     {"id": "7867841", "side": "bear", "theme": "mkt", "group": "acquisition", "label": "Anthropic acquisition announced before 2028", "slug": "which-companies-will-be-acquired-before-2028", "htype": "event", "from": "2026-12-24", "to": "2028-01-01"},
     {"id": "7523808", "side": "bear", "theme": "mkt", "group": "default", "label": "CoreWeave credit event before 2028", "slug": "which-ai-companies-default-before-2028", "htype": "event", "from": "2026-12-24", "to": "2028-01-01"},
@@ -82,11 +81,16 @@ window.OMEN_CONSTITUENTS = {
     {"id": "2431240", "side": "china", "htype": "event", "label": "Alibaba has the best Chinese AI model end of July 2026", "from": "2026-07-12", "to": "2026-08-01", "note": "resolved 2026-07-31 by its own terms"},
     {"id": "2431245", "side": "china", "htype": "event", "label": "DeepSeek has the best Chinese AI model end of July 2026", "from": "2026-07-12", "to": "2026-08-01", "note": "resolved 2026-07-31 by its own terms"},
     {"id": "2431244", "side": "china", "htype": "event", "label": "Z.ai has the best Chinese AI model end of July 2026", "from": "2026-07-12", "to": "2026-08-01", "note": "resolved 2026-07-31 by its own terms"},
+    {"id": "7404394", "side": "china", "htype": "event", "label": "Chinese model ranks first on Text Arena Overall by Dec 31, 2027", "slug": "chinese-model-ranked-1-on-arena-byptptpt", "from": "2027-01-01", "to": "2028-01-01", "role": "china_best"},
+    {"id": "7669255", "side": "china", "htype": "event", "label": "Chinese model reaches 1500 on Text Arena Overall by Dec 31, 2027", "slug": "will-a-chinese-ai-model-reach-overall-arena-score-by-december-31-2027", "from": "2026-12-24", "to": "2028-01-01"},
+    {"id": "7330165", "side": "china", "htype": "event", "label": "NVIDIA resumes AI chip shipments to China by Dec 31, 2027", "slug": "nvidia-resumes-china-ai-chip-shipments-by", "from": "2026-12-24", "to": "2028-01-01"},
     {"id": "609655", "side": "macro", "htype": "event", "label": "US recession by end of 2026", "from": "2026-07-12", "role": "recession", "to": "2027-01-01"},
-    {"id": "3407418", "side": "macro", "htype": "event", "label": "US recession by end of 2027", "from": "2027-01-01", "role": "recession", "note": "like-for-like 2027 successor to 609655 (same question, next year); takes the macro family's recession leg over on 2027-01-01"},
-    {"id": "616905", "side": "macro", "htype": "event", "label": "3+ Fed rate cuts in 2026 (easing cycle)", "from": "2026-07-12", "role": "fed_cuts", "to": "2027-01-01"},
+    {"id": "3407418", "side": "macro", "htype": "event", "label": "US recession by end of 2027", "slug": "us-recession-by-end-of-2027-20260807185409760", "from": "2027-01-01", "to": "2028-01-01", "role": "recession"},
+    {"id": "616905", "side": "macro", "htype": "event", "label": "Exactly three 25 bp Fed cuts in 2026", "from": "2026-07-12", "role": "fed_cuts", "to": "2027-01-01"},
     {"id": "616902", "side": "macro", "htype": "event", "label": "0 Fed rate cuts in 2026 (tight stance)", "from": "2026-07-12", "to": "2027-01-01"},
-    {"id": "1192817", "side": "macro", "htype": "event", "label": "China 2026 GDP growth between 1-2% (slowdown)", "from": "2026-07-12", "to": "2027-01-01"}
+    {"id": "1192817", "side": "macro", "htype": "event", "label": "China 2026 GDP growth between 1-2% (slowdown)", "from": "2026-07-12", "to": "2027-01-01"},
+    {"id": "7737770", "side": "macro", "htype": "event", "label": "Exactly three Fed rate cut announcements in 2027", "slug": "how-many-fed-rate-cuts-in-2027", "from": "2027-01-01", "to": "2028-01-01", "role": "fed_cuts"},
+    {"id": "7737767", "side": "macro", "htype": "event", "label": "No Fed rate cuts in 2027", "slug": "how-many-fed-rate-cuts-in-2027", "from": "2027-01-01", "to": "2028-01-01"}
   ],
-  "reviewed": "2026-12-20"
+  "reviewed": "2026-12-22"
 };
