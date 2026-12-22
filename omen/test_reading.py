@@ -36,6 +36,76 @@ def test_handover_does_not_reuse_expired_markets() -> None:
     assert market.bubble_id_at("2027-01-02") != "691340"
 
 
+def test_december_rollover_through_publication(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from urllib.parse import parse_qs, urlsplit
+
+    monkeypatch.setattr(market, "OUT", str(tmp_path / "market-data.json"))
+    for name in ("POLY_IDS", "BEAR_SLEEVES", "BUBBLE_ID"):
+        monkeypatch.setattr(market, name, getattr(market, name))
+
+    def quotes(url: str) -> str:
+        bids = {"7360579": 0.4, "7360584": 0.3, "3957123": 0.6, "7177977": 0.1}
+        return json.dumps(
+            [
+                {
+                    "id": mid,
+                    "bestBid": bids.get(mid, 0.2),
+                    "bestAsk": bids.get(mid, 0.2) + 0.02,
+                    "endDate": "2028-01-01",
+                    "liquidityNum": 2000,
+                }
+                for mid in parse_qs(urlsplit(url).query)["id"]
+                if mid not in missing
+            ]
+        )
+
+    def collect(tasks: dict) -> dict:
+        read, day = tasks["poly", "gamma"]
+        return {
+            ("poly", "gamma"): read(day),
+            ("vol", "VXN"): [{"d": day, "c": 20}],
+            ("equity", "NVDA"): [{"d": day, "c": 100}],
+        }
+
+    monkeypatch.setattr(market, "get", quotes)
+    monkeypatch.setattr(market, "parallel", collect)
+    missing = set()
+    history = {}
+    for day, counts in [
+        ("2026-12-23", (7, 7, 2, 4)),
+        ("2026-12-24", (11, 12, 4, 4)),
+        ("2026-12-31", (11, 12, 4, 4)),
+        ("2027-01-01", (5, 5, 3, 3)),
+    ]:
+        monkeypatch.setattr(market.reading, "iso", lambda day=day: day + "T00:00:00Z")
+        data, prices = market.build(core=True)
+        history = market.reading.archive(data, history, "")
+        brief = market.reading.summary(data, history)
+        sides = data["coverage"]["sides"]
+        assert (
+            tuple(sides[k]["live"] for k in ("bull", "bear", "china", "macro"))
+            == counts
+        )
+        assert len(prices) == sum(counts[:2])
+        assert brief["gauge"]["bubble"] is None and "pred" in brief["missing"]
+        if day in ("2026-12-24", "2026-12-31"):
+            old, new = brief["handover"]["outgoing"], brief["handover"]["incoming"]
+            assert old["counts"] == {"bull": 7, "bear": 7}
+            assert new["counts"] == {"bull": 5, "bear": 5}
+            assert old["share"] == 0.5 and new["share"] > 0.55
+        else:
+            assert "handover" not in brief
+    assert brief["share"] == new["share"]
+    assert data["coverage"]["warnings"] == []
+    missing.add("7177977")
+    assert market.build(core=True)[0]["reading"]["counts"]["bull"] == 4
+    missing.update(["7360579", "7360584"])
+    thin = market.build(core=True)[0]["reading"]
+    assert thin["rolling"] == ["bull"] and thin["share"] is None
+
+
 def test_frozen_moratorium_flip_and_missing_family() -> None:
     doc = market.constituents_at("2026-12-19")
     prices = dict(
@@ -350,11 +420,54 @@ def test_candidate_report_keeps_settlement_rules_separate() -> None:
         dict(row, id="4", bestAsk=0.5),
         dict(row, id="5", liquidityNum=10),
         dict(row, id="6", question="Will SpaceX go public?"),
+        dict(row, id="7", acceptingOrders=False),
+        dict(row, id="8", closed=True),
     ]
     found = feeds.candidates(
         {feeds.SEARCH[0]: [{"slug": "bubble", "markets": rows}]}, "2026-12-20", set()
     )
     assert [x["id"] for x in found] == ["2", "3"]
+    events = {
+        "AI industry downturn": [
+            {
+                "slug": "downturn",
+                "markets": [
+                    dict(
+                        row,
+                        id="9",
+                        question="AI industry downturn by December 31, 2027?",
+                    ),
+                    dict(row, id="10", question="Will CoreWeave default before 2028?"),
+                    dict(row, id="11", question="Will the US have a downturn in 2027?"),
+                ],
+            }
+        ]
+    }
+    hits = feeds.candidates(events, "2026-12-22", set())
+    assert [x["id"] for x in hits] == ["9"]
+
+
+def test_expanded_candidate_search_runs_once_on_deployment_day() -> None:
+    import feeds
+
+    class Provider:
+        searches = []
+
+        @classmethod
+        def parallel(cls, tasks: dict) -> dict:
+            cls.searches.append(set(tasks).intersection(feeds.SEARCH))
+            return {k: [] for k in tasks}
+
+        @staticmethod
+        def constituents_at(day: str) -> list:
+            return []
+
+    stamp = "2026-12-22T05:00:00Z"
+    previous = {"report": {"at": stamp, "items": []}}
+    first = feeds.collect(Provider, previous, {}, stamp)
+    feeds.collect(Provider, first, {}, stamp)
+    assert Provider.searches == [set(feeds.SEARCH), set()]
+    assert "AI industry downturn" in first["report"]["queries"]
 
 
 def test_invalid_quotes_and_no_false_sensitivity() -> None:

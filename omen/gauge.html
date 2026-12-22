@@ -319,7 +319,7 @@ function applyServerData(mkt){
 }
 $("refRanges").innerHTML="– "+OMEN.gaugeRefsProse("server");
 fetch("market-data.json").then(r=>r.json()).then(md=>{
-  const roster=OMEN.constituentsAt(CONST_DOC,md.updated.slice(0,10),"bear");
+  const roster=OMEN.constituentsAt(CONST_DOC,md.updated_date||md.updated.slice(0,10),"bear");
   $("familyCount").title=roster.length+" configured Bear questions";
   applyServerData(md);
   if(!OMEN.isReadingFresh(md.updated)) $("familyCount").textContent+=" · delayed";

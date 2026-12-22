@@ -79,11 +79,20 @@ def test_at_most_one_live_market_per_role_per_day():
                 assert umd.role_id_at(role, day, DOC) == newest["id"]
 
 
-def test_the_recession_leg_hands_over_on_new_years_day():
-    assert umd.role_id_at("recession", "2026-12-31", DOC) == "609655"
-    assert umd.role_id_at("recession", "2027-01-01", DOC) == "3407418"
-    # roles with no successor yet simply have no holder once the 2026 market is gone
-    assert umd.role_id_at("fed_cuts", "2026-10-22", DOC) == "616905"
+def test_side_indexes_switch_to_reviewed_contracts_on_new_years_day():
+    roles = {"recession": ("609655", "3407418"), "fed_cuts": ("616905", "7737770"),
+             "china_best": ("1820798", "7404394"), "china_top3": ("2873443", None)}
+    for role, (old, new) in roles.items():
+        assert umd.role_id_at(role, "2026-12-31", DOC) == old
+        assert umd.role_id_at(role, "2027-01-01", DOC) == new
+    assert umd.bubble_id_at("2026-12-17", DOC) is None
+    assert umd.bubble_id_at("2027-01-01", DOC) is None
+    for side, ids in [("china", {"7404394", "7669255", "7330165"}),
+                      ("macro", {"3407418", "7737767", "7737770"})]:
+        rows = umd.constituents_at("2027-01-01", side, DOC)
+        assert {m["id"] for m in rows} == ids
+        assert all(m.get("slug") and m.get("to") for m in rows)
+    assert not any("3+" in m["label"] for m in DOC["markets"] if m.get("role") == "fed_cuts")
 
 
 def test_the_dead_china_markets_are_retired_not_silently_absent():
@@ -231,7 +240,7 @@ def test_coverage_lists_the_next_vintage_once_it_is_dated():
     assert cov["proposed"] == 0
     # and on the day they join, they are members
     later = umd.poly_ids_at("2027-01-02", doc)
-    assert "4838928" in later["bear"] and umd.bubble_id_at("2027-01-02", doc) == "4838928"
+    assert "6017629" in later["bull"] and umd.bubble_id_at("2027-01-02", doc) is None
 
 
 # ---- chain-linked levels ----
@@ -278,6 +287,14 @@ def test_snapshot_row_writes_the_chain_cells():
     assert umd.SNAP_HEADER[-1] == "comp", "comp must stay last: it is an unquoted comma list"
 
 
+def test_snapshot_uses_membership_day_across_midnight(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    snap = tmp_path / "snapshots.csv"
+    monkeypatch.setattr(umd, "SNAP", str(snap))
+    data = {"updated_date": "2026-12-31", "updated": "2027-01-01T00:00:02Z"}
+    umd.append_snapshot(data, {"653788": 0.03})
+    assert snap.read_text().splitlines()[-1].startswith("2026-12-31,")
+
+
 def test_runner_lists_stay_identical():
     """test_regime_explainer.SUITES and package.json's `test` script must name the same
     Node suites, or one entry point silently runs fewer than the other."""
@@ -315,7 +332,7 @@ def test_the_run_reads_the_side_indexes_but_keeps_them_out_of_the_pair(monkeypat
         return json.dumps([{"id": i, "closed": False, "endDate": "2027-01-01T00:00:00Z",
                             "outcomePrices": '["0.3","0.7"]'} for i in ids])
     monkeypatch.setattr(umd, "get", fake_get)
-    monkeypatch.setattr(umd, "POLY_IDS", umd.poly_ids_at(today))
+    monkeypatch.setattr(umd, "POLY_IDS", umd.poly_ids_at("2027-01-01"))
     price, price_all, rows = umd.poly_read(today)
     assert len(asked) == 1, "one Gamma request per run"
     assert set(price) == set(pair), "the pair's price map must not grow side-index ids"

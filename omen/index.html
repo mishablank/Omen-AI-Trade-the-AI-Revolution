@@ -490,14 +490,14 @@ function show(s){
   $("use").textContent=s.adoption?s.adoption[0]+"% of businesses in Ramp’s sample paid for AI in "+s.adoption[1]+".":"Adoption data unavailable.";
   document.querySelectorAll(".matrix .on").forEach(el=>el.classList.remove("on"));
   if(s.share!=null) $("mx-"+dirOf(s.share)+"-"+g.regime)?.classList.add("on");
-  $("rule").textContent="Rule "+s.version+" · "+s.counts.bull+" Bull and "+s.counts.bear+" Bear questions priced out of "+OMEN.constituentsAt(window.OMEN_CONSTITUENTS,s.at.slice(0,10)).filter(m=>["bull","bear"].includes(m.side)).length+" configured. Each side needs "+s.floor+".";
+  $("rule").textContent="Rule "+s.version+" · "+s.counts.bull+" Bull and "+s.counts.bear+" Bear questions priced out of "+OMEN.constituentsAt(window.OMEN_CONSTITUENTS,(s.started||s.at).slice(0,10)).filter(m=>["bull","bear"].includes(m.side)).length+" configured. Each side needs "+s.floor+".";
   $("families").innerHTML=Object.entries(g.fam).map(([k,v])=>'<div><span>'+esc(names[k])+'</span><meter min="0" max="100" value="'+(v??0)+'" '+(v==null?'hidden':'')+'></meter><b>'+(v==null?"Missing":v.toFixed(1))+'</b></div>').join("");
   $("method").textContent="Each available input contributes "+(100/active).toFixed(1)+"% of stress. Bull share of 45% or less is bearish. At 55% or more it is bullish. Between them, opinion is split.";
   const cadence=s.cadence||{};
   $("quality").textContent=(cadence.count>1?"Last "+cadence.count+" readings within four weeks · median gap "+cadence.median+" min · 95th percentile "+cadence.p95+" min. ":"")+(s.oldest?"Oldest included observation "+s.oldest+". ":"")+(s.oldestQuote?"Oldest market quote "+s.oldestQuote+". ":"")+Object.entries(s.issues).map(([k,v])=>k+" "+v).join(" · ");
   $("pressure").textContent="Average YES prices · Technology "+fmt(s.themes.tech)+" · Capital markets "+fmt(s.themes.capital)+" · Financial distress "+fmt(s.themes.mkt)+" · Policy restrictions "+fmt(s.themes.gov)+".";
   $("variants").textContent="Sensitivity checks · "+s.flipCount+" single-question removals change the verdict. Giving each theme equal weight yields "+fmt(s.alternatives.theme)+" Bull. Counting related questions together yields "+fmt(s.alternatives.group)+".";
-  $("handover").textContent=(s.cliff?.date?s.cliff.count+" markets expire on "+s.cliff.date+". ":"")+(s.handover?"Outgoing basket "+fmt(s.handover.outgoing.share)+" Bull. Incoming basket "+fmt(s.handover.incoming.share)+" Bull.":"");
+  $("handover").textContent=(s.cliff?.date?s.cliff.count+" markets expire on "+s.cliff.date+". ":"")+(s.handover?"Outgoing basket "+fmt(s.handover.outgoing.share)+" Bull. Incoming basket "+fmt(s.handover.incoming.share)+" Bull. The mix of questions can move Bull share even when prices hold steady.":"");
   const colors={riskon:"#7cc4a0",constructive:"#59987b",riskoff:"#df7765",caution:"#e3a63c",mixed:"#8a8883"};
   const description=row=>row[0]+" · "+(row[2]?label(row[2])+" · "+row[1]+(row[4]?" · reconstructed":""):"no observation");
   $("tapeCells").innerHTML=s.series.map(row=>'<span title="'+esc(description(row))+'" style="background:'+(colors[row[2]]||"transparent")+';border:'+(row[2]==="insufficient"?"1px solid #aaa":"none")+'"></span>').join("");

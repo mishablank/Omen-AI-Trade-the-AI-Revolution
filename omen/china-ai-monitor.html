@@ -523,21 +523,7 @@ const HF_US_FAMILY = /llama|gemma|gpt-oss|phi-|phi\d|nemotron|olmo|granite|dbrx/
 // list here went stale the moment each lab shipped its next generation.
 const GH_SEED = ["deepseek-ai/DeepSeek-V3","deepseek-ai/DeepSeek-R1","QwenLM/Qwen3","zai-org/GLM-5","MoonshotAI/Kimi-K2","MiniMax-AI/MiniMax-M2","XiaomiMiMo/MiMo"];
 
-/* ---- prediction markets ----
- * Curated core, plus discovery to replace rows as they resolve. Pinning ids alone
- * rots: the three "best Chinese AI model at end of July 2026" markets resolved and
- * vanished from the API entirely, and because loadPM() drops anything it cannot
- * fetch, the panel silently shrank from eight rows to five with the freshness dot
- * still reading "live". Their successors (the end-of-August and end-of-September
- * cohorts) are found by PM_DISCOVER below.
- */
-const PM_SEED = [
-  { id:"1820798", label:"Chinese company has the best AI model by Dec 31, 2026" },
-  { id:"2873443", label:"Chinese company has a top-3 AI model by Dec 31, 2026" },
-  { id:"2873458", label:"Chinese company has a top-5 AI model by Dec 31, 2026" },
-  { id:"2873459", label:"Chinese company has a top-10 AI model by Dec 31, 2026" },
-  { id:"2787890", label:"US government removes public access to a major Chinese AI model in 2026" }
-];
+/* ---- prediction markets ---- */
 // Gamma's search is broad - "Chinese AI" alone returns the Chinese-Military-Companies
 // list markets and a full ladder of second/third-best rungs. Accept only the monthly
 // "best Chinese AI model" cohort, and only rungs with real money behind them.
@@ -798,21 +784,21 @@ function pmAccept(spec, ev, m, have){
            slug: ev.slug || m.slug || null, vol, found:true,
            tok: OMEN.jsonList(m.clobTokenIds)[0] ?? null };
 }
+function publishedChina(data){
+  const rows = [];
+  for(const m of data?.coverage?.markets || []){
+    // Include the Chinese model access question while it belongs to Bear.
+    if(m.status !== "live" || (m.side !== "china" && m.id !== "2787890")) continue;
+    const q = data.poly?.quotes?.[m.id];
+    if(q?.yes == null) continue;
+    rows.push({id:m.id, label:m.label, p:q.yes, d24:q.d1, slug:q.slug, found:false});
+  }
+  return rows;
+}
 async function loadPM(){
-  const out = new Map();
-  let ok = false;
-  try{
-    const d = await OMEN.feed("seed");
-    const byId = new Map(d.map(m=>[String(m.id),m]));
-    for(const spec of PM_SEED){
-      const m = byId.get(spec.id);
-      if(!m || m.closed) continue;
-      out.set(spec.id, { ...spec, p:pmPrice(m), d24:pmDelta(m),
-                         slug: m.slug ? (m.events?.[0]?.slug || m.slug) : null, found:false,
-                         tok: OMEN.jsonList(m.clobTokenIds)[0] ?? null });
-    }
-    ok = true;
-  }catch(e){}
+  const live = Date.now()-Date.parse(S.eq?.updated) < 36*3600000 ? publishedChina(S.eq) : [];
+  const out = new Map(live.map(m=>[m.id,m]));
+  let ok = out.size > 0;
   for(const spec of PM_DISCOVER){
     try{
       const d = {events:await OMEN.feed(spec.q)};
@@ -849,6 +835,12 @@ function renderCapexAsym(){
   const basis = ca.cn.map(c => ({BABA:"Alibaba", TCEHY:"Tencent", BIDU:"Baidu"})[c.sym]+" "+c.window+" ("+c.basis+")").join("; ");
   $("caNote").innerHTML = "Directional: Chinese disclosures lag a quarter or more, and the windows are not identical &ndash; "
     + esc(basis) + ". US side is audited XBRL (as of " + esc(ca.us_asof || "?") + "); CNY converted at FRED's daily rate (" + esc(ca.fx_asof) + "). ByteDance is private and absent, so the Chinese total is a floor.";
+}
+async function refreshMarkets(){
+  await loadEQ();
+  renderEQ();
+  await loadPM();
+  renderPM();
 }
 async function loadEQ(){
   try{
@@ -1538,14 +1530,14 @@ async function boot(){
   renderPM();   // Kalshi rows render immediately; Polymarket rows join once live
   renderInvestment();
   renderShareSparks();
-  await Promise.all([ loadOpenRouter().then(()=>{renderOR();renderTopModels();renderTrend();}), loadPrices().then(renderPrices), loadHF().then(renderHF), loadGH().then(renderGH), loadPM().then(renderPM), loadEQ().then(renderEQ), loadCapexAsym().then(renderCapexAsym) ]);
+  await Promise.all([ loadOpenRouter().then(()=>{renderOR();renderTopModels();renderTrend();}), loadPrices().then(renderPrices), loadHF().then(renderHF), loadGH().then(renderGH), refreshMarkets(), loadCapexAsym().then(renderCapexAsym) ]);
   renderGauge();
   renderSafety();
   renderScatter();   // needs both the resolved price lines and the arena Elo list
 }
 boot();
-setInterval(()=>{ loadOpenRouter().then(()=>{renderOR();renderTopModels();renderTrend();renderGauge();}); loadPM().then(renderPM); }, 5*60e3);
-setInterval(()=>{ loadEQ().then(renderEQ); }, 10*60e3);
+setInterval(()=>{ loadOpenRouter().then(()=>{renderOR();renderTopModels();renderTrend();renderGauge();}); }, 5*60e3);
+setInterval(refreshMarkets, 10*60e3);
 </script>
 </body>
 </html>

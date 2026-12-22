@@ -601,7 +601,7 @@ function readSignals(md,cd,constDoc){
   S.gauge=g.score??null; S.regime=g.regime||null; S.fam=g.fam||{}; S.lead=g.lead??null; S.conf=g.conf??null;
   S.bubble=g.bubble!=null?g.bubble*100:null;
   const price=(md.poly&&md.poly.price)||{};
-  const day=(md.updated||"").slice(0,10)||undefined;
+  const day=md.updated_date||(md.updated||"").slice(0,10)||undefined;
   const live=OMEN.constituentsAt(constDoc,day);
   const mean=(side)=>{const v=live.filter(m=>m.side===side&&price[m.id]!=null).map(m=>price[m.id]);return v.length?v.reduce((a,b)=>a+b,0)/v.length*100:null;};
   const b=mean("bull"),x=mean("bear");
