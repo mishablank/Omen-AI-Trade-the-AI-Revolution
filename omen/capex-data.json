@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T08:58:30Z",
+ "updated": "2026-12-23T17:29:51Z",
  "tsmc": {
   "asof": "2026-11",
   "rev_ntd_b": 561.9,
@@ -39,7 +39,7 @@
    "2025Q4–2026Q3",
    "2026Q1–2026Q4"
   ],
-  "us_asof": "2026-12-22",
+  "us_asof": "2026-12-23",
   "cn_ttm_usd_b": 42.4,
   "cn_ttm_cny_b": 284.4,
   "cn": [
@@ -225,23 +225,23 @@
   "dc_construction_saar_b": 105.2,
   "dc_yoy_pct": 93.9,
   "dc_asof": "2026-10",
-  "computers_saar_b": 513.1,
-  "gdp_saar_b": 33056.2,
+  "computers_saar_b": 513.2,
+  "gdp_saar_b": 33067.8,
   "gdp_asof": "2026-07-01",
   "pct_gdp": 1.87
  },
  "agents": {
   "asof": "2026-12-23",
   "npm": {
-   "@anthropic-ai/claude-code": 14880579,
-   "@openai/codex": 30025024,
-   "@google/gemini-cli": 621831
+   "@anthropic-ai/claude-code": 15329340,
+   "@openai/codex": 29525764,
+   "@google/gemini-cli": 622860
   },
   "pypi": {
    "claude-agent-sdk": 9331863,
    "openai-agents": 4194446
   },
-  "npm_total_wk": 45527434,
+  "npm_total_wk": 45477964,
   "series": [
    [
     "2026-11-28",
@@ -345,7 +345,7 @@
    ],
    [
     "2026-12-23",
-    45527434
+    45477964
    ]
   ]
  },
