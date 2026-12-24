@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T17:23:40Z",
+ "updated": "2026-12-24T23:09:10Z",
  "snapshot_date": "2026-12-24",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -701,28 +701,28 @@
  },
  "openrouter_week": {
   "week": "2026-12-21",
-  "cn_share": 0.6446,
-  "us_share": 0.1781,
-  "spi": 3.62,
-  "total_tokens": 152147642915434
+  "cn_share": 0.6457,
+  "us_share": 0.1762,
+  "spi": 3.664,
+  "total_tokens": 162082303540740
  },
  "vercel_gateway": {
   "asof": "2026-12-24",
-  "cn_share": 51.85,
-  "us_share": 31.31,
-  "spi": 1.656,
+  "cn_share": 50.65,
+  "us_share": 31.74,
+  "spi": 1.596,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 27.59
+    "share": 26.82
    },
    {
     "lab": "zai",
-    "share": 22.1
+    "share": 21.6
    },
    {
     "lab": "moonshotai",
-    "share": 1.41
+    "share": 1.44
    },
    {
     "lab": "alibaba",
@@ -730,11 +730,11 @@
    },
    {
     "lab": "xiaomi",
-    "share": 0.24
+    "share": 0.25
    },
    {
     "lab": "minimax",
-    "share": 0.14
+    "share": 0.15
    }
   ],
   "series": [
@@ -1040,15 +1040,15 @@
    },
    {
     "d": "2026-12-24",
-    "cn": 51.85,
-    "us": 31.31
+    "cn": 50.65,
+    "us": 31.74
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 370778400,
-  "us": 522139500,
+  "cn": 370885800,
+  "us": 522451899,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1060,7 +1060,7 @@
    },
    {
     "name": "qwen3",
-    "pulls": 49000000
+    "pulls": 49100000
    },
    {
     "name": "qwen3.5",
@@ -1121,7 +1121,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.811,
+    "p": 0.827,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1131,7 +1131,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2514
+    "n": 2523
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1164,7 +1164,7 @@
     "n": 128
    }
   ],
-  "cn_total": 2897,
+  "cn_total": 2906,
   "us_total": 2656,
   "asof": "2026-12-24"
  },
