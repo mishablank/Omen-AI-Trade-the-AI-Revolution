@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T23:07:57Z",
+ "updated": "2026-12-26T08:53:33Z",
  "tsmc": {
   "asof": "2026-11",
   "rev_ntd_b": 561.9,
@@ -11,22 +11,22 @@
  "issuance": {
   "days": 90,
   "cur": {
-   "from": "2026-09-27",
-   "to": "2026-12-25",
+   "from": "2026-09-28",
+   "to": "2026-12-26",
    "debt": 28,
    "s1_ai": 267,
    "formd_ai": 5
   },
   "prev": {
-   "from": "2026-06-29",
-   "to": "2026-09-26",
+   "from": "2026-06-30",
+   "to": "2026-09-27",
    "debt": 11,
-   "s1_ai": 321,
-   "formd_ai": 5
+   "s1_ai": 313,
+   "formd_ai": 3
   }
  },
  "capex_asymmetry": {
-  "asof": "2026-12-25",
+  "asof": "2026-12-26",
   "us_ttm_usd_b": 709.8,
   "us_names": [
    "AMZN",
@@ -207,11 +207,11 @@
    "usd_b": 34.12,
    "window": "Sep 1-20",
    "asof": "2026-09-21",
-   "age_days": 95,
+   "age_days": 96,
    "stale": true,
    "src": "https://www.koreatimes.co.kr/economy/20260921/exports-up-78-in-first-20-days-of-sept-on-robust-chip-shipments"
   },
-  "checked": "2026-12-25T09:19:01Z"
+  "checked": "2026-12-26T08:53:40Z"
  },
  "eia": {
   "operating_gw": 1395.2,
@@ -231,22 +231,18 @@
   "pct_gdp": 1.87
  },
  "agents": {
-  "asof": "2026-12-25",
+  "asof": "2026-12-26",
   "npm": {
-   "@anthropic-ai/claude-code": 14494415,
-   "@openai/codex": 28648435,
-   "@google/gemini-cli": 594362
+   "@anthropic-ai/claude-code": 13663239,
+   "@openai/codex": 27795760,
+   "@google/gemini-cli": 570772
   },
   "pypi": {
-   "claude-agent-sdk": 9001743,
-   "openai-agents": 3973719
+   "claude-agent-sdk": 8496841,
+   "openai-agents": 3706458
   },
-  "npm_total_wk": 43737212,
+  "npm_total_wk": 42029771,
   "series": [
-   [
-    "2026-11-30",
-    39005360
-   ],
    [
     "2026-12-01",
     38994669
@@ -346,6 +342,10 @@
    [
     "2026-12-25",
     43737212
+   ],
+   [
+    "2026-12-26",
+    42029771
    ]
   ]
  },
