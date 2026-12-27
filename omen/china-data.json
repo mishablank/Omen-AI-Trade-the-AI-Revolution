@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T09:08:12Z",
+ "updated": "2026-12-27T17:02:19Z",
  "snapshot_date": "2026-12-27",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -639,102 +639,102 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 127658632
+    "dl": 126880774
    },
    {
     "org": "deepseek-ai",
-    "dl": 25134813
+    "dl": 24853349
    },
    {
     "org": "MiniMaxAI",
-    "dl": 8524464
+    "dl": 8519447
    },
    {
     "org": "zai-org",
-    "dl": 7411164
+    "dl": 7229123
    },
    {
     "org": "tencent",
-    "dl": 5708232
+    "dl": 5770909
    },
    {
     "org": "moonshotai",
-    "dl": 1239961
+    "dl": 1219758
    },
    {
     "org": "stepfun-ai",
-    "dl": 618720
+    "dl": 618245
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 322126
+    "dl": 320741
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 23779923
+    "dl": 23616099
    },
    {
     "org": "meta-llama",
-    "dl": 9504605
+    "dl": 9499438
    },
    {
     "org": "nvidia",
-    "dl": 8596087
+    "dl": 8359376
    },
    {
     "org": "openai",
-    "dl": 6277664
+    "dl": 6174298
    },
    {
     "org": "allenai",
-    "dl": 1535179
+    "dl": 1522595
    },
    {
     "org": "microsoft",
-    "dl": 1411533
+    "dl": 1407960
    }
   ],
-  "cn": 176618112,
-  "us": 51104991
+  "cn": 175412346,
+  "us": 50579766
  },
  "openrouter_week": {
   "week": "2026-12-21",
-  "cn_share": 0.6881,
-  "us_share": 0.1385,
-  "spi": 4.968,
-  "total_tokens": 257781694678667
+  "cn_share": 0.6915,
+  "us_share": 0.1368,
+  "spi": 5.054,
+  "total_tokens": 272137967172378
  },
  "vercel_gateway": {
   "asof": "2026-12-27",
-  "cn_share": 48.72,
-  "us_share": 31.92,
-  "spi": 1.526,
+  "cn_share": 44.77,
+  "us_share": 32.52,
+  "spi": 1.377,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 34.47
+    "share": 34.08
    },
    {
     "lab": "zai",
-    "share": 13.37
+    "share": 9.75
    },
    {
     "lab": "alibaba",
     "share": 0.32
    },
    {
-    "lab": "minimax",
-    "share": 0.18
-   },
-   {
     "lab": "xiaomi",
-    "share": 0.16
+    "share": 0.23
    },
    {
     "lab": "moonshotai",
-    "share": 0.15
+    "share": 0.19
+   },
+   {
+    "lab": "minimax",
+    "share": 0.13
    }
   ],
   "series": [
@@ -1040,15 +1040,15 @@
    },
    {
     "d": "2026-12-27",
-    "cn": 48.72,
-    "us": 31.92
+    "cn": 44.77,
+    "us": 32.52
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 373758000,
-  "us": 523686700,
+  "cn": 374468000,
+  "us": 523906600,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1056,15 +1056,15 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 53500000
+    "pulls": 53600000
    },
    {
     "name": "qwen3",
-    "pulls": 49400000
+    "pulls": 49500000
    },
    {
     "name": "qwen3.5",
-    "pulls": 31900000
+    "pulls": 32000000
    },
    {
     "name": "qwen2.5-coder",
@@ -1072,13 +1072,13 @@
    },
    {
     "name": "qwen3-coder",
-    "pulls": 12400000
+    "pulls": 12500000
    }
   ],
   "us_top": [
    {
     "name": "llama3.1",
-    "pulls": 122100000
+    "pulls": 122200000
    },
    {
     "name": "llama3.2",
@@ -1090,9 +1090,7 @@
    }
   ],
   "n_models": 286,
-  "asof": "2026-12-27",
-  "cn_per_day": 1118759,
-  "us_per_day": 455004
+  "asof": "2026-12-27"
  },
  "kalshi": {
   "asof": "2026-12-27",
@@ -1123,7 +1121,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.906,
+    "p": 0.903,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
