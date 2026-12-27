@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T17:02:19Z",
+ "updated": "2026-12-27T22:33:08Z",
  "snapshot_date": "2026-12-27",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -701,40 +701,40 @@
  },
  "openrouter_week": {
   "week": "2026-12-21",
-  "cn_share": 0.6915,
-  "us_share": 0.1368,
-  "spi": 5.054,
-  "total_tokens": 272137967172378
+  "cn_share": 0.6939,
+  "us_share": 0.1358,
+  "spi": 5.111,
+  "total_tokens": 282904323531165
  },
  "vercel_gateway": {
   "asof": "2026-12-27",
-  "cn_share": 44.77,
-  "us_share": 32.52,
-  "spi": 1.377,
+  "cn_share": 44.12,
+  "us_share": 33.18,
+  "spi": 1.33,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 34.08
+    "share": 32.95
    },
    {
     "lab": "zai",
-    "share": 9.75
+    "share": 10.02
    },
    {
     "lab": "alibaba",
+    "share": 0.34
+   },
+   {
+    "lab": "moonshotai",
     "share": 0.32
    },
    {
     "lab": "xiaomi",
-    "share": 0.23
-   },
-   {
-    "lab": "moonshotai",
-    "share": 0.19
+    "share": 0.28
    },
    {
     "lab": "minimax",
-    "share": 0.13
+    "share": 0.15
    }
   ],
   "series": [
@@ -1040,15 +1040,15 @@
    },
    {
     "d": "2026-12-27",
-    "cn": 44.77,
-    "us": 32.52
+    "cn": 44.12,
+    "us": 33.18
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 374468000,
-  "us": 523906600,
+  "cn": 374575300,
+  "us": 524118800,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1056,7 +1056,7 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 53600000
+    "pulls": 53700000
    },
    {
     "name": "qwen3",
@@ -1121,7 +1121,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.903,
+    "p": 0.905,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1131,7 +1131,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2557
+    "n": 2560
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1153,19 +1153,19 @@
    },
    {
     "base": "google/gemma-3-12b-it",
-    "n": 435
+    "n": 434
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 630
+    "n": 629
    },
    {
     "base": "microsoft/phi-4",
     "n": 128
    }
   ],
-  "cn_total": 2940,
-  "us_total": 2659,
+  "cn_total": 2943,
+  "us_total": 2657,
   "asof": "2026-12-27"
  },
  "sdk": {
@@ -1208,7 +1208,7 @@
   "us_n": 118,
   "cn_n": 175,
   "n": 460,
-  "asof": "2026-12-21",
+  "asof": "2026-12-27",
   "attribution": "Epoch AI (epoch.ai/data), CC BY 4.0"
  },
  "epoch_chips": {
@@ -1280,7 +1280,7 @@
     "h100e": 12365
    }
   ],
-  "asof": "2026-12-21",
+  "asof": "2026-12-27",
   "attribution": "Epoch AI (epoch.ai/data), CC BY 4.0"
  },
  "epoch_models": {
@@ -1362,9 +1362,9 @@
    }
   ],
   "us_12mo": 72,
-  "cn_12mo": 41,
+  "cn_12mo": 39,
   "latest_q": "2026Q3",
-  "asof": "2026-12-21",
+  "asof": "2026-12-27",
   "attribution": "Epoch AI (epoch.ai/data), CC BY 4.0"
  }
 }
