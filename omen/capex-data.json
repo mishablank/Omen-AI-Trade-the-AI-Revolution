@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T20:59:10Z",
+ "updated": "2026-12-29T09:49:53Z",
  "tsmc": {
   "asof": "2026-11",
   "rev_ntd_b": 561.9,
@@ -26,7 +26,7 @@
   }
  },
  "capex_asymmetry": {
-  "asof": "2026-12-28",
+  "asof": "2026-12-29",
   "us_ttm_usd_b": 709.8,
   "us_names": [
    "AMZN",
@@ -40,7 +40,7 @@
    "2026Q1–2026Q4"
   ],
   "us_asof": "2026-12-28",
-  "cn_ttm_usd_b": 42.4,
+  "cn_ttm_usd_b": 42.6,
   "cn_ttm_cny_b": 284.4,
   "cn": [
    {
@@ -65,8 +65,8 @@
     "asof": "2025-12"
    }
   ],
-  "fx_cny_per_usd": 6.703,
-  "fx_asof": "2026-12-18",
+  "fx_cny_per_usd": 6.6785,
+  "fx_asof": "2026-12-24",
   "ratio": 16.7
  },
  "ramp": {
@@ -181,13 +181,13 @@
  },
  "memory": {
   "dram_contract": {
-   "quarter": "4Q26",
+   "quarter": "1Q27",
    "direction": "rise",
-   "lo": 10,
-   "hi": 15,
-   "published": "2026-09-30",
+   "lo": 3,
+   "hi": 8,
+   "published": "2026-12-29",
    "source": "trendforce-press",
-   "url": "https://www.trendforce.com/presscenter/news/20260930-13258.html"
+   "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html"
   },
   "hbm": {
    "direction": "up",
@@ -207,11 +207,11 @@
    "usd_b": 34.12,
    "window": "Sep 1-20",
    "asof": "2026-09-21",
-   "age_days": 98,
+   "age_days": 99,
    "stale": true,
    "src": "https://www.koreatimes.co.kr/economy/20260921/exports-up-78-in-first-20-days-of-sept-on-robust-chip-shipments"
   },
-  "checked": "2026-12-28T10:04:49Z"
+  "checked": "2026-12-29T09:50:01Z"
  },
  "eia": {
   "operating_gw": 1395.2,
@@ -231,22 +231,18 @@
   "pct_gdp": 1.87
  },
  "agents": {
-  "asof": "2026-12-28",
+  "asof": "2026-12-29",
   "npm": {
-   "@anthropic-ai/claude-code": 13635847,
-   "@openai/codex": 29158188,
-   "@google/gemini-cli": 586610
+   "@anthropic-ai/claude-code": 13027249,
+   "@openai/codex": 29583511,
+   "@google/gemini-cli": 587769
   },
   "pypi": {
-   "claude-agent-sdk": 8638979,
-   "openai-agents": 3636705
+   "claude-agent-sdk": 8436810,
+   "openai-agents": 3499182
   },
-  "npm_total_wk": 43380645,
+  "npm_total_wk": 43198529,
   "series": [
-   [
-    "2026-12-03",
-    39527764
-   ],
    [
     "2026-12-04",
     41407899
@@ -346,6 +342,10 @@
    [
     "2026-12-28",
     43380645
+   ],
+   [
+    "2026-12-29",
+    43198529
    ]
   ]
  },
