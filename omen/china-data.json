@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T18:11:44Z",
+ "updated": "2026-12-29T23:49:59Z",
  "snapshot_date": "2026-12-29",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -701,40 +701,40 @@
  },
  "openrouter_week": {
   "week": "2026-12-28",
-  "cn_share": 0.7328,
-  "us_share": 0.1231,
-  "spi": 5.952,
-  "total_tokens": 78406822961681
+  "cn_share": 0.7294,
+  "us_share": 0.1253,
+  "spi": 5.82,
+  "total_tokens": 88565014475552
  },
  "vercel_gateway": {
   "asof": "2026-12-29",
-  "cn_share": 44.43,
-  "us_share": 35.09,
-  "spi": 1.266,
+  "cn_share": 44.52,
+  "us_share": 36.26,
+  "spi": 1.228,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 33.85
+    "share": 33.56
    },
    {
     "lab": "zai",
-    "share": 9.17
+    "share": 9.41
    },
    {
     "lab": "moonshotai",
-    "share": 0.65
-   },
-   {
-    "lab": "xiaomi",
-    "share": 0.3
+    "share": 0.71
    },
    {
     "lab": "alibaba",
-    "share": 0.29
+    "share": 0.35
+   },
+   {
+    "lab": "xiaomi",
+    "share": 0.28
    },
    {
     "lab": "minimax",
-    "share": 0.1
+    "share": 0.16
    }
   ],
   "series": [
@@ -1040,15 +1040,15 @@
    },
    {
     "d": "2026-12-29",
-    "cn": 44.43,
-    "us": 35.09
+    "cn": 44.52,
+    "us": 36.26
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 376540700,
-  "us": 524943700,
+  "cn": 377048500,
+  "us": 525259300,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1056,19 +1056,19 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 54100000
+    "pulls": 54200000
    },
    {
     "name": "qwen3",
-    "pulls": 49800000
+    "pulls": 49900000
    },
    {
     "name": "qwen3.5",
-    "pulls": 32400000
+    "pulls": 32500000
    },
    {
     "name": "qwen2.5-coder",
-    "pulls": 25800000
+    "pulls": 25900000
    },
    {
     "name": "qwen3-coder",
@@ -1078,11 +1078,11 @@
   "us_top": [
    {
     "name": "llama3.1",
-    "pulls": 122200000
+    "pulls": 122300000
    },
    {
     "name": "llama3.2",
-    "pulls": 90600000
+    "pulls": 90700000
    },
    {
     "name": "gemma3",
@@ -1121,7 +1121,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.868,
+    "p": 0.88,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1131,7 +1131,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2569
+    "n": 2571
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1157,15 +1157,15 @@
    },
    {
     "base": "openai/gpt-oss-20b",
-    "n": 628
+    "n": 629
    },
    {
     "base": "microsoft/phi-4",
     "n": 129
    }
   ],
-  "cn_total": 2952,
-  "us_total": 2659,
+  "cn_total": 2954,
+  "us_total": 2660,
   "asof": "2026-12-29"
  },
  "sdk": {
