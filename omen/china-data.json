@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T17:52:35Z",
+ "updated": "2026-12-30T23:52:58Z",
  "snapshot_date": "2026-12-30",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -701,28 +701,28 @@
  },
  "openrouter_week": {
   "week": "2026-12-28",
-  "cn_share": 0.7326,
-  "us_share": 0.1218,
-  "spi": 6.013,
-  "total_tokens": 126303497945741
+  "cn_share": 0.7303,
+  "us_share": 0.1222,
+  "spi": 5.977,
+  "total_tokens": 136079551772289
  },
  "vercel_gateway": {
   "asof": "2026-12-30",
-  "cn_share": 46.0,
-  "us_share": 35.27,
-  "spi": 1.304,
+  "cn_share": 47.81,
+  "us_share": 34.51,
+  "spi": 1.385,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 36.84
+    "share": 38.04
    },
    {
     "lab": "zai",
-    "share": 7.5
+    "share": 7.44
    },
    {
     "lab": "moonshotai",
-    "share": 0.93
+    "share": 1.63
    },
    {
     "lab": "alibaba",
@@ -730,11 +730,11 @@
    },
    {
     "lab": "xiaomi",
-    "share": 0.22
+    "share": 0.19
    },
    {
-    "lab": "tencent",
-    "share": 0.1
+    "lab": "minimax",
+    "share": 0.13
    }
   ],
   "series": [
@@ -1040,15 +1040,15 @@
    },
    {
     "d": "2026-12-30",
-    "cn": 46.0,
-    "us": 35.27
+    "cn": 47.81,
+    "us": 34.51
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 377671800,
-  "us": 525710999,
+  "cn": 377879000,
+  "us": 525729099,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1056,7 +1056,7 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 54300000
+    "pulls": 54400000
    },
    {
     "name": "qwen3",
@@ -1064,7 +1064,7 @@
    },
    {
     "name": "qwen3.5",
-    "pulls": 32600000
+    "pulls": 32700000
    },
    {
     "name": "qwen2.5-coder",
@@ -1121,7 +1121,7 @@
    },
    {
     "label": "Best AI at end of 2026: ChatGPT",
-    "p": 0.882,
+    "p": 0.84,
     "ticker": "KXLLM1-26DEC31-OAI",
     "series": "kxllm1"
    }
@@ -1131,7 +1131,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2572
+    "n": 2569
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1149,7 +1149,7 @@
   "us": [
    {
     "base": "meta-llama/Llama-3.1-8B",
-    "n": 1467
+    "n": 1468
    },
    {
     "base": "google/gemma-3-12b-it",
@@ -1161,11 +1161,11 @@
    },
    {
     "base": "microsoft/phi-4",
-    "n": 129
+    "n": 130
    }
   ],
-  "cn_total": 2954,
-  "us_total": 2661,
+  "cn_total": 2951,
+  "us_total": 2663,
   "asof": "2026-12-30"
  },
  "sdk": {
