@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T17:59:53Z",
+ "updated": "2026-12-31T23:47:59Z",
  "snapshot_date": "2026-12-31",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -639,41 +639,41 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 118434464
+    "dl": 118363435
    },
    {
     "org": "deepseek-ai",
-    "dl": 23424142
+    "dl": 23401242
    },
    {
     "org": "MiniMaxAI",
-    "dl": 8915763
+    "dl": 9042732
    },
    {
     "org": "zai-org",
-    "dl": 6643973
+    "dl": 6496580
    },
    {
     "org": "tencent",
-    "dl": 5893126
+    "dl": 5910902
    },
    {
     "org": "moonshotai",
-    "dl": 1173637
+    "dl": 1175925
    },
    {
     "org": "stepfun-ai",
-    "dl": 580803
+    "dl": 581749
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 326557
+    "dl": 325895
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 22820046
+    "dl": 22817996
    },
    {
     "org": "meta-llama",
@@ -681,7 +681,7 @@
    },
    {
     "org": "nvidia",
-    "dl": 7555080
+    "dl": 7670732
    },
    {
     "org": "openai",
@@ -689,44 +689,44 @@
    },
    {
     "org": "allenai",
-    "dl": 1516797
+    "dl": 1518145
    },
    {
     "org": "microsoft",
     "dl": 1395635
    }
   ],
-  "cn": 165392465,
-  "us": 48102673
+  "cn": 165298460,
+  "us": 48217623
  },
  "openrouter_week": {
   "week": "2026-12-28",
-  "cn_share": 0.7275,
-  "us_share": 0.1234,
-  "spi": 5.897,
-  "total_tokens": 171067609291710
+  "cn_share": 0.727,
+  "us_share": 0.1236,
+  "spi": 5.883,
+  "total_tokens": 180345394312625
  },
  "vercel_gateway": {
   "asof": "2026-12-31",
-  "cn_share": 50.31,
-  "us_share": 30.8,
-  "spi": 1.633,
+  "cn_share": 49.32,
+  "us_share": 31.6,
+  "spi": 1.561,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 35.98
+    "share": 35.41
    },
    {
     "lab": "zai",
-    "share": 11.55
+    "share": 11.23
    },
    {
     "lab": "moonshotai",
-    "share": 1.98
+    "share": 1.94
    },
    {
     "lab": "alibaba",
-    "share": 0.34
+    "share": 0.32
    },
    {
     "lab": "xiaomi",
@@ -734,7 +734,7 @@
    },
    {
     "lab": "tencent",
-    "share": 0.17
+    "share": 0.14
    }
   ],
   "series": [
@@ -1040,19 +1040,19 @@
    },
    {
     "d": "2026-12-31",
-    "cn": 50.31,
-    "us": 30.8
+    "cn": 49.32,
+    "us": 31.6
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 378602149,
-  "us": 526279400,
+  "cn": 378808902,
+  "us": 526393700,
   "cn_top": [
    {
     "name": "deepseek-r1",
-    "pulls": 96400000
+    "pulls": 96500000
    },
    {
     "name": "qwen2.5",
@@ -1060,7 +1060,7 @@
    },
    {
     "name": "qwen3",
-    "pulls": 50100000
+    "pulls": 50200000
    },
    {
     "name": "qwen3.5",
@@ -1100,6 +1100,48 @@
     "p": 0.01,
     "ticker": "KXBESTLLMCHINA-27",
     "series": "kxbestllmchina"
+   },
+   {
+    "label": "Best AI at end of 2026: GLM",
+    "p": 0.01,
+    "ticker": "KXLLM1-27DEC31-ZAI",
+    "series": "kxllm1"
+   },
+   {
+    "label": "Best AI at end of 2026: Kimi",
+    "p": 0.01,
+    "ticker": "KXLLM1-27DEC31-MOON",
+    "series": "kxllm1"
+   },
+   {
+    "label": "Best AI at end of 2026: DeepSeek",
+    "p": 0.03,
+    "ticker": "KXLLM1-27DEC31-DEEP",
+    "series": "kxllm1"
+   },
+   {
+    "label": "Best AI at end of 2026: Dola",
+    "p": 0.01,
+    "ticker": "KXLLM1-27DEC31-BYTE",
+    "series": "kxllm1"
+   },
+   {
+    "label": "Best AI at end of 2026: Ernie",
+    "p": 0.01,
+    "ticker": "KXLLM1-27DEC31-BAID",
+    "series": "kxllm1"
+   },
+   {
+    "label": "Best AI at end of 2026: Qwen",
+    "p": 0.01,
+    "ticker": "KXLLM1-27DEC31-ALI",
+    "series": "kxllm1"
+   },
+   {
+    "label": "Best AI at end of 2026: ChatGPT",
+    "p": 0.44,
+    "ticker": "KXLLM1-27DEC31-OAI",
+    "series": "kxllm1"
    }
   ]
  },
@@ -1107,7 +1149,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2550
+    "n": 2551
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1129,7 +1171,7 @@
    },
    {
     "base": "google/gemma-3-12b-it",
-    "n": 436
+    "n": 437
    },
    {
     "base": "openai/gpt-oss-20b",
@@ -1140,8 +1182,8 @@
     "n": 131
    }
   ],
-  "cn_total": 2932,
-  "us_total": 2695,
+  "cn_total": 2933,
+  "us_total": 2696,
   "asof": "2026-12-31"
  },
  "sdk": {
