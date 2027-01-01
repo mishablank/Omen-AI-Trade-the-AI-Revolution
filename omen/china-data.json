@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T09:58:37Z",
+ "updated": "2027-01-01T18:23:08Z",
  "snapshot_date": "2027-01-01",
  "artificial_analysis": {
   "cn_best": "GLM-5.2",
@@ -70,7 +70,7 @@
   }
  },
  "search_consumer": {
-  "western_share_pct": 2.0,
+  "western_share_pct": 1.9,
   "asof": "2027-01",
   "source": "google-trends",
   "terms_us": [
@@ -90,7 +90,7 @@
    "Seed 1.6",
    "Seed 2.0"
   ],
-  "note": "Google Trends US, 90-day avg: 8 Chinese AI terms = 2.0% of AI-assistant search interest vs ChatGPT+Gemini+Claude+Llama AI+Meta AI."
+  "note": "Google Trends US, 90-day avg: 8 Chinese AI terms = 1.9% of AI-assistant search interest vs ChatGPT+Gemini+Claude+Llama AI+Meta AI."
  },
  "apps": {
   "score": 0,
@@ -639,41 +639,41 @@
   "cnOrgs": [
    {
     "org": "Qwen",
-    "dl": 117386798
+    "dl": 115701723
    },
    {
     "org": "deepseek-ai",
-    "dl": 23059709
+    "dl": 22565308
    },
    {
     "org": "MiniMaxAI",
-    "dl": 9042777
+    "dl": 8963145
    },
    {
     "org": "zai-org",
-    "dl": 6483982
+    "dl": 6129297
    },
    {
     "org": "tencent",
-    "dl": 5920467
+    "dl": 5871858
    },
    {
     "org": "moonshotai",
-    "dl": 1174569
+    "dl": 1135255
    },
    {
     "org": "stepfun-ai",
-    "dl": 575529
+    "dl": 569708
    },
    {
     "org": "XiaomiMiMo",
-    "dl": 324950
+    "dl": 322879
    }
   ],
   "usOrgs": [
    {
     "org": "google",
-    "dl": 22779788
+    "dl": 22458374
    },
    {
     "org": "meta-llama",
@@ -681,52 +681,52 @@
    },
    {
     "org": "nvidia",
-    "dl": 7670654
+    "dl": 7487467
    },
    {
     "org": "openai",
-    "dl": 5753177
+    "dl": 5551378
    },
    {
     "org": "allenai",
-    "dl": 1514175
+    "dl": 1502527
    },
    {
     "org": "microsoft",
     "dl": 1354891
    }
   ],
-  "cn": 163968781,
-  "us": 47848968
+  "cn": 161259173,
+  "us": 47130920
  },
  "openrouter_week": {
   "week": "2026-12-28",
-  "cn_share": 0.726,
-  "us_share": 0.1238,
-  "spi": 5.867,
-  "total_tokens": 194901435310690
+  "cn_share": 0.7264,
+  "us_share": 0.1225,
+  "spi": 5.929,
+  "total_tokens": 208556115426383
  },
  "vercel_gateway": {
   "asof": "2027-01-01",
-  "cn_share": 47.21,
-  "us_share": 31.27,
-  "spi": 1.51,
+  "cn_share": 46.54,
+  "us_share": 32.03,
+  "spi": 1.453,
   "top_cn": [
    {
     "lab": "deepseek",
-    "share": 35.43
+    "share": 36.62
    },
    {
     "lab": "zai",
-    "share": 10.39
+    "share": 8.62
    },
    {
     "lab": "moonshotai",
-    "share": 0.8
+    "share": 0.67
    },
    {
     "lab": "alibaba",
-    "share": 0.23
+    "share": 0.25
    },
    {
     "lab": "xiaomi",
@@ -734,7 +734,7 @@
    },
    {
     "lab": "minimax",
-    "share": 0.08
+    "share": 0.09
    }
   ],
   "series": [
@@ -1040,15 +1040,15 @@
    },
    {
     "d": "2027-01-01",
-    "cn": 47.21,
-    "us": 31.27
+    "cn": 46.54,
+    "us": 32.03
    }
   ],
   "license": "AI Gateway Leaderboard Data (c) Vercel, CC BY 4.0"
  },
  "ollama": {
-  "cn": 379124255,
-  "us": 526517500,
+  "cn": 379336606,
+  "us": 526940699,
   "cn_top": [
    {
     "name": "deepseek-r1",
@@ -1056,7 +1056,7 @@
    },
    {
     "name": "qwen2.5",
-    "pulls": 54500000
+    "pulls": 54600000
    },
    {
     "name": "qwen3",
@@ -1078,11 +1078,11 @@
   "us_top": [
    {
     "name": "llama3.1",
-    "pulls": 122300000
+    "pulls": 122400000
    },
    {
     "name": "llama3.2",
-    "pulls": 90800000
+    "pulls": 90900000
    },
    {
     "name": "gemma3",
@@ -1090,9 +1090,7 @@
    }
   ],
   "n_models": 287,
-  "asof": "2027-01-01",
-  "cn_per_day": 1021256,
-  "us_per_day": 356571
+  "asof": "2027-01-01"
  },
  "kalshi": {
   "asof": "2027-01-01",
@@ -1135,7 +1133,7 @@
    },
    {
     "label": "Best AI at end of 2026: Claude",
-    "p": 0.3,
+    "p": 0.33,
     "ticker": "KXLLM1-27DEC31-ANT",
     "series": "kxllm1"
    }
@@ -1145,7 +1143,7 @@
   "cn": [
    {
     "base": "Qwen/Qwen3-8B",
-    "n": 2551
+    "n": 2554
    },
    {
     "base": "deepseek-ai/DeepSeek-R1",
@@ -1178,7 +1176,7 @@
     "n": 131
    }
   ],
-  "cn_total": 2933,
+  "cn_total": 2936,
   "us_total": 2696,
   "asof": "2027-01-01"
  },
